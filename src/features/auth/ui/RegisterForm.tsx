@@ -1,0 +1,151 @@
+import React from 'react';
+import { FcGoogle } from 'react-icons/fc';
+import { Link } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import type { SubmitHandler } from 'react-hook-form';
+import { Input } from '../../../shared/ui/Input';
+import { Button } from '../../../shared/ui/Button';
+import { AuthDivider } from '../../../shared/ui/AuthDivider';
+import type { RegisterFormData } from '../model/types';
+import authConfig from '../../../shared/api/mocks/auth.json';
+
+export const RegisterForm: React.FC = () => {
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+  } = useForm<RegisterFormData>({
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      phone: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      terms: false,
+    },
+  });
+
+  const onSubmit: SubmitHandler<RegisterFormData> = (data) => {
+    const { confirmPassword, firstName, lastName, ...rest } = data;
+    const payload = {
+      first_name: firstName,
+      last_name: lastName,
+      ...rest
+    };
+    console.log("🚀 Payload listo para el Backend:", payload);
+  };
+
+  return (
+    <div className="max-w-[500px] w-full bg-white p-10 md:p-14 shadow-[0_40px_100px_-20px_rgba(47,72,106,0.06)] rounded-lg">
+      <div className="mb-10 text-center">
+        <h1 className="mb-3 text-4xl font-bold tracking-tight font-serif text-[#160000]">CREAR CUENTA</h1>
+        <Link to="/login" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors duration-200 underline decoration-[#c4c6cf] underline-offset-4 decoration-1">
+          ¿Ya tienes cuenta? Inicia sesión aquí
+        </Link>
+      </div>
+      
+      <form className="space-y-8" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <Input 
+          label="NOMBRES" 
+          type="text" 
+          placeholder="Ej. Juan" 
+          {...register('firstName', { required: 'El nombre es obligatorio' })}
+          error={errors.firstName?.message}
+        />
+        
+        <Input 
+          label="APELLIDOS" 
+          type="text" 
+          placeholder="Ej. Pérez" 
+          {...register('lastName', { required: 'El apellido es obligatorio' })}
+          error={errors.lastName?.message}
+        />
+        
+        <Input 
+          label="TELÉFONO" 
+          type="tel" 
+          placeholder="999 888 777" 
+          {...register('phone', { 
+            required: 'El teléfono es obligatorio',
+            pattern: {
+              value: /^9\d{8}$/,
+              message: 'El celular debe tener 9 dígitos y empezar con 9'
+            }
+          })}
+          error={errors.phone?.message}
+        />
+        
+        <Input 
+          label="CORREO ELECTRÓNICO" 
+          type="email" 
+          placeholder="ejemplo@correo.com" 
+          {...register('email', { 
+            required: 'El correo es obligatorio',
+            pattern: {
+              value: /\S+@\S+\.\S+/,
+              message: 'El formato de correo no es válido'
+            }
+          })}
+          error={errors.email?.message}
+        />
+        
+        <Input 
+          label="CONTRASEÑA" 
+          type="password" 
+          placeholder="****" 
+          {...register('password', {
+            required: 'La contraseña es obligatoria',
+            minLength: {
+              value: 6,
+              message: 'Mínimo 6 caracteres'
+            }
+          })}
+          error={errors.password?.message}
+        />
+
+        <Input 
+          label="CONFIRMAR CONTRASEÑA" 
+          type="password" 
+          placeholder="****" 
+          {...register('confirmPassword', {
+            required: 'Debes confirmar la contraseña',
+            validate: (value) => 
+              value === getValues('password') || 'Las contraseñas no coinciden'
+          })}
+          error={errors.confirmPassword?.message}
+        />
+        
+        <div className="relative flex items-start pt-2 space-x-3">
+          <input 
+            id="terms" 
+            type="checkbox" 
+            className={`w-4 h-4 mt-1 rounded-sm text-[#ff3523] focus:ring-[#ff3523] ${errors.terms ? 'border-error' : 'border-[#c4c6cf]'}`} 
+            {...register('terms', { required: 'Debes aceptar los términos' })}
+          />
+          <div>
+            <label htmlFor="terms" className="text-xs font-light leading-relaxed text-[#476083]">
+              Acepto los <Link to={authConfig.legal.terms.path} className="underline underline-offset-2">{authConfig.legal.terms.text}</Link> y la <Link to={authConfig.legal.privacy.path} className="underline underline-offset-2">{authConfig.legal.privacy.text}</Link>
+            </label>
+            {errors.terms && (
+              <p className="mt-1 text-xs font-medium tracking-wide text-error">
+                {errors.terms.message}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <Button type="submit" variant="primary">
+          CREAR CUENTA
+        </Button>
+
+        <AuthDivider />
+
+        <Button type="button" variant="social" icon={<FcGoogle size={20} />}>
+          REGISTRARSE CON GOOGLE
+        </Button>
+      </form>
+    </div>
+  );
+};
