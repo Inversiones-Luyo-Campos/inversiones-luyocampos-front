@@ -28,11 +28,13 @@ export const RegisterForm: React.FC = () => {
   });
 
   const onSubmit: SubmitHandler<RegisterFormData> = (data) => {
-    const { confirmPassword, firstName, lastName, ...rest } = data;
     const payload = {
-      first_name: firstName,
-      last_name: lastName,
-      ...rest
+      first_name: data.firstName,
+      last_name: data.lastName,
+      phone: data.phone,
+      email: data.email,
+      password: data.password,
+      terms: data.terms,
     };
     console.log("🚀 Payload listo para el Backend:", payload);
   };
@@ -45,29 +47,29 @@ export const RegisterForm: React.FC = () => {
           ¿Ya tienes cuenta? Inicia sesión aquí
         </Link>
       </div>
-      
+
       <form className="space-y-8" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <Input 
-          label="NOMBRES" 
-          type="text" 
-          placeholder="Ej. Juan" 
+        <Input
+          label="NOMBRES"
+          type="text"
+          placeholder="Ej. Juan"
           {...register('firstName', { required: 'El nombre es obligatorio' })}
           error={errors.firstName?.message}
         />
-        
-        <Input 
-          label="APELLIDOS" 
-          type="text" 
-          placeholder="Ej. Pérez" 
+
+        <Input
+          label="APELLIDOS"
+          type="text"
+          placeholder="Ej. Pérez"
           {...register('lastName', { required: 'El apellido es obligatorio' })}
           error={errors.lastName?.message}
         />
-        
-        <Input 
-          label="TELÉFONO" 
-          type="tel" 
-          placeholder="999 888 777" 
-          {...register('phone', { 
+
+        <Input
+          label="TELÉFONO"
+          type="tel"
+          placeholder="999 888 777"
+          {...register('phone', {
             required: 'El teléfono es obligatorio',
             pattern: {
               value: /^9\d{8}$/,
@@ -76,12 +78,12 @@ export const RegisterForm: React.FC = () => {
           })}
           error={errors.phone?.message}
         />
-        
-        <Input 
-          label="CORREO ELECTRÓNICO" 
-          type="email" 
-          placeholder="ejemplo@correo.com" 
-          {...register('email', { 
+
+        <Input
+          label="CORREO ELECTRÓNICO"
+          type="email"
+          placeholder="ejemplo@correo.com"
+          {...register('email', {
             required: 'El correo es obligatorio',
             pattern: {
               value: /\S+@\S+\.\S+/,
@@ -90,11 +92,11 @@ export const RegisterForm: React.FC = () => {
           })}
           error={errors.email?.message}
         />
-        
-        <Input 
-          label="CONTRASEÑA" 
-          type="password" 
-          placeholder="****" 
+
+        <Input
+          label="CONTRASEÑA"
+          type="password"
+          placeholder="****"
           {...register('password', {
             required: 'La contraseña es obligatoria',
             minLength: {
@@ -105,23 +107,23 @@ export const RegisterForm: React.FC = () => {
           error={errors.password?.message}
         />
 
-        <Input 
-          label="CONFIRMAR CONTRASEÑA" 
-          type="password" 
-          placeholder="****" 
+        <Input
+          label="CONFIRMAR CONTRASEÑA"
+          type="password"
+          placeholder="****"
           {...register('confirmPassword', {
             required: 'Debes confirmar la contraseña',
-            validate: (value) => 
+            validate: (value) =>
               value === getValues('password') || 'Las contraseñas no coinciden'
           })}
           error={errors.confirmPassword?.message}
         />
-        
+
         <div className="relative flex items-start pt-2 space-x-3">
-          <input 
-            id="terms" 
-            type="checkbox" 
-            className={`w-4 h-4 mt-1 rounded-sm text-[#ff3523] focus:ring-[#ff3523] ${errors.terms ? 'border-error' : 'border-[#c4c6cf]'}`} 
+          <input
+            id="terms"
+            type="checkbox"
+            className={`w-4 h-4 mt-1 rounded-sm text-[#ff3523] focus:ring-[#ff3523] ${errors.terms ? 'border-error' : 'border-[#c4c6cf]'}`}
             {...register('terms', { required: 'Debes aceptar los términos' })}
           />
           <div>
@@ -136,13 +138,13 @@ export const RegisterForm: React.FC = () => {
           </div>
         </div>
 
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="primary" fullWidth>
           CREAR CUENTA
         </Button>
 
         <AuthDivider />
 
-        <Button type="button" variant="social" icon={<FcGoogle size={20} />}>
+        <Button type="button" variant="social" fullWidth icon={<FcGoogle size={20} />}>
           REGISTRARSE CON GOOGLE
         </Button>
       </form>

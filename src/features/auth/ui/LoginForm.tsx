@@ -69,13 +69,13 @@ export const LoginForm: React.FC = () => {
             </Link>
           </div>
 
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="primary" fullWidth>
             INGRESAR
           </Button>
 
           <AuthDivider />
 
-          <Button type="button" variant="social" icon={<FcGoogle size={20} />}>
+          <Button type="button" variant="social" fullWidth icon={<FcGoogle size={20} />}>
             CONTINUAR CON GOOGLE
           </Button>
         </form>

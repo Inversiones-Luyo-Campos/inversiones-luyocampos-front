@@ -1,4 +1,5 @@
-import React, { useState, forwardRef, InputHTMLAttributes } from 'react';
+import { useState, forwardRef } from 'react';
+import type { InputHTMLAttributes } from 'react';
 import { MdVisibility, MdVisibilityOff } from 'react-icons/md';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -25,8 +26,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             type={currentType}
             className={`w-full bg-transparent border-0 border-b py-4 focus:ring-0 transition-all duration-300 placeholder:text-outline text-on-secondary-fixed tracking-widest text-xs ${error
-                ? 'border-error focus:border-error text-error'
-                : 'border-outline-variant focus:border-on-primary-container'
+              ? 'border-error focus:border-error text-error'
+              : 'border-outline-variant focus:border-on-primary-container'
               } ${isPassword ? 'pr-10' : ''} ${className}`}
             {...props}
           />

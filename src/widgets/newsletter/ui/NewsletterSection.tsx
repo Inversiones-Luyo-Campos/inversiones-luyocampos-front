@@ -1,5 +1,5 @@
+import { Link } from 'react-router-dom';
 import { Button } from '../../../shared/ui/Button';
-import { Input } from '../../../shared/ui/Input';
 
 export const NewsletterSection = () => {
   return (
@@ -12,19 +12,16 @@ export const NewsletterSection = () => {
         </p>
       </div>
       <div className="bg-surface-container p-16 md:p-24 flex flex-col justify-center items-start border-l border-outline-variant/10">
-        <h2 className="font-headline text-3xl md:text-4xl text-on-secondary-fixed mb-6">REGÍSTRATE PARA RECIBIR ACTUALIZACIONES</h2>
-        <p className="text-secondary mb-10 max-w-md">Únete a nuestra comunidad exclusiva y sé el primero en conocer los lanzamientos de nuevas colecciones y promociones VIP.</p>
-        <form className="w-full max-w-md flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
-          <div className="relative w-full">
-            <Input 
-              placeholder="TU CORREO ELECTRÓNICO" 
-              type="email" 
-            />
-          </div>
-          <Button className="py-5 px-10 text-xs mt-4 self-start" type="submit" variant="primary">
-            UNIRSE A LA RED
-          </Button>
-        </form>
+        <h2 className="font-headline text-3xl md:text-4xl text-on-secondary-fixed mb-6">ÚNETE A NUESTRA RED</h2>
+        <p className="text-secondary mb-10 max-w-md">Crea tu cuenta hoy mismo para desbloquear precios especiales, gestionar tus compras y descubrir nuestras nuevas colecciones antes que nadie.</p>
+
+        <div className="w-full max-w-md flex flex-col gap-4">
+          <Link to="/register" className="self-start">
+            <Button className="py-5 px-10 text-xs mt-4" variant="primary">
+              REGÍSTRATE AQUÍ
+            </Button>
+          </Link>
+        </div>
       </div>
     </section>
   );
