@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export const Navbar = () => {
   return (
     <nav className="bg-[#f9f9f9]/80 backdrop-blur-md dark:bg-[#160000]/80 docked full-width top-0 z-50 transition-opacity duration-300">
@@ -15,9 +17,11 @@ export const Navbar = () => {
           <button className="hover:opacity-70 transition-opacity duration-300 active:scale-95 ease-in-out">
             <span className="material-symbols-outlined text-xl">search</span>
           </button>
-          <button className="hover:opacity-70 transition-opacity duration-300 active:scale-95 ease-in-out">
+
+          <Link to="/login" className="hover:opacity-70 transition-opacity duration-300 active:scale-95 ease-in-out flex items-center justify-center">
             <span className="material-symbols-outlined text-xl">person</span>
-          </button>
+          </Link>
+
           <button className="hover:opacity-70 transition-opacity duration-300 active:scale-95 ease-in-out relative">
             <span className="material-symbols-outlined text-xl">shopping_bag</span>
             <span className="absolute -top-1 -right-1 bg-on-primary-container text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
