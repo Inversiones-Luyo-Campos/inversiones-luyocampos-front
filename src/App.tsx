@@ -8,10 +8,11 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Rutas de Autenticación */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        
-        {/* Landing Page */}
+
+        {/* Ruta Principal - Landing Page */}
         <Route path="/" element={<HomePage />} />
       </Routes>
     </BrowserRouter>

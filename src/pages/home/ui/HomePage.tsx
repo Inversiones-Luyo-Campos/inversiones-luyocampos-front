@@ -1,22 +1,23 @@
-import React from 'react';
-import { Header } from '../../../widgets/header/ui/Header';
+import { Navbar } from '../../../widgets/navbar/ui/Navbar';
+import { Hero } from '../../../widgets/hero/ui/Hero';
+import { FashionSection } from '../../../widgets/fashion/ui/FashionSection';
+import { NovedadesSection } from '../../../widgets/novedades/ui/NovedadesSection';
+import { NewsletterSection } from '../../../widgets/newsletter/ui/NewsletterSection';
 import { Footer } from '../../../widgets/footer/ui/Footer';
+import { WhatsAppButton } from '../../../widgets/whatsapp/ui/WhatsAppButton';
 
-export const HomePage: React.FC = () => {
+export const HomePage = () => {
   return (
-    <div className="flex flex-col min-h-screen bg-[#f9f9f9]">
-      <Header />
-      <main className="flex-grow flex items-center justify-center pt-32 pb-20 px-8 text-center">
-        <div>
-          <h1 className="mb-6 text-5xl font-bold tracking-tight lg:text-6xl font-serif text-[#160000]">
-            PÁGINA PRINCIPAL
-          </h1>
-          <p className="text-[#476083] uppercase tracking-widest text-sm font-medium">
-            (Mock en Construcción)
-          </p>
-        </div>
+    <>
+      <Navbar />
+      <main>
+        <Hero />
+        <FashionSection />
+        <NovedadesSection />
+        <NewsletterSection />
       </main>
       <Footer />
-    </div>
+      <WhatsAppButton />
+    </>
   );
 };

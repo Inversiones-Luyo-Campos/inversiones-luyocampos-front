@@ -1,55 +1,59 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { MdLanguage, MdEmail } from 'react-icons/md';
 
-export const Footer: React.FC = () => {
+export const Footer = () => {
   return (
-    <footer className="py-16 mt-24 bg-white border-t border-gray-100">
-      <div className="max-w-[1200px] mx-auto px-8">
-        <div className="grid grid-cols-1 gap-12 mb-16 md:grid-cols-4">
-          <div className="space-y-6">
-            <div className="text-2xl font-serif text-[#3a2a24] uppercase tracking-tight">LUYO CAMPOS</div>
-            <div className="text-[11px] leading-relaxed text-[#476083] uppercase tracking-widest">
-              AV. LAS ARTES NORTE 450<br />
-              SAN BORJA, LIMA - PERÚ<br />
-              EL ATELIER DIGITAL.
-            </div>
-          </div>
-          <div className="space-y-6">
-            <h4 className="font-serif text-sm font-bold text-[#3a2a24] uppercase tracking-widest">NAVEGACIÓN</h4>
-            <div className="flex flex-col space-y-4">
-              <Link to="/colecciones" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Colecciones</Link>
-              <Link to="/novedades" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Novedades</Link>
-              <Link to="/ofertas" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Ofertas</Link>
-              <Link to="/nosotros" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Nosotros</Link>
-            </div>
-          </div>
-          <div className="space-y-6">
-            <h4 className="font-serif text-sm font-bold text-[#3a2a24] uppercase tracking-widest">SOPORTE</h4>
-            <div className="flex flex-col space-y-4">
-              <Link to="/contacto" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Contacto</Link>
-              <Link to="/envios" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Envíos y Devoluciones</Link>
-              <Link to="/guia-tallas" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Guía de Tallas</Link>
-              <Link to="/faq" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Preguntas Frecuentes</Link>
-            </div>
-          </div>
-          <div className="space-y-6">
-            <h4 className="font-serif text-sm font-bold text-[#3a2a24] uppercase tracking-widest">TÉRMINOS</h4>
-            <div className="flex flex-col space-y-4">
-              <Link to="/privacidad" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Privacidad</Link>
-              <Link to="/condiciones" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Condiciones de Uso</Link>
-              <Link to="/reclamaciones" className="text-[#476083] text-sm hover:text-[#ff3523] transition-colors">Libro de Reclamaciones</Link>
-            </div>
+    <footer className="bg-white border-t border-gray-100 font-sans">
+      <div className="max-w-[1400px] mx-auto px-12 py-20 grid grid-cols-1 md:grid-cols-4 gap-12">
+        <div className="space-y-12">
+          <h2 className="text-3xl font-serif text-[#4a362d] tracking-tight">LUYO CAMPOS</h2>
+          <div className="text-[#7a90a8] text-[13px] leading-relaxed tracking-wider space-y-1 uppercase font-medium">
+            <p>AV. LAS ARTES NORTE 450</p>
+            <p>SAN BORJA, LIMA - PERÚ</p>
+            <p>EL ATELIER DIGITAL.</p>
           </div>
         </div>
-        <div className="pt-8 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center">
-          <div className="text-[10px] font-medium tracking-[0.2em] text-[#476083] uppercase mb-4 md:mb-0">
-            © 2024 LUYO CAMPOS. EL ATELIER DIGITAL.
-          </div>
-          <div className="flex items-center space-x-6">
-            <MdLanguage className="text-[#476083] text-lg hover:text-[#ff3523] cursor-pointer" />
-            <MdEmail className="text-[#476083] text-lg hover:text-[#ff3523] cursor-pointer" />
-          </div>
+
+        <div className="space-y-10">
+          <h4 className="text-[#4a362d] font-bold text-[13px] tracking-[0.2em]">NAVEGACIÓN</h4>
+          <ul className="space-y-6">
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/colecciones">Colecciones</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/novedades">Novedades</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/ofertas">Ofertas</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/nosotros">Nosotros</Link></li>
+          </ul>
+        </div>
+
+        <div className="space-y-10">
+          <h4 className="text-[#4a362d] font-bold text-[13px] tracking-[0.2em]">SOPORTE</h4>
+          <ul className="space-y-6">
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/contacto">Contacto</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/envios">Envíos y Devoluciones</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/guia-tallas">Guía de Tallas</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/faq">Preguntas Frecuentes</Link></li>
+          </ul>
+        </div>
+
+        <div className="space-y-10">
+          <h4 className="text-[#4a362d] font-bold text-[13px] tracking-[0.2em]">TÉRMINOS</h4>
+          <ul className="space-y-6">
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/privacidad">Privacidad</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/condiciones">Condiciones de Uso</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/reclamaciones">Libro de Reclamaciones</Link></li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="max-w-[1400px] mx-auto px-12 py-12 flex justify-between items-center border-t border-gray-50">
+        <p className="text-[#7a90a8] text-[11px] tracking-[0.2em] font-medium">
+          © 2024 LUYO CAMPOS. EL ATELIER DIGITAL.
+        </p>
+        <div className="flex items-center gap-6 text-[#7a90a8]">
+          <a className="hover:text-[#4a362d] transition-colors" href="https://instagram.com" target="_blank" rel="noopener noreferrer">
+            <span className="material-symbols-outlined text-xl">public</span>
+          </a>
+          <a className="hover:text-[#4a362d] transition-colors" href="mailto:contacto@luyocampos.com">
+            <span className="material-symbols-outlined text-xl">mail</span>
+          </a>
         </div>
       </div>
     </footer>

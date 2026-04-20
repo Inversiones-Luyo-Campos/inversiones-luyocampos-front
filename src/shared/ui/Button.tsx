@@ -1,25 +1,33 @@
-import React from 'react';
-import type { ButtonProps } from './types';
+import React, { ButtonHTMLAttributes, ReactNode } from 'react';
 
-export const Button: React.FC<ButtonProps> = ({
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  children: ReactNode;
+  variant?: 'primary' | 'outline' | 'social';
+  icon?: ReactNode;
+  fullWidth?: boolean;
+  className?: string;
+}
+
+export const Button = ({
   variant = 'primary',
   icon,
-  fullWidth = true,
+  fullWidth = false,
   children,
-  className,
+  className = '',
   ...props
-}) => {
-  const baseClasses = 'py-4 font-bold tracking-widest uppercase transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-3 text-sm';
-  const widthClass = fullWidth ? 'w-full' : '';
-  
-  const variantClasses = {
-    primary: 'bg-[#ff3523] text-white hover:brightness-110 shadow-lg shadow-[#ff3523]/20',
-    social: 'bg-white border border-[#c4c6cf]/50 text-[#476083] hover:bg-[#f3f3f4] transition-colors duration-200'
+}: ButtonProps) => {
+  const baseStyles = "font-bold tracking-[0.2em] uppercase transition-all duration-300 active:scale-95 flex items-center justify-center gap-3 text-sm py-4 rounded-md";
+  const widthStyle = fullWidth ? 'w-full' : '';
+
+  const variantStyles = {
+    primary: "bg-on-primary-container text-white hover:brightness-110 shadow-lg shadow-on-primary-container/20",
+    outline: "border-2 border-on-primary-container text-on-primary-container hover:bg-on-primary-container hover:text-white",
+    social: "bg-white border border-outline-variant/50 text-secondary hover:bg-surface-container-low transition-colors duration-200"
   };
 
   return (
     <button
-      className={`${baseClasses} ${widthClass} ${variantClasses[variant]} ${className || ''}`}
+      className={`${baseStyles} ${widthStyle} ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {icon && icon}
