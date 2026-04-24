@@ -1,21 +1,27 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { LoginPage } from './pages/auth/ui/LoginPage';
 import { RegisterPage } from './pages/auth/ui/RegisterPage';
+import { VerifyCodePage } from './pages/auth/ui/VerifyCodePage';
 import { HomePage } from './pages/home/ui/HomePage';
+import { Provider } from 'react-redux';
+import { store } from './app/store';
 import './App.css';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Rutas de Autenticación */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+    <Provider store={store}>
+      <BrowserRouter>
+        <Routes>
+          {/* Rutas de Autenticación */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/auth/verify" element={<VerifyCodePage />} />
 
-        {/* Ruta Principal - Landing Page */}
-        <Route path="/" element={<HomePage />} />
-      </Routes>
-    </BrowserRouter>
+          {/* Ruta Principal - Landing Page */}
+          <Route path="/" element={<HomePage />} />
+        </Routes>
+      </BrowserRouter>
+    </Provider>
   );
 }
 

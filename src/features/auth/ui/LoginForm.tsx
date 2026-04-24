@@ -1,14 +1,17 @@
-import React from 'react';
 import { FcGoogle } from 'react-icons/fc';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
 import { Input } from '../../../shared/ui/Input';
 import { Button } from '../../../shared/ui/Button';
 import { AuthDivider } from '../../../shared/ui/AuthDivider';
 import type { LoginFormData } from '../model/types';
+import { useLoginUserMutation } from '../api/authApi';
 
-export const LoginForm: React.FC = () => {
+export const LoginForm = () => {
+  const navigate = useNavigate();
+  const [loginUser, { isLoading: isPending, isError, error }] = useLoginUserMutation();
+
   const {
     register,
     handleSubmit,
@@ -20,8 +23,17 @@ export const LoginForm: React.FC = () => {
     },
   });
 
-  const onSubmit: SubmitHandler<LoginFormData> = (data) => {
-    console.log("🚀 Payload listo para el Backend:", data);
+  const onSubmit: SubmitHandler<LoginFormData> = async (data) => {
+    try {
+      const response = await loginUser({
+        email: data.email,
+        password: data.password || '',
+      }).unwrap();
+      sessionStorage.setItem('access_token', response.accessToken);
+      navigate('/');
+    } catch {
+      // Error is handled by UI state below
+    }
   };
 
   return (
@@ -35,6 +47,12 @@ export const LoginForm: React.FC = () => {
 
       <div className="p-8 bg-white shadow-sm lg:p-12">
         <form className="space-y-8" onSubmit={handleSubmit(onSubmit)} noValidate>
+          {isError && (
+            <div className="border-[0.125rem] border-black bg-white p-3 text-center text-sm font-bold uppercase text-black">
+              {((error as unknown) as { data?: { message?: string } })?.data?.message || 'Error de autenticación. Intente de nuevo.'}
+            </div>
+          )}
+
           <Input 
             label="CORREO ELECTRÓNICO" 
             type="email" 
@@ -69,8 +87,8 @@ export const LoginForm: React.FC = () => {
             </Link>
           </div>
 
-          <Button type="submit" variant="primary" fullWidth>
-            INGRESAR
+          <Button type="submit" variant="primary" fullWidth disabled={isPending}>
+            {isPending ? 'INGRESANDO...' : 'INGRESAR'}
           </Button>
 
           <AuthDivider />

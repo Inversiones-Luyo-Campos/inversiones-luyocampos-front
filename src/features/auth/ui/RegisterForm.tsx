@@ -1,6 +1,5 @@
-import React from 'react';
 import { FcGoogle } from 'react-icons/fc';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
 import { Input } from '../../../shared/ui/Input';
@@ -8,8 +7,13 @@ import { Button } from '../../../shared/ui/Button';
 import { AuthDivider } from '../../../shared/ui/AuthDivider';
 import type { RegisterFormData } from '../model/types';
 import authConfig from '../../../shared/api/mocks/auth.json';
+import { useRegisterUserMutation } from '../api/authApi';
 
-export const RegisterForm: React.FC = () => {
+export const RegisterForm = () => {
+  const navigate = useNavigate();
+
+  const [registerUser, { isLoading: isPending, isError, error }] = useRegisterUserMutation();
+  
   const {
     register,
     handleSubmit,
@@ -27,16 +31,21 @@ export const RegisterForm: React.FC = () => {
     },
   });
 
-  const onSubmit: SubmitHandler<RegisterFormData> = (data) => {
-    const payload = {
-      first_name: data.firstName,
-      last_name: data.lastName,
-      phone: data.phone,
-      email: data.email,
-      password: data.password,
-      terms: data.terms,
-    };
-    console.log("🚀 Payload listo para el Backend:", payload);
+  const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
+    try {
+      await registerUser({
+        first_name: data.firstName,
+        last_name: data.lastName,
+        phone: data.phone,
+        email: data.email,
+        password: data.password,
+      }).unwrap();
+
+      sessionStorage.setItem('activation_email', data.email);
+      navigate('/auth/verify', { state: { email: data.email } });
+    } catch {
+      // Error handling shown in UI
+    }
   };
 
   return (
@@ -49,6 +58,12 @@ export const RegisterForm: React.FC = () => {
       </div>
 
       <form className="space-y-8" onSubmit={handleSubmit(onSubmit)} noValidate>
+        {isError && (
+          <div className="border-[0.125rem] border-black bg-white p-3 text-center text-sm font-bold uppercase text-black">
+            {((error as unknown) as { data?: { message?: string } })?.data?.message || 'Hubo un error en el registro.'}
+          </div>
+        )}
+
         <Input
           label="NOMBRES"
           type="text"
@@ -138,8 +153,8 @@ export const RegisterForm: React.FC = () => {
           </div>
         </div>
 
-        <Button type="submit" variant="primary" fullWidth>
-          CREAR CUENTA
+        <Button type="submit" variant="primary" fullWidth disabled={isPending}>
+          {isPending ? 'REGISTRANDO...' : 'CREAR CUENTA'}
         </Button>
 
         <AuthDivider />

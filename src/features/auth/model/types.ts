@@ -1,12 +1,37 @@
+export interface RegisterPayload {
+  first_name: string;
+  last_name: string;
+  email: string;
+  password: string;
+  phone: string;
+}
+
+export interface ValidateCodePayload {
+  code: string;
+  email: string;
+  type: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+}
+
 export interface LoginFormData {
   email: string;
   password?: string;
 }
 
-export interface RegisterFormData extends LoginFormData {
+export interface RegisterFormData {
   firstName: string;
   lastName: string;
   phone: string;
+  email: string;
+  password: string;
   confirmPassword?: string;
   terms: boolean;
 }
