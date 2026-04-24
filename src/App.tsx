@@ -3,14 +3,13 @@ import { LoginPage } from './pages/auth/ui/LoginPage';
 import { RegisterPage } from './pages/auth/ui/RegisterPage';
 import { VerifyCodePage } from './pages/auth/ui/VerifyCodePage';
 import { HomePage } from './pages/home/ui/HomePage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Provider } from 'react-redux';
+import { store } from './app/store';
 import './App.css';
-
-const queryClient = new QueryClient();
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
+    <Provider store={store}>
       <BrowserRouter>
         <Routes>
           {/* Rutas de Autenticación */}
@@ -22,7 +21,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
         </Routes>
       </BrowserRouter>
-    </QueryClientProvider>
+    </Provider>
   );
 }
 

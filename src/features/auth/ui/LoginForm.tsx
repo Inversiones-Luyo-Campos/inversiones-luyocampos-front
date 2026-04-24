@@ -1,26 +1,17 @@
 import { FcGoogle } from 'react-icons/fc';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
-import { useMutation } from '@tanstack/react-query';
 import { Input } from '../../../shared/ui/Input';
 import { Button } from '../../../shared/ui/Button';
 import { AuthDivider } from '../../../shared/ui/AuthDivider';
 import type { LoginFormData } from '../model/types';
-import { loginUser } from '../api/auth.service';
-import type { LoginPayload } from '../api/auth.service';
+import { useLoginUserMutation } from '../api/authApi';
 
 export const LoginForm = () => {
-  const { mutate, isPending } = useMutation({
-    mutationFn: loginUser,
-    onSuccess: (data) => {
-      sessionStorage.setItem('access_token', data.accessToken);
-      alert("SESION INICIADA CORRECTAMENTE");
-    },
-    onError: (error: Error) => {
-      alert("ERROR DE AUTENTICACION: " + error.message);
-    }
-  });
+  const navigate = useNavigate();
+  const [loginUser, { isLoading: isPending, isError, error }] = useLoginUserMutation();
+
   const {
     register,
     handleSubmit,
@@ -32,12 +23,17 @@ export const LoginForm = () => {
     },
   });
 
-  const onSubmit: SubmitHandler<LoginFormData> = (data) => {
-    const payload: LoginPayload = {
-      email: data.email,
-      password: data.password || '',
-    };
-    mutate(payload);
+  const onSubmit: SubmitHandler<LoginFormData> = async (data) => {
+    try {
+      const response = await loginUser({
+        email: data.email,
+        password: data.password || '',
+      }).unwrap();
+      sessionStorage.setItem('access_token', response.accessToken);
+      navigate('/');
+    } catch {
+      // Error is handled by UI state below
+    }
   };
 
   return (
@@ -51,6 +47,12 @@ export const LoginForm = () => {
 
       <div className="p-8 bg-white shadow-sm lg:p-12">
         <form className="space-y-8" onSubmit={handleSubmit(onSubmit)} noValidate>
+          {isError && (
+            <div className="border-[0.125rem] border-black bg-white p-3 text-center text-sm font-bold uppercase text-black">
+              {((error as unknown) as { data?: { message?: string } })?.data?.message || 'Error de autenticación. Intente de nuevo.'}
+            </div>
+          )}
+
           <Input 
             label="CORREO ELECTRÓNICO" 
             type="email" 

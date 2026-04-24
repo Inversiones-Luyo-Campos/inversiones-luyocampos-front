@@ -1,51 +1,47 @@
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
-import { useMutation } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
 import { Input } from '../../../shared/ui/Input';
 import { Button } from '../../../shared/ui/Button';
-import { verifyAccount } from '../../../features/auth/api/auth.service';
-import type { ValidateCodePayload } from '../../../features/auth/api/auth.service';
+import { useVerifyAccountMutation } from '../../../features/auth/api/authApi';
+
 
 type VerifyCodeData = {
   code: string;
 };
 
 export const VerifyCodePage = () => {
-  const { mutate, isPending } = useMutation({
-    mutationFn: verifyAccount,
-    onSuccess: () => {
-      alert('Cuenta activada con éxito. Ya puedes iniciar sesión.');
-    },
-    onError: (error: Error) => {
-      alert(error.message || 'Hubo un problema al activar la cuenta. Revisa el código.');
-    }
-  });
+  const navigate = useNavigate();
+  const [verifyAccount, { isLoading: isPending, isError, error }] = useVerifyAccountMutation();
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors: formErrors },
   } = useForm<VerifyCodeData>({
     defaultValues: { code: '' },
   });
 
-  const onSubmit: SubmitHandler<VerifyCodeData> = (data) => {
+  const onSubmit: SubmitHandler<VerifyCodeData> = async (data) => {
     const email = sessionStorage.getItem('activation_email');
 
     if (!email) {
-      alert("Sesión expirada o correo no encontrado. Por favor regístrese de nuevo.");
+      navigate('/register');
       return;
     }
 
-    const payload: ValidateCodePayload = {
-      code: data.code,
-      email: email,
-      type: "ACTIVATION"
-    };
-
-    mutate(payload);
+    try {
+      await verifyAccount({
+        code: data.code,
+        email: email,
+        type: "ACTIVATION"
+      }).unwrap();
+      navigate('/login');
+    } catch {
+      // Error shows in UI handling block
+    }
   };
 
   return (
@@ -61,12 +57,18 @@ export const VerifyCodePage = () => {
           </div>
 
           <form className="space-y-8" onSubmit={handleSubmit(onSubmit)} noValidate>
+            {isError && (
+              <div className="border-[0.125rem] border-black bg-white p-3 text-center text-sm font-bold uppercase text-black">
+                {((error as unknown) as { data?: { message?: string } })?.data?.message || 'Error al validar el código.'}
+              </div>
+            )}
+
             <Input
               label="CÓDIGO DE VERIFICACIÓN"
               type="text"
               placeholder="123456"
               {...register('code', { required: 'El código es obligatorio' })}
-              error={errors.code?.message}
+              error={formErrors.code?.message}
             />
 
             <Button type="submit" variant="primary" fullWidth disabled={isPending}>
