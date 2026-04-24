@@ -1,14 +1,26 @@
-import React from 'react';
 import { FcGoogle } from 'react-icons/fc';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
 import { Input } from '../../../shared/ui/Input';
 import { Button } from '../../../shared/ui/Button';
 import { AuthDivider } from '../../../shared/ui/AuthDivider';
 import type { LoginFormData } from '../model/types';
+import { loginUser } from '../api/auth.service';
+import type { LoginPayload } from '../api/auth.service';
 
-export const LoginForm: React.FC = () => {
+export const LoginForm = () => {
+  const { mutate, isPending } = useMutation({
+    mutationFn: loginUser,
+    onSuccess: (data) => {
+      sessionStorage.setItem('access_token', data.accessToken);
+      alert("SESION INICIADA CORRECTAMENTE");
+    },
+    onError: (error: Error) => {
+      alert("ERROR DE AUTENTICACION: " + error.message);
+    }
+  });
   const {
     register,
     handleSubmit,
@@ -21,7 +33,11 @@ export const LoginForm: React.FC = () => {
   });
 
   const onSubmit: SubmitHandler<LoginFormData> = (data) => {
-    console.log("🚀 Payload listo para el Backend:", data);
+    const payload: LoginPayload = {
+      email: data.email,
+      password: data.password || '',
+    };
+    mutate(payload);
   };
 
   return (
@@ -69,8 +85,8 @@ export const LoginForm: React.FC = () => {
             </Link>
           </div>
 
-          <Button type="submit" variant="primary" fullWidth>
-            INGRESAR
+          <Button type="submit" variant="primary" fullWidth disabled={isPending}>
+            {isPending ? 'INGRESANDO...' : 'INGRESAR'}
           </Button>
 
           <AuthDivider />

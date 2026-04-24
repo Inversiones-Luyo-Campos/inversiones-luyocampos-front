@@ -1,9 +1,8 @@
-import React from 'react';
 import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
 import { LoginForm } from '../../../features/auth/ui/LoginForm';
 
-export const LoginPage: React.FC = () => {
+export const LoginPage = () => {
   return (
     <div className="flex flex-col min-h-screen bg-[#f9f9f9] selection:bg-[#ff3523] selection:text-white">
       <Header />

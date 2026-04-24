@@ -1,6 +1,6 @@
-import React from 'react';
 import { FcGoogle } from 'react-icons/fc';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
 import { Input } from '../../../shared/ui/Input';
@@ -8,8 +8,19 @@ import { Button } from '../../../shared/ui/Button';
 import { AuthDivider } from '../../../shared/ui/AuthDivider';
 import type { RegisterFormData } from '../model/types';
 import authConfig from '../../../shared/api/mocks/auth.json';
+import { registerUser } from '../api/auth.service';
+import type { RegisterPayload } from '../api/auth.service';
 
-export const RegisterForm: React.FC = () => {
+export const RegisterForm = () => {
+  const navigate = useNavigate();
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: registerUser,
+    onSuccess: (_, variables) => {
+      sessionStorage.setItem('activation_email', variables.email);
+      navigate('/auth/verify', { state: { email: variables.email } });
+    }
+  });
   const {
     register,
     handleSubmit,
@@ -28,15 +39,14 @@ export const RegisterForm: React.FC = () => {
   });
 
   const onSubmit: SubmitHandler<RegisterFormData> = (data) => {
-    const payload = {
+    const payload: RegisterPayload = {
       first_name: data.firstName,
       last_name: data.lastName,
       phone: data.phone,
       email: data.email,
       password: data.password,
-      terms: data.terms,
     };
-    console.log("🚀 Payload listo para el Backend:", payload);
+    mutate(payload);
   };
 
   return (
@@ -138,8 +148,8 @@ export const RegisterForm: React.FC = () => {
           </div>
         </div>
 
-        <Button type="submit" variant="primary" fullWidth>
-          CREAR CUENTA
+        <Button type="submit" variant="primary" fullWidth disabled={isPending}>
+          {isPending ? 'REGISTRANDO...' : 'CREAR CUENTA'}
         </Button>
 
         <AuthDivider />
