@@ -5,8 +5,7 @@ import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
 import { Input } from '../../../shared/ui/Input';
 import { Button } from '../../../shared/ui/Button';
-import { useVerifyAccountMutation } from '../../../features/auth/api/authApi';
-
+import { useVerifyAccountMutation, useGenerateCodeMutation } from '../../../features/auth/api/authApi';
 
 type VerifyCodeData = {
   code: string;
@@ -15,6 +14,7 @@ type VerifyCodeData = {
 export const VerifyCodePage = () => {
   const navigate = useNavigate();
   const [verifyAccount, { isLoading: isPending, isError, error }] = useVerifyAccountMutation();
+  const [generateCode, { isLoading: isGenerating }] = useGenerateCodeMutation();
 
   const {
     register,
@@ -41,6 +41,20 @@ export const VerifyCodePage = () => {
       navigate('/login');
     } catch {
       // Error shows in UI handling block
+    }
+  };
+
+  const handleResendCode = async () => {
+    const email = sessionStorage.getItem('activation_email');
+    if (!email) {
+      navigate('/register');
+      return;
+    }
+
+    try {
+      await generateCode({ email, type: "ACTIVATION" }).unwrap();
+    } catch {
+      // Silent error handling for resend
     }
   };
 
@@ -78,9 +92,11 @@ export const VerifyCodePage = () => {
             <div className="text-center pt-2">
               <button 
                 type="button" 
-                className="text-xs font-bold uppercase tracking-widest text-black hover:bg-black hover:text-white transition-colors py-2 px-4 border-[0.125rem] border-transparent hover:border-black"
+                onClick={handleResendCode}
+                disabled={isGenerating}
+                className="text-xs font-bold uppercase tracking-widest text-black hover:bg-black hover:text-white transition-colors py-2 px-4 border-[0.125rem] border-transparent hover:border-black disabled:opacity-50"
               >
-                Reenviar código
+                {isGenerating ? 'Enviando...' : 'Reenviar código'}
               </button>
             </div>
           </form>

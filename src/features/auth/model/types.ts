@@ -35,3 +35,8 @@ export interface RegisterFormData {
   confirmPassword?: string;
   terms: boolean;
 }
+
+export interface GenerateCodePayload {
+  email: string;
+  type: string;
+}
