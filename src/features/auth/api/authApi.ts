@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { RegisterPayload, ValidateCodePayload, LoginPayload, AuthResponse } from '../model/types';
+import type { RegisterPayload, ValidateCodePayload, LoginPayload, AuthResponse, GenerateCodePayload } from '../model/types';
 
 export const authApi = createApi({
   reducerPath: 'authApi',
@@ -16,7 +16,14 @@ export const authApi = createApi({
     }),
     verifyAccount: builder.mutation<void, ValidateCodePayload>({
       query: (payload) => ({
-        url: '/auth/activate',
+        url: '/codes/validate',
+        method: 'POST',
+        body: payload,
+      }),
+    }),
+    generateCode: builder.mutation<void, GenerateCodePayload>({
+      query: (payload) => ({
+        url: '/codes/generate',
         method: 'POST',
         body: payload,
       }),
@@ -31,4 +38,9 @@ export const authApi = createApi({
   }),
 });
 
-export const { useRegisterUserMutation, useVerifyAccountMutation, useLoginUserMutation } = authApi;
+export const { 
+  useRegisterUserMutation, 
+  useVerifyAccountMutation, 
+  useGenerateCodeMutation, 
+  useLoginUserMutation 
+} = authApi;
