@@ -1,4 +1,4 @@
-import { Navbar } from '../../../widgets/navbar/ui/Navbar';
+import { Header } from '../../../widgets/header/ui/Header';
 import { Hero } from '../../../widgets/hero/ui/Hero';
 import { FashionSection } from '../../../widgets/fashion/ui/FashionSection';
 import { NovedadesSection } from '../../../widgets/novedades/ui/NovedadesSection';
@@ -9,7 +9,7 @@ import { WhatsAppButton } from '../../../widgets/whatsapp/ui/WhatsAppButton';
 export const HomePage = () => {
   return (
     <>
-      <Navbar />
+      <Header />
       <main>
         <Hero />
         <FashionSection />

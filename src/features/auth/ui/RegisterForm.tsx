@@ -39,6 +39,7 @@ export const RegisterForm = () => {
         phone: data.phone,
         email: data.email,
         password: data.password,
+        confirm_password: data.confirmPassword || data.password, // Fallback if somehow empty, though hook-form validates it
       }).unwrap();
 
       sessionStorage.setItem('activation_email', data.email);
@@ -68,6 +69,7 @@ export const RegisterForm = () => {
           label="NOMBRES"
           type="text"
           placeholder="Ej. Juan"
+          autoComplete="given-name"
           {...register('firstName', { required: 'El nombre es obligatorio' })}
           error={errors.firstName?.message}
         />
@@ -76,6 +78,7 @@ export const RegisterForm = () => {
           label="APELLIDOS"
           type="text"
           placeholder="Ej. Pérez"
+          autoComplete="family-name"
           {...register('lastName', { required: 'El apellido es obligatorio' })}
           error={errors.lastName?.message}
         />
@@ -84,6 +87,7 @@ export const RegisterForm = () => {
           label="TELÉFONO"
           type="tel"
           placeholder="999 888 777"
+          autoComplete="tel"
           {...register('phone', {
             required: 'El teléfono es obligatorio',
             pattern: {
@@ -98,6 +102,7 @@ export const RegisterForm = () => {
           label="CORREO ELECTRÓNICO"
           type="email"
           placeholder="ejemplo@correo.com"
+          autoComplete="email"
           {...register('email', {
             required: 'El correo es obligatorio',
             pattern: {
@@ -112,6 +117,7 @@ export const RegisterForm = () => {
           label="CONTRASEÑA"
           type="password"
           placeholder="****"
+          autoComplete="new-password"
           {...register('password', {
             required: 'La contraseña es obligatoria',
             minLength: {
@@ -126,6 +132,7 @@ export const RegisterForm = () => {
           label="CONFIRMAR CONTRASEÑA"
           type="password"
           placeholder="****"
+          autoComplete="new-password"
           {...register('confirmPassword', {
             required: 'Debes confirmar la contraseña',
             validate: (value) =>
