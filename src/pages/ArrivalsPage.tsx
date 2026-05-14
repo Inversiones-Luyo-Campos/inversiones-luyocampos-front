@@ -1,17 +1,16 @@
-import React from 'react';
-import { NovedadesSidebarFilters } from '../widgets/filters/ui/NovedadesSidebarFilters';
-import { ProductCard } from '../entities/product/ui/ProductCard';
+import { ArrivalsSidebarFilters } from '../widgets/filters/ui/ArrivalsSidebarFilters';
+import { ProductCard } from '../entities/catalog/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
-import { useGetProductsQuery } from '../entities/product/api/productApi';
+import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
 
-export const ArrivalsPage: React.FC = () => {
+export const ArrivalsPage = () => {
   const { data: products = [], isLoading } = useGetProductsQuery();
 
   return (
     <>
       <Header />
       <main className="max-w-[1440px] mx-auto flex gap-0 min-h-screen pt-28">
-        <NovedadesSidebarFilters />
+        <ArrivalsSidebarFilters />
 
         <section className="flex-1 p-12 bg-white">
           <div className="flex justify-between items-end mb-12 border-b border-surface-container pb-6">

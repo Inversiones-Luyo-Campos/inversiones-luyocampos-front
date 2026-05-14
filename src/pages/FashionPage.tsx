@@ -1,10 +1,9 @@
-import React from 'react';
-import { ModaSidebarFilters } from '../widgets/filters/ui/ModaSidebarFilters';
-import { ProductCard } from '../entities/product/ui/ProductCard';
+import { FashionSidebarFilters } from '../widgets/filters/ui/FashionSidebarFilters';
+import { ProductCard } from '../entities/catalog/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
-import { useGetProductsQuery } from '../entities/product/api/productApi';
+import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
 
-export const FashionPage: React.FC = () => {
+export const FashionPage = () => {
   const { data: products = [], isLoading } = useGetProductsQuery();
 
   return (
@@ -12,7 +11,7 @@ export const FashionPage: React.FC = () => {
       <Header />
       <main className="pt-32 pb-24 max-w-[1920px] mx-auto px-12">
         <div className="flex flex-col md:flex-row gap-16">
-          <ModaSidebarFilters />
+          <FashionSidebarFilters />
 
           <div className="w-full md:w-3/4">
             <div className="flex justify-between items-baseline mb-12">

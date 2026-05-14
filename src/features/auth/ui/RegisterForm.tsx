@@ -39,13 +39,13 @@ export const RegisterForm = () => {
         phone: data.phone,
         email: data.email,
         password: data.password,
-        confirm_password: data.confirmPassword || data.password, // Fallback if somehow empty, though hook-form validates it
+        confirm_password: data.confirmPassword || data.password,
       }).unwrap();
 
       sessionStorage.setItem('activation_email', data.email);
       navigate('/auth/verify', { state: { email: data.email } });
     } catch {
-      // Error handling shown in UI
+
     }
   };
 

@@ -1,4 +1,4 @@
-import { ProductCard } from '../../../entities/product/ui/ProductCard';
+import { ProductCard } from '../../../entities/catalog/product/ui/ProductCard';
 
 export const FashionSection = () => {
   return (

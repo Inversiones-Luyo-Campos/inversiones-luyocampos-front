@@ -1,7 +1,6 @@
 import { Button } from '../../../shared/ui/Button';
 
-// TODO: Reemplazar el hero.jpg/png original por la variante definitiva .webp
-// Usa esta constante o importa el asset final (.webp) desde assets cuando esté listo.
+
 const HERO_BG_WEBP = 'https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&q=80&w=1200';
 
 export const Hero = () => {

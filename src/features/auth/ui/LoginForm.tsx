@@ -32,7 +32,7 @@ export const LoginForm = () => {
       sessionStorage.setItem('access_token', response.accessToken);
       navigate('/');
     } catch {
-      // Error is handled by UI state below
+
     }
   };
 

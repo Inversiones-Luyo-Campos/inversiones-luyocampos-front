@@ -40,7 +40,7 @@ export const VerifyCodePage = () => {
       }).unwrap();
       navigate('/login');
     } catch {
-      // Error shows in UI handling block
+
     }
   };
 
@@ -54,7 +54,7 @@ export const VerifyCodePage = () => {
     try {
       await generateCode({ email, type: "ACTIVATION" }).unwrap();
     } catch {
-      // Silent error handling for resend
+
     }
   };
 

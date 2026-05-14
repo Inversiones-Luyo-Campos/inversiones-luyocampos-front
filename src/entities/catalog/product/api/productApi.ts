@@ -1,4 +1,5 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQuery } from '../../../../shared/api/baseApi';
 import type { Product, ProductApiResponse } from '../model/types';
 
 interface ApiResponseWrapper<T> {
@@ -9,9 +10,7 @@ interface ApiResponseWrapper<T> {
 
 export const productApi = createApi({
   reducerPath: 'productApi',
-  baseQuery: fetchBaseQuery({ 
-    baseUrl: import.meta.env.VITE_API_URL 
-  }),
+  baseQuery,
   endpoints: (builder) => ({
     getProducts: builder.query<Product[], void>({
       query: () => '/products',

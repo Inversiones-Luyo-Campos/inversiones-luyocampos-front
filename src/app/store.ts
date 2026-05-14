@@ -1,7 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { authApi } from '../features/auth/api/authApi';
-import { categoryApi } from '../entities/category/api/categoryApi';
-import { productApi } from '../entities/product/api/productApi';
+import { categoryApi } from '../entities/catalog/category/api/categoryApi';
+import { productApi } from '../entities/catalog/product/api/productApi';
 
 export const store = configureStore({
   reducer: {

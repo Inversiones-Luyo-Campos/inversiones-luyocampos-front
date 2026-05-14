@@ -1,4 +1,5 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQuery } from '../../../../shared/api/baseApi';
 import type { Category, CategoryApiResponse } from '../model/types';
 
 interface ApiResponseWrapper<T> {
@@ -9,9 +10,7 @@ interface ApiResponseWrapper<T> {
 
 export const categoryApi = createApi({
   reducerPath: 'categoryApi',
-  baseQuery: fetchBaseQuery({ 
-    baseUrl: import.meta.env.VITE_API_URL 
-  }),
+  baseQuery,
   endpoints: (builder) => ({
     getCategories: builder.query<Category[], void>({
       query: () => '/categories',

@@ -1,8 +1,7 @@
-import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useGetCategoriesQuery } from '../../../entities/category/api/categoryApi';
+import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
 
-export const Header: React.FC = () => {
+export const Header = () => {
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
   const location = useLocation();
 
@@ -24,7 +23,7 @@ export const Header: React.FC = () => {
             <span className="text-[#476083]/70 text-sm">Cargando...</span>
           ) : (
             categories.map((category) => {
-              // Assuming slugs match the requested static routes e.g. 'moda-y-textil'
+
               const path = `/${category.slug}`;
               const isActive = location.pathname === path;
               
@@ -51,7 +50,7 @@ export const Header: React.FC = () => {
           <button className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity">
             <span className="material-symbols-outlined">search</span>
           </button>
-          <Link to="/login" className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity flex">
+          <Link to="/profile" className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity flex">
             <span className="material-symbols-outlined">person</span>
           </Link>
           <button className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity">

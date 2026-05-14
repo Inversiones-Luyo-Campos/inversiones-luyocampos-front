@@ -1,4 +1,4 @@
-export const ModaSidebarFilters = () => {
+export const FashionSidebarFilters = () => {
   return (
     <aside className="w-full md:w-1/4 space-y-10">
       <h2 className="text-[#476083] text-xl font-semibold tracking-wide uppercase border-b border-outline-variant/20 pb-4">

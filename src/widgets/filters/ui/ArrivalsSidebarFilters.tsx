@@ -1,6 +1,4 @@
-import React from 'react';
-
-export const NovedadesSidebarFilters: React.FC = () => {
+export const ArrivalsSidebarFilters = () => {
   return (
     <aside className="w-72 bg-surface-container-low p-8 border-r border-outline-variant/20">
       <h2 className="text-[#001F3F] font-bold text-sm tracking-widest uppercase mb-8">FILTROS</h2>
