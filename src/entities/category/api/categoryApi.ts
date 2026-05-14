@@ -29,10 +29,7 @@ export const categoryApi = createApi({
         }
 
         if (items.length === 0) {
-          return [
-            { id: 1, name: 'MODA Y TEXTIL', slug: 'moda-y-textil', description: '', isActive: true, parentId: null },
-            { id: 2, name: 'NOVEDADES E IMPORTACIONES', slug: 'novedades-e-importaciones', description: '', isActive: true, parentId: null }
-          ] as unknown as Category[];
+          return [] as Category[];
         }
 
         return items.map((item: CategoryApiResponse) => ({

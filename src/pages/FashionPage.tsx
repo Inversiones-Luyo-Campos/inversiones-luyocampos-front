@@ -1,10 +1,10 @@
 import React from 'react';
 import { ModaSidebarFilters } from '../widgets/filters/ui/ModaSidebarFilters';
-import { ModaProductCard } from '../entities/product/ui/ModaProductCard';
+import { ProductCard } from '../entities/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
 import { useGetProductsQuery } from '../entities/product/api/productApi';
 
-export const ModaTextilPage: React.FC = () => {
+export const FashionPage: React.FC = () => {
   const { data: products = [], isLoading } = useGetProductsQuery();
 
   return (
@@ -35,7 +35,7 @@ export const ModaTextilPage: React.FC = () => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
                 {products.map((product) => (
-                  <ModaProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
             )}

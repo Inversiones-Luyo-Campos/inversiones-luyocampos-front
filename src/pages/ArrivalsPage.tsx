@@ -1,10 +1,10 @@
 import React from 'react';
 import { NovedadesSidebarFilters } from '../widgets/filters/ui/NovedadesSidebarFilters';
-import { NovedadesProductCard } from '../entities/product/ui/NovedadesProductCard';
+import { ProductCard } from '../entities/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
 import { useGetProductsQuery } from '../entities/product/api/productApi';
 
-export const NovedadesPage: React.FC = () => {
+export const ArrivalsPage: React.FC = () => {
   const { data: products = [], isLoading } = useGetProductsQuery();
 
   return (
@@ -31,7 +31,7 @@ export const NovedadesPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
               {products.map((product) => (
-                <NovedadesProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}

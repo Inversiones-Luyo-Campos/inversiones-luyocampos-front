@@ -29,10 +29,7 @@ export const productApi = createApi({
         }
 
         if (items.length === 0) {
-          return [
-            { id: 1, name: 'BOXER UDY CLÁSICO', slug: 'boxer-udy-clasico', sku: 'UDY-001', sellingPrice: '55.00', isActive: true, stock: 10, imageUrl: 'default_product' },
-            { id: 2, name: 'PIJAMA ADIEL DAMAS', slug: 'pijama-adiel', sku: 'ADI-002', sellingPrice: '75.00', isActive: true, stock: 5, imageUrl: 'default_product' }
-          ] as unknown as Product[];
+          return [] as Product[];
         }
 
         return items.map((item: ProductApiResponse) => ({
