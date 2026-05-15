@@ -1,6 +1,4 @@
-import React from 'react';
-
-export const AuthDivider: React.FC = () => {
+export const AuthDivider = () => {
   return (
     <div className="relative flex items-center py-4 space-x-4">
       <div className="flex-grow border-t border-[#c4c6cf]/30"></div>

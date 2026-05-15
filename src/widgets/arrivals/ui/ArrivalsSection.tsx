@@ -1,6 +1,6 @@
-import { ImportCard } from '../../../entities/product/ui/ImportCard';
+import { ImportCard } from '../../../entities/catalog/product/ui/ImportCard';
 
-export const NovedadesSection = () => {
+export const ArrivalsSection = () => {
   return (
     <section className="py-24 px-12 max-w-[1920px] mx-auto bg-surface-container-low">
       <div className="flex flex-col mb-16 items-center text-center">

@@ -1,11 +1,10 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQuery } from '../../../shared/api/baseApi';
 import type { RegisterPayload, ValidateCodePayload, LoginPayload, AuthResponse, GenerateCodePayload } from '../model/types';
 
 export const authApi = createApi({
   reducerPath: 'authApi',
-  baseQuery: fetchBaseQuery({ 
-    baseUrl: import.meta.env.VITE_API_URL 
-  }),
+  baseQuery,
   endpoints: (builder) => ({
     registerUser: builder.mutation<void, RegisterPayload>({
       query: (payload) => ({

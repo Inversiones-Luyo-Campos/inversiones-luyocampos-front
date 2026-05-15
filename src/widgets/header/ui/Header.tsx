@@ -1,55 +1,63 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { FiSearch, FiUser, FiShoppingBag } from 'react-icons/fi';
+import { Link, useLocation } from 'react-router-dom';
+import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
 
-export const Header: React.FC = () => {
+export const Header = () => {
+  const { data: categories = [], isLoading } = useGetCategoriesQuery();
+  const location = useLocation();
+
   return (
-    <header className="fixed top-0 z-50 w-full bg-[#f9f9f9]/90 backdrop-blur-md">
-      <nav className="flex items-center justify-between w-full px-12 py-5 mx-auto max-w-[1920px]">
-        <div className="flex w-1/3 justify-start items-center gap-3">
-          <img 
-            src="/src/shared/assets/logo.png" 
-            alt="Logo" 
-            className="h-8 w-auto object-contain" 
-            onError={(e) => e.currentTarget.style.display = 'none'} 
-          />
-          <Link to="/" className="text-[24px] lg:text-[26px] tracking-[-0.02em] text-[#160000] uppercase font-serif font-bold">
-            LUYO CAMPOS
-          </Link>
-        </div>
-
-        <div className="hidden w-1/3 lg:flex justify-center items-center space-x-6 xl:space-x-8">
-          <Link to="/" className="text-[#ff3523] font-bold text-[10px] xl:text-[11px] tracking-widest uppercase border-b-2 border-[#ff3523] pb-1">
+    <header className="fixed top-0 w-full z-50 bg-[#f9f9f9]/80 backdrop-blur-md dark:bg-slate-950/80">
+      <div className="flex justify-between items-center w-full px-12 py-6 max-w-[1920px] mx-auto">
+        <Link to="/" className="text-3xl font-serif tracking-tighter text-[#160000] dark:text-white uppercase">
+          LUYO CAMPOS
+        </Link>
+        <nav className="hidden md:flex gap-8 items-center">
+          <Link 
+            to="/" 
+            className={`transition-colors hover:opacity-80 font-medium ${location.pathname === '/' ? 'text-[#476083] dark:text-slate-200 border-b-2 border-[#476083] pb-1 font-bold' : 'text-[#476083]/70 dark:text-slate-400'}`}
+          >
             INICIO
           </Link>
-          <Link to="/moda-textil" className="text-[#476083] font-medium hover:text-[#ff3523] transition-colors duration-300 text-[10px] xl:text-[11px] tracking-widest uppercase pb-1">
-            MODA Y TEXTIL
-          </Link>
-          <Link to="/novedades" className="text-[#476083] font-medium hover:text-[#ff3523] transition-colors duration-300 text-[10px] xl:text-[11px] tracking-widest uppercase pb-1">
-            NOVEDADES E IMPORTACIONES
-          </Link>
-          <Link to="/ofertas" className="text-[#476083] font-medium hover:text-[#ff3523] transition-colors duration-300 text-[10px] xl:text-[11px] tracking-widest uppercase pb-1">
+          
+          {isLoading ? (
+            <span className="text-[#476083]/70 text-sm">Cargando...</span>
+          ) : (
+            categories.map((category) => {
+
+              const path = `/${category.slug}`;
+              const isActive = location.pathname === path;
+              
+              return (
+                <Link
+                  key={category.id}
+                  to={path}
+                  className={`uppercase transition-colors hover:opacity-80 ${isActive ? 'text-[#476083] dark:text-slate-200 border-b-2 border-[#476083] pb-1 font-bold' : 'text-[#476083]/70 dark:text-slate-400 font-medium'}`}
+                >
+                  {category.name}
+                </Link>
+              );
+            })
+          )}
+
+          <Link 
+            to="#" 
+            className={`transition-colors hover:opacity-80 font-medium uppercase ${location.pathname === '/ofertas' ? 'text-[#476083] dark:text-slate-200 border-b-2 border-[#476083] pb-1 font-bold' : 'text-[#476083]/70 dark:text-slate-400'}`}
+          >
             OFERTAS
           </Link>
-        </div>
-
-        <div className="flex w-1/3 items-center justify-end space-x-6 xl:space-x-8">
-          <button className="text-[#476083] hover:text-[#ff3523] transition-colors duration-300 relative group">
-            <FiSearch size={22} strokeWidth={1.5} />
+        </nav>
+        <div className="flex items-center gap-6">
+          <button className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity">
+            <span className="material-symbols-outlined">search</span>
           </button>
-          
-          <Link to="/login" className="text-[#476083] hover:text-[#ff3523] transition-colors duration-300 relative group">
-            <FiUser size={22} strokeWidth={1.5} />
+          <Link to="/profile" className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity flex">
+            <span className="material-symbols-outlined">person</span>
           </Link>
-          
-          <button className="relative text-[#476083] hover:text-[#ff3523] transition-colors duration-300 group">
-            <FiShoppingBag size={22} strokeWidth={1.5} />
-            <span className="absolute -top-[5px] -right-[6px] flex h-[16px] w-[16px] items-center justify-center rounded-full bg-[#ff3523] text-[9px] font-bold text-white shadow-sm ring-[3px] ring-[#f9f9f9] group-hover:ring-white transition-all">
-              0
-            </span>
+          <button className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity">
+            <span className="material-symbols-outlined">shopping_bag</span>
           </button>
         </div>
-      </nav>
+      </div>
     </header>
   );
 };

@@ -39,8 +39,8 @@ export const VerifyCodePage = () => {
         type: "ACTIVATION"
       }).unwrap();
       navigate('/login');
-    } catch {
-      // Error shows in UI handling block
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -53,8 +53,8 @@ export const VerifyCodePage = () => {
 
     try {
       await generateCode({ email, type: "ACTIVATION" }).unwrap();
-    } catch {
-      // Silent error handling for resend
+    } catch (err) {
+      console.error(err);
     }
   };
 

@@ -1,7 +1,7 @@
 import { FaWhatsapp } from "react-icons/fa";
 
 export const WhatsAppButton = () => {
-  const WHATSAPP_NUMBER = "51999999999"; // TODO: Reemplazar por número real
+  const WHATSAPP_NUMBER = "51963912175";
 
   return (
     <a 

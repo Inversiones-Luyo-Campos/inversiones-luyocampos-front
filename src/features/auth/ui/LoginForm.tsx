@@ -31,8 +31,8 @@ export const LoginForm = () => {
       }).unwrap();
       sessionStorage.setItem('access_token', response.accessToken);
       navigate('/');
-    } catch {
-      // Error is handled by UI state below
+    } catch (err) {
+      console.error(err);
     }
   };
 
