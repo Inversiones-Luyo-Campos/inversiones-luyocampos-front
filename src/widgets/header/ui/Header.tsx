@@ -40,7 +40,7 @@ export const Header = () => {
           )}
 
           <Link 
-            to="/ofertas" 
+            to="#" 
             className={`transition-colors hover:opacity-80 font-medium uppercase ${location.pathname === '/ofertas' ? 'text-[#476083] dark:text-slate-200 border-b-2 border-[#476083] pb-1 font-bold' : 'text-[#476083]/70 dark:text-slate-400'}`}
           >
             OFERTAS

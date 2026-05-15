@@ -44,8 +44,8 @@ export const RegisterForm = () => {
 
       sessionStorage.setItem('activation_email', data.email);
       navigate('/auth/verify', { state: { email: data.email } });
-    } catch {
-
+    } catch (err) {
+      console.error(err);
     }
   };
 
