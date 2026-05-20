@@ -1,5 +1,5 @@
 import { Button } from '../../../shared/ui/Button';
-import heroBg from '../../../shared/assets/hero-bg.jpg';
+import heroBg from '../../../shared/assets/hero-bg.webp';
 
 export const Hero = () => {
   return (
