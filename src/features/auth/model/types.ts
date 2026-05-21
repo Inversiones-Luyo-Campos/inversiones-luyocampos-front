@@ -19,7 +19,13 @@ export interface LoginPayload {
 }
 
 export interface AuthResponse {
-  accessToken: string;
+  success: boolean;
+  data: {
+    access_token: string;
+    refresh_token?: string;
+  };
+  path: string;
+  timestamp: string;
 }
 
 export interface LoginFormData {
