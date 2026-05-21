@@ -29,7 +29,7 @@ export const LoginForm = () => {
         email: data.email,
         password: data.password || '',
       }).unwrap();
-      sessionStorage.setItem('access_token', response.accessToken);
+      sessionStorage.setItem('access_token', response.data.access_token);
       navigate('/');
     } catch {
       // ignorar
