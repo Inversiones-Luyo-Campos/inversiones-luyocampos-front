@@ -6,6 +6,7 @@ import { HomePage } from './pages/home/ui/HomePage';
 import { FashionPage } from './pages/FashionPage';
 import { ArrivalsPage } from './pages/ArrivalsPage';
 import { ProfilePage } from './pages/profile/ui/ProfilePage';
+import { ProductDetailPage } from '@/pages/product-detail/ui/ProductDetailPage';
 import { Provider } from 'react-redux';
 import { store } from './app/store';
 import './App.css';
@@ -38,6 +39,7 @@ function App() {
           />
           <Route path="/moda-y-textil" element={<FashionPage />} />
           <Route path="/novedades-e-importaciones" element={<ArrivalsPage />} />
+          <Route path="/producto/:id" element={<ProductDetailPage />} />
         </Routes>
       </BrowserRouter>
     </Provider>

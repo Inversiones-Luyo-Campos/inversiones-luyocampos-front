@@ -1,0 +1,81 @@
+import { useState, useMemo, useEffect } from 'react';
+import type { Variant } from '@/entities/product/model/types';
+import { VariantAttributes } from '@/entities/product/ui/VariantAttributes';
+
+interface ProductVariantSelectorProps {
+  variants: Variant[];
+  onVariantChange: (variant: Variant | null) => void;
+}
+
+export const ProductVariantSelector = ({
+  variants,
+  onVariantChange,
+}: ProductVariantSelectorProps) => {
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+
+  const isSpecialCase = useMemo(() => {
+    if (variants.length === 1) {
+      const v = variants[0];
+      return !v.color && !v.size;
+    }
+    return false;
+  }, [variants]);
+
+  const availableColors = useMemo(() => {
+    if (isSpecialCase) return [];
+    const colors = variants.map((v) => v.color).filter((c): c is string => !!c);
+    return Array.from(new Set(colors));
+  }, [variants, isSpecialCase]);
+
+  const availableSizes = useMemo(() => {
+    if (isSpecialCase || !selectedColor) return [];
+    const sizes = variants
+      .filter((v) => v.color === selectedColor)
+      .map((v) => v.size)
+      .filter((s): s is string => !!s);
+    return Array.from(new Set(sizes));
+  }, [variants, selectedColor, isSpecialCase]);
+
+  useEffect(() => {
+    if (isSpecialCase) {
+      onVariantChange(variants[0]);
+    } else {
+      const match = variants.find(
+        (v) => v.color === selectedColor && v.size === selectedSize
+      );
+      onVariantChange(match || null);
+    }
+  }, [selectedColor, selectedSize, variants, isSpecialCase, onVariantChange]);
+
+  const handleColorChange = (color: string) => {
+    setSelectedColor(color);
+    const newSizes = variants
+      .filter((v) => v.color === color)
+      .map((v) => v.size)
+      .filter((s): s is string => !!s);
+
+    if (selectedSize && !newSizes.includes(selectedSize)) {
+      setSelectedSize(null);
+    }
+  };
+
+  const handleSizeChange = (size: string) => {
+    setSelectedSize(size);
+  };
+
+  if (isSpecialCase) {
+    return null;
+  }
+
+  return (
+    <VariantAttributes
+      availableSizes={availableSizes}
+      availableColors={availableColors}
+      selectedSize={selectedSize}
+      selectedColor={selectedColor}
+      onSizeChange={handleSizeChange}
+      onColorChange={handleColorChange}
+    />
+  );
+};
