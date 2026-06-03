@@ -1,50 +1,10 @@
-import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import type { Product, ProductDto } from '@/entities/product/model/types';
-import { mapProductIn } from '@/entities/product/lib/mapProductIn';
 import { ProductDetailWidget } from '@/widgets/product-detail/ui/ProductDetailWidget';
+import { useProductDetail } from '../model/useProductDetail';
 
 export const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
-
-  useEffect(() => {
-    const fetchProductDetails = async () => {
-      try {
-        setIsLoading(true);
-        setHasError(false);
-
-        const response = await fetch('http://localhost:3000/api/products');
-        if (!response.ok) {
-          throw new Error('Failed to fetch product data');
-        }
-
-        const responseJson = await response.json();
-        const rawProducts: ProductDto[] = responseJson.data.data.data;
-        const targetProductDto: ProductDto = rawProducts[0];
-
-        if (!targetProductDto) {
-          throw new Error('Product not found in nested response');
-        }
-
-        const mappedProduct = mapProductIn(targetProductDto);
-        setProduct(mappedProduct);
-
-        const relatedDtos: ProductDto[] = rawProducts.slice(1, 5);
-        const mappedRelated = relatedDtos.map(mapProductIn);
-        setRelatedProducts(mappedRelated);
-      } catch {
-        setHasError(true);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProductDetails();
-  }, [id]);
+  const { product, relatedProducts, isLoading, hasError } = useProductDetail(id);
 
   if (isLoading) {
     return (

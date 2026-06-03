@@ -32,7 +32,6 @@ export const LoginForm = () => {
       sessionStorage.setItem('access_token', response.data.access_token);
       navigate('/');
     } catch {
-      // ignorar
     }
   };
 
