@@ -47,8 +47,7 @@ export function PersonalDataSection() {
         phone: phone,
       }).unwrap();
       setIsEditing(false);
-    } catch  {
-      // ignorar
+    } catch {
     }
   };
 

@@ -1,0 +1,144 @@
+import { useState } from 'react';
+import type { Product, Variant } from '@/entities/product/model/types';
+import { ProductGallery } from '@/entities/product/ui/ProductGallery';
+import { ProductInfo } from '@/entities/product/ui/ProductInfo';
+import { ProductVariantSelector } from '@/features/product-variants/ui/ProductVariantSelector';
+
+interface ProductDetailWidgetProps {
+  product: Product;
+  relatedProducts: Product[];
+}
+
+export const ProductDetailWidget = ({
+  product,
+  relatedProducts,
+}: ProductDetailWidgetProps) => {
+  const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
+
+  const displayPrice = selectedVariant
+    ? selectedVariant.sellingPrice
+    : Math.min(...product.variants.map((v) => v.sellingPrice));
+
+  return (
+    <>
+      <section className="max-w-[1440px] mx-auto px-12 grid grid-cols-1 lg:grid-cols-2 gap-20">
+        <ProductGallery imageUrls={product.imageUrls} />
+
+        <div className="flex flex-col space-y-8 sticky top-32 h-fit">
+          <ProductInfo
+            name={product.name}
+            code={product.id.substring(0, 8)}
+            sourceSheet={product.category}
+            basePrice={displayPrice}
+          />
+
+          <div className="space-y-4 pt-6 border-t border-outline-variant/20">
+            <p className="text-secondary text-sm leading-relaxed">
+              <span className="font-bold text-primary">Descripción: </span>
+              {product.description}
+            </p>
+
+            <ProductVariantSelector
+              variants={product.variants}
+              onVariantChange={setSelectedVariant}
+            />
+
+            <div className="pt-8 space-y-6">
+              <div className="flex items-center gap-6">
+                <div className="flex items-center border border-outline-variant w-fit">
+                  <button className="px-4 py-3 hover:bg-surface-container-low">-</button>
+                  <span className="px-6 py-3 font-medium border-x border-outline-variant">
+                    1
+                  </span>
+                  <button className="px-4 py-3 hover:bg-surface-container-low">+</button>
+                </div>
+                <span className="text-xs text-secondary italic">
+                  Estado:{' '}
+                  {selectedVariant
+                    ? selectedVariant.stock > 0
+                      ? 'Disponible en stock'
+                      : 'Agotado'
+                    : 'Seleccione opciones'}
+                </span>
+              </div>
+              <button
+                disabled={!selectedVariant || selectedVariant.stock === 0}
+                className="w-full text-white py-5 rounded-none font-bold tracking-[0.15em] hover:bg-on-secondary-fixed transition-colors active:scale-[0.98] duration-200 bg-[#ff3523] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                AGREGAR AL CARRITO
+              </button>
+            </div>
+          </div>
+
+          <div className="border-t border-outline-variant/20">
+            <div className="group border-b border-outline-variant/10">
+              <button className="w-full py-5 flex justify-between items-center text-left">
+                <span className="text-xs font-bold tracking-[0.1em] text-primary uppercase">
+                  DESCRIPCIÓN
+                </span>
+                <span className="material-symbols-outlined text-sm">add</span>
+              </button>
+            </div>
+            <div className="group border-b border-outline-variant/10">
+              <button className="w-full py-5 flex justify-between items-center text-left">
+                <span className="text-xs font-bold tracking-[0.1em] text-primary uppercase">
+                  INFORMACIÓN DE ENVÍO
+                </span>
+                <span className="material-symbols-outlined text-sm">add</span>
+              </button>
+            </div>
+            <div className="group border-b border-outline-variant/10">
+              <button className="w-full py-5 flex justify-between items-center text-left">
+                <span className="text-xs font-bold tracking-[0.1em] text-primary uppercase">
+                  OPINIONES DE CLIENTES
+                </span>
+                <span className="material-symbols-outlined text-sm">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {relatedProducts.length > 0 && (
+        <section className="mt-32 max-w-[1440px] mx-auto px-12">
+          <h2 className="text-3xl font-serif font-bold tracking-tight text-primary mb-12">
+            TAMBIÉN TE PUEDE INTERESAR
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {relatedProducts.map((related) => (
+              <div key={related.id} className="group space-y-4">
+                <div className="aspect-[3/4] overflow-hidden bg-surface-container-low rounded-lg relative">
+                  {related.imageUrls[0] ? (
+                    <img
+                      src={related.imageUrls[0]}
+                      alt={related.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-outline-variant/50">
+                      <span className="material-symbols-outlined text-4xl mb-2">image_not_supported</span>
+                      <span className="text-[10px] uppercase tracking-widest font-bold">Sin foto</span>
+                    </div>
+                  )}
+                  <button className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300 rounded-full">
+                    <span className="material-symbols-outlined text-primary">
+                      shopping_bag
+                    </span>
+                  </button>
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold tracking-wider uppercase">
+                    {related.name}
+                  </h3>
+                  <p className="text-secondary font-bold mt-1">
+                    S/ {Math.min(...related.variants.map((v) => v.sellingPrice)).toFixed(2)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+};
