@@ -1,9 +1,7 @@
+import { Link } from 'react-router-dom';
+
 export interface ProductCardProps {
-  product?: {
-    name: string;
-    sellingPrice: string;
-    imageUrl?: string;
-  };
+  product?: any;
   name?: string;
   price?: string;
   imageUrl?: string;
@@ -12,15 +10,30 @@ export interface ProductCardProps {
 
 export const ProductCard = ({ product, name, price, imageUrl, imageAlt }: ProductCardProps) => {
   const displayName = product?.name || name || 'Product Name';
-  const displayPrice = product?.sellingPrice ? `S/ ${product.sellingPrice}` : price || 'S/ 0.00';
-  const rawImageUrl = product?.imageUrl || imageUrl;
+  const variants = product?.variants || [];
+  
+  let displayPrice = price || 'S/ 0.00';
+  if (variants.length > 0) {
+    const minPrice = Math.min(...variants.map(v => Number(v.sellingPrice) || 0));
+    displayPrice = `Desde S/ ${minPrice.toFixed(2)}`;
+  } else if (product?.sellingPrice) {
+    displayPrice = `S/ ${product.sellingPrice}`; 
+  }
+
+  const rawImageUrl = (product?.imageUrls && product.imageUrls.length > 0) 
+    ? product.imageUrls[0] 
+    : (variants.length > 0 && variants[0].imageUrl) 
+      ? variants[0].imageUrl 
+      : (product?.imageUrl || imageUrl);
   
   const finalImageUrl = (rawImageUrl && (rawImageUrl.startsWith('http://') || rawImageUrl.startsWith('https://')))
     ? rawImageUrl
     : 'https://via.placeholder.com/300x400?text=No+Image';
 
+  const productId = product?.id || 1;
+
   return (
-    <article className="group flex flex-col">
+    <Link to={`/producto/${productId}`} className="group flex flex-col cursor-pointer">
       <div className="relative aspect-[3/4] overflow-hidden bg-surface-container-low rounded-lg mb-4">
         <img 
           alt={imageAlt || displayName}
@@ -44,6 +57,6 @@ export const ProductCard = ({ product, name, price, imageUrl, imageAlt }: Produc
           ADD TO CART
         </button>
       </div>
-    </article>
+    </Link>
   );
 };

@@ -3,9 +3,8 @@ import { baseQuery } from '../../../../shared/api/baseApi';
 import type { Category, CategoryApiResponse } from '../model/types';
 
 interface ApiResponseWrapper<T> {
-  data?: {
-    data?: T[];
-  } | T[];
+  success?: boolean;
+  data?: T[];
 }
 
 export const categoryApi = createApi({
@@ -19,11 +18,11 @@ export const categoryApi = createApi({
         
         if (Array.isArray(response)) {
           items = response;
-        } else if ('data' in response && response.data) {
+        } else if (response?.data) {
           if (Array.isArray(response.data)) {
             items = response.data;
-          } else if ('data' in response.data && Array.isArray(response.data.data)) {
-            items = response.data.data;
+          } else if (Array.isArray((response.data as any).data)) {
+            items = (response.data as any).data;
           }
         }
 
