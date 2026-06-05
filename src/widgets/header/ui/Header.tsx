@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
+import logoUrl from '../../../assets/logoluyo.svg';
 
 export const Header = () => {
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
@@ -8,8 +9,9 @@ export const Header = () => {
   return (
     <header className="fixed top-0 w-full z-50 bg-[#f9f9f9]/80 backdrop-blur-md dark:bg-slate-950/80">
       <div className="flex justify-between items-center w-full px-12 py-6 max-w-[1920px] mx-auto">
-        <Link to="/" className="text-3xl font-serif tracking-tighter text-[#160000] dark:text-white uppercase">
-          LUYO CAMPOS
+        <Link to="/" className="flex items-center gap-4 text-3xl font-serif tracking-tighter text-[#160000] dark:text-white uppercase">
+          <img src={logoUrl} alt="Luyo Campos Logo" className="h-10 w-auto object-contain" />
+          <span>LUYO CAMPOS</span>
         </Link>
         <nav className="hidden md:flex gap-8 items-center">
           <Link 

@@ -15,18 +15,18 @@ export const useProductDetail = (productId: string | undefined) => {
         setIsLoading(true);
         setHasError(false);
 
-        const { rawProducts } = await ProductService.getProducts();
-        
-        const targetProductDto: ProductDto = rawProducts[0];
+        if (!productId) throw new Error('No product ID provided');
 
-        if (!targetProductDto) {
+        // Fetch single product
+        const { rawProduct } = await ProductService.getProductById(productId);
+        if (!rawProduct) {
           throw new Error('Product not found in nested response');
         }
-
-        const mappedProduct = mapProductIn(targetProductDto);
+        const mappedProduct = mapProductIn(rawProduct);
         setProduct(mappedProduct);
 
-        const relatedDtos: ProductDto[] = rawProducts.slice(1, 5);
+        const { rawProducts } = await ProductService.getProducts();
+        const relatedDtos: ProductDto[] = rawProducts.filter((p: ProductDto) => String(p.id) !== String(productId)).slice(0, 4);
         const mappedRelated = relatedDtos.map(mapProductIn);
         setRelatedProducts(mappedRelated);
       } catch {

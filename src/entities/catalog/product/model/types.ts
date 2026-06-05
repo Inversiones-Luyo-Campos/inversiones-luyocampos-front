@@ -1,33 +1,47 @@
-export interface ProductApiResponse {
+export interface VariantApiResponse {
   id: number;
-  name: string;
-  slug: string;
   sku: string;
-  description?: string;
-  short_description?: string;
-  selling_price: string;
-  purchase_price?: string;
-  is_active: boolean;
+  color: string;
+  size: string;
+  purchase_price: number;
+  selling_price: number;
   stock: number;
   image_url?: string;
-  source_sheet?: string;
   created_at?: string;
   updated_at?: string;
 }
 
-export interface Product {
+export interface ProductApiResponse {
   id: number;
+  source_sheet: string;
+  code: string;
   name: string;
-  slug: string;
+  variants: VariantApiResponse[];
+  image_urls: string[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Variant {
+  id: number;
   sku: string;
-  description?: string;
-  shortDescription?: string;
-  sellingPrice: string;
-  purchasePrice?: string;
-  isActive: boolean;
+  color: string;
+  size: string;
+  purchasePrice: number;
+  sellingPrice: number;
   stock: number;
   imageUrl?: string;
-  sourceSheet?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Product {
+  id: number;
+  sourceSheet: string;
+  code: string;
+  name: string;
+  variants: Variant[];
+  imageUrls: string[];
   createdAt?: string;
   updatedAt?: string;
 }

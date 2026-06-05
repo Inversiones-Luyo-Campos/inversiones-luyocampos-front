@@ -9,8 +9,25 @@ export const ProductService = {
       throw new Error('Failed to fetch product data');
     }
     const responseJson = await response.json();
+    
+    let rawProducts = [];
+    if (Array.isArray(responseJson.data)) {
+      rawProducts = responseJson.data;
+    } else if (responseJson.data && Array.isArray(responseJson.data.data)) {
+      rawProducts = responseJson.data.data;
+    }
+
+    return { rawProducts };
+  },
+
+  async getProductById(id: string): Promise<{ rawProduct: ProductDto }> {
+    const response = await fetch(`${API_URL}/products/${id}`);
+    if (!response.ok) {
+      throw new Error('Failed to fetch product data');
+    }
+    const responseJson = await response.json();
     return {
-      rawProducts: responseJson.data.data.data,
+      rawProduct: responseJson.data?.data || responseJson.data,
     };
   },
 };
