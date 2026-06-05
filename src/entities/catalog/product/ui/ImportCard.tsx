@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Button } from '../../../../shared/ui/Button';
+import type { Product } from '../model/types';
 
 interface ImportCardProps {
-  product?: any;
+  product?: Product;
   name?: string;
   price?: string;
   imageUrl?: string;
@@ -17,15 +18,13 @@ export const ImportCard = ({ product, name, price, imageUrl, imageAlt }: ImportC
   if (variants.length > 0) {
     const minPrice = Math.min(...variants.map(v => Number(v.sellingPrice) || 0));
     displayPrice = `Desde S/ ${minPrice.toFixed(2)}`;
-  } else if (product?.sellingPrice) {
-    displayPrice = `S/ ${product.sellingPrice}`; 
   }
 
   const rawImageUrl = (product?.imageUrls && product.imageUrls.length > 0) 
     ? product.imageUrls[0] 
     : (variants.length > 0 && variants[0].imageUrl) 
       ? variants[0].imageUrl 
-      : (product?.imageUrl || imageUrl);
+      : imageUrl;
   
   const finalImageUrl = (rawImageUrl && (rawImageUrl.startsWith('http://') || rawImageUrl.startsWith('https://')))
     ? rawImageUrl
@@ -37,7 +36,7 @@ export const ImportCard = ({ product, name, price, imageUrl, imageAlt }: ImportC
     <Link to={`/producto/${productId}`} className="bg-surface-container-lowest p-8 rounded-xl editorial-shadow group flex flex-col items-center cursor-pointer">
       <div className="w-full aspect-square overflow-hidden mb-8 bg-surface rounded-lg">
         <img 
-          alt={displayName}
+          alt={imageAlt || displayName}
           className="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform duration-500" 
           src={finalImageUrl} 
         />

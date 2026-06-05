@@ -44,15 +44,4 @@ export interface Product {
   imageUrls: string[];
   createdAt?: string;
   updatedAt?: string;
-  
-  // Backwards compatibility for UI components that haven't been fully migrated
-  slug?: string;
-  sku?: string;
-  description?: string;
-  shortDescription?: string;
-  sellingPrice?: string;
-  purchasePrice?: string;
-  isActive?: boolean;
-  stock?: number;
-  imageUrl?: string;
 }

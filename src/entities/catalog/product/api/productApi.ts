@@ -2,9 +2,14 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
 import type { Product, ProductApiResponse } from '../model/types';
 
+interface PaginatedData<T> {
+  data: T[];
+  meta?: Record<string, unknown>;
+}
+
 interface ApiResponseWrapper<T> {
   success?: boolean;
-  data?: T[];
+  data?: T[] | PaginatedData<T>;
 }
 
 export const productApi = createApi({
@@ -21,8 +26,8 @@ export const productApi = createApi({
         } else if (response?.data) {
           if (Array.isArray(response.data)) {
             items = response.data;
-          } else if (Array.isArray((response.data as any).data)) {
-            items = (response.data as any).data;
+          } else if ('data' in response.data && Array.isArray(response.data.data)) {
+            items = response.data.data;
           }
         }
 

@@ -17,7 +17,7 @@ export const mapProductIn = (dto: ProductDto): Product => {
     id: String(dto.id),
     name: dto.name,
     description: dto.description || 'Sin descripción detallada.',
-    category: dto.category || dto.source_sheet || 'General',
+    category: dto.category || 'General',
     variants,
     imageUrls: dto.image_urls && dto.image_urls.length > 0 
       ? dto.image_urls 

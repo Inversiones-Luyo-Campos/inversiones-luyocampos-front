@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
+import type { Product } from '../model/types';
 
 export interface ProductCardProps {
-  product?: any;
+  product?: Product;
   name?: string;
   price?: string;
   imageUrl?: string;
@@ -16,15 +17,13 @@ export const ProductCard = ({ product, name, price, imageUrl, imageAlt }: Produc
   if (variants.length > 0) {
     const minPrice = Math.min(...variants.map(v => Number(v.sellingPrice) || 0));
     displayPrice = `Desde S/ ${minPrice.toFixed(2)}`;
-  } else if (product?.sellingPrice) {
-    displayPrice = `S/ ${product.sellingPrice}`; 
   }
 
   const rawImageUrl = (product?.imageUrls && product.imageUrls.length > 0) 
     ? product.imageUrls[0] 
     : (variants.length > 0 && variants[0].imageUrl) 
       ? variants[0].imageUrl 
-      : (product?.imageUrl || imageUrl);
+      : imageUrl;
   
   const finalImageUrl = (rawImageUrl && (rawImageUrl.startsWith('http://') || rawImageUrl.startsWith('https://')))
     ? rawImageUrl

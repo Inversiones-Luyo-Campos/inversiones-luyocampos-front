@@ -25,7 +25,6 @@ export const useProductDetail = (productId: string | undefined) => {
         const mappedProduct = mapProductIn(rawProduct);
         setProduct(mappedProduct);
 
-        // Fetch related products (mocking by just fetching all)
         const { rawProducts } = await ProductService.getProducts();
         const relatedDtos: ProductDto[] = rawProducts.filter((p: ProductDto) => String(p.id) !== String(productId)).slice(0, 4);
         const mappedRelated = relatedDtos.map(mapProductIn);
