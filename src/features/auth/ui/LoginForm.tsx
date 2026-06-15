@@ -8,6 +8,19 @@ import { AuthDivider } from '../../../shared/ui/AuthDivider';
 import type { LoginFormData } from '../model/types';
 import { useLoginUserMutation } from '../api/authApi';
 
+const parseJwt = (token: string) => {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+  } catch {
+    return null;
+  }
+};
+
 export const LoginForm = () => {
   const navigate = useNavigate();
   const [loginUser, { isLoading: isPending, isError, error }] = useLoginUserMutation();
@@ -29,8 +42,15 @@ export const LoginForm = () => {
         email: data.email,
         password: data.password || '',
       }).unwrap();
-      sessionStorage.setItem('access_token', response.data.access_token);
-      navigate('/');
+      const token = response.data.access_token;
+      sessionStorage.setItem('access_token', token);
+      
+      const payload = parseJwt(token);
+      if (payload && payload.role === 'ADMIN') {
+        navigate('/admin/productos/nuevo');
+      } else {
+        navigate('/');
+      }
     } catch {
     }
   };
