@@ -2,27 +2,18 @@ import { FcGoogle } from 'react-icons/fc';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
+import { useDispatch } from 'react-redux';
+import { store } from '../../../app/store';
+import { setCredentials } from '../model/authSlice';
 import { Input } from '../../../shared/ui/Input';
 import { Button } from '../../../shared/ui/Button';
 import { AuthDivider } from '../../../shared/ui/AuthDivider';
 import type { LoginFormData } from '../model/types';
 import { useLoginUserMutation } from '../api/authApi';
 
-const parseJwt = (token: string) => {
-  try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-    }).join(''));
-    return JSON.parse(jsonPayload);
-  } catch {
-    return null;
-  }
-};
-
 export const LoginForm = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [loginUser, { isLoading: isPending, isError, error }] = useLoginUserMutation();
 
   const {
@@ -43,10 +34,13 @@ export const LoginForm = () => {
         password: data.password || '',
       }).unwrap();
       const token = response.data.access_token;
-      sessionStorage.setItem('access_token', token);
       
-      const payload = parseJwt(token);
-      if (payload && payload.role === 'ADMIN') {
+      // Guardar en Redux (se decodifica internamente en el authSlice)
+      dispatch(setCredentials({ token }));
+      
+      // Leer el rol actualizado desde el estado global
+      const role = store.getState().auth.role;
+      if (role === 'ADMIN') {
         navigate('/admin/productos/nuevo');
       } else {
         navigate('/');

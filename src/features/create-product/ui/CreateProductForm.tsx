@@ -1,19 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import {
   useCreateProductMutation,
   useUploadProductImageMutation,
+  useUpdateProductMutation,
+  useDeleteProductMutation,
 } from '../../../entities/catalog/product/api/productApi';
 import type { CreateProductPayload } from '../../../entities/catalog/product/model/types';
+import { VariantsTable } from './components/VariantsTable';
 
 export const CreateProductForm = () => {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [createdProductId, setCreatedProductId] = useState<number | null>(null);
+
   const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
-  const [uploadMainImage] = useUploadProductImageMutation();
+  const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
+  const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
+  const [uploadMainImage, { isLoading: isUploading }] = useUploadProductImageMutation();
 
   const [mainImageFile, setMainImageFile] = useState<File | null>(null);
   const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
 
-  const { register, control, handleSubmit, formState: { errors }, reset } = useForm<CreateProductPayload>({
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const { register, control, handleSubmit, formState: { errors }, reset, setValue } = useForm<CreateProductPayload>({
     defaultValues: {
       name: '',
       code: '',
@@ -33,6 +44,26 @@ export const CreateProductForm = () => {
     name: "variants",
   });
 
+  const codeValue = useWatch({ control, name: 'code' });
+  const variantsValue = useWatch({ control, name: 'variants' });
+
+  // Auto-generación de SKU
+  useEffect(() => {
+    if (!variantsValue) return;
+    variantsValue.forEach((v, index) => {
+      const c = isFashion && v.color ? `-${v.color.trim().toUpperCase()}` : '';
+      const s = isFashion && v.size ? `-${v.size.trim().toUpperCase()}` : '';
+      
+      const newSku = isFashion 
+        ? `${codeValue || ''}${c}${s}`.replace(/\s+/g, '-')
+        : `${codeValue || ''}-${index + 1}`;
+        
+      if (v.sku !== newSku) {
+        setValue(`variants.${index}.sku`, newSku);
+      }
+    });
+  }, [codeValue, variantsValue, isFashion, setValue]);
+
   const handleMainImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -41,11 +72,48 @@ export const CreateProductForm = () => {
     }
   };
 
+  const handleUploadImage = async () => {
+    if (!mainImageFile || !createdProductId) return;
+    setSuccessMsg(null);
+    setErrorMsg(null);
+    try {
+      await uploadMainImage({ id: createdProductId, file: mainImageFile }).unwrap();
+      setSuccessMsg('¡Foto subida exitosamente al servidor!');
+      // No reseteamos la foto para que se quede de preview
+    } catch {
+      setErrorMsg('Hubo un error al subir la foto.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!createdProductId) return;
+    if (!window.confirm('¿Estás seguro de que deseas cancelar y eliminar permanentemente este producto y sus datos?')) return;
+    try {
+      await deleteProduct(createdProductId).unwrap();
+      handleCreateNew();
+      setSuccessMsg('Producto eliminado correctamente.');
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch {
+      setErrorMsg('Hubo un error al eliminar el producto.');
+    }
+  };
+
+  const handleCreateNew = () => {
+    reset();
+    setStep(1);
+    setCreatedProductId(null);
+    setMainImageFile(null);
+    setMainImagePreview(null);
+    setSuccessMsg(null);
+    setErrorMsg(null);
+  };
+
   const onSubmit = async (data: CreateProductPayload) => {
+    setSuccessMsg(null);
+    setErrorMsg(null);
     try {
       const isNovelty = data.source_sheet === 'Novedades e Importaciones';
-      // 1. Create Product
-      const response = await createProduct({
+      const payload = {
         ...data,
         variants: data.variants.map(v => ({
           ...v,
@@ -55,28 +123,34 @@ export const CreateProductForm = () => {
           selling_price: Number(v.selling_price),
           stock: Number(v.stock),
         }))
-      }).unwrap();
-      
-      const productId = response.data?.productId;
+      };
 
-      if (!productId) {
-        alert('Error: No se recibió el ID del producto creado');
-        return;
+      if (step === 1) {
+        // 1. Create Product
+        const response = await createProduct(payload).unwrap();
+        const productId = response.data?.productId;
+        
+        // Asumiendo que el backend nos devuelve el ID de alguna manera
+        // En base a la captura, podría estar en response.data.productId
+        if (!productId) {
+          setErrorMsg('No se recibió el ID del producto creado. (Asegúrate de que el backend lo esté retornando).');
+          // For testing/mocking we could just set a fake one if backend is slow: setCreatedProductId(1);
+        } else {
+          setCreatedProductId(productId);
+          setStep(2);
+          setSuccessMsg('¡Datos guardados exitosamente! Ya puedes subir las fotos (Fase 2).');
+        }
+      } else if (step === 2 && createdProductId) {
+        // Update Product
+        await updateProduct({ id: createdProductId, data: payload }).unwrap();
+        setSuccessMsg('¡Datos actualizados exitosamente!');
+        setTimeout(() => setSuccessMsg(null), 3000);
       }
 
-      // 2. Upload Main Image
-      if (mainImageFile) {
-        await uploadMainImage({ id: productId, file: mainImageFile }).unwrap();
-      }
-
-      alert('¡Producto creado exitosamente!');
-      reset();
-      setMainImageFile(null);
-      setMainImagePreview(null);
     } catch (err: unknown) {
-      console.error(err);
-      const errorData = (err as { data?: unknown })?.data;
-      alert('Hubo un error al crear el producto: ' + JSON.stringify(errorData || err));
+      const errorData = (err as { data?: { message?: string } })?.data;
+      const errorMessage = errorData?.message || JSON.stringify(errorData) || 'Hubo un error desconocido';
+      setErrorMsg('Hubo un error con el producto: ' + errorMessage);
     }
   };
 
@@ -88,7 +162,13 @@ export const CreateProductForm = () => {
       </div>
       <div className="grid grid-cols-12 gap-16">
         {/* Left Column: Media */}
-        <div className="col-span-12 lg:col-span-5 space-y-6">
+        <div className={`col-span-12 lg:col-span-5 space-y-6 ${step === 1 ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
+          {step === 1 && (
+            <div className="bg-primary/10 border border-primary p-4 mb-4 rounded flex items-start gap-3">
+              <span className="material-symbols-outlined text-primary mt-0.5">lock</span>
+              <p className="text-primary text-[11px] font-bold uppercase tracking-widest leading-relaxed">Primero guarda los datos del producto (Fase 1) para habilitar la subida de fotos.</p>
+            </div>
+          )}
           <div className="relative aspect-square bg-surface-dim brutal-x flex items-center justify-center border border-outline-variant overflow-hidden">
             {mainImagePreview ? (
               <>
@@ -108,6 +188,18 @@ export const CreateProductForm = () => {
             )}
           </div>
           
+          {step === 2 && mainImageFile && (
+            <button 
+              type="button" 
+              onClick={handleUploadImage}
+              disabled={isUploading}
+              className="w-full py-4 bg-black text-white text-[11px] font-headline font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black/80 transition-colors disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-sm">cloud_upload</span>
+              {isUploading ? 'SUBIENDO...' : 'SUBIR ESTA FOTO AL SERVIDOR'}
+            </button>
+          )}
+
           <div className="p-6 bg-surface-container-low border border-outline-variant/30">
             <h4 className="font-headline font-bold text-xs uppercase tracking-widest mb-4">REQUISITOS DE ARCHIVO</h4>
             <p className="text-xs text-secondary leading-relaxed">
@@ -145,59 +237,63 @@ export const CreateProductForm = () => {
             </div>
           </div>
 
-          {/* Variants Section */}
-          <div className="space-y-6 pt-6">
-            <div className="flex justify-between items-end border-b border-primary pb-2">
-              <h3 className="font-headline font-bold text-lg uppercase tracking-tighter">VARIANTES Y STOCK</h3>
-              <button type="button" onClick={() => append({ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 })} className="text-[10px] font-label font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container p-2 transition-colors">
-                <span className="material-symbols-outlined text-sm">add</span> AÑADIR VARIANTE
-              </button>
+          {/* Variants Section Extracted */}
+          <VariantsTable
+            isFashion={isFashion}
+            fields={fields}
+            append={append}
+            remove={remove}
+            register={register}
+          />
+
+          {/* Feedback Messages */}
+          {successMsg && (
+            <div className="bg-primary/10 border border-primary text-primary px-4 py-3 rounded text-sm font-bold mt-8">
+              {successMsg}
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-surface-container-low text-left">
-                    <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant">SKU</th>
-                    {isFashion && <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant">COLOR</th>}
-                    {isFashion && <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">TALLA</th>}
-                    <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">COMPRA (S/)</th>
-                    <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">VENTA (S/)</th>
-                    <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">STOCK</th>
-                    <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-right"></th>
-                  </tr>
-                </thead>
-                <tbody className="text-sm font-headline">
-                  {fields.map((field, index) => (
-                    <tr key={field.id} className="border-b border-outline-variant/30 hover:bg-surface-container-lowest transition-colors">
-                      <td className="p-2"><input {...register(`variants.${index}.sku`, { required: true })} className="w-full bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="SKU" /></td>
-                      {isFashion && <td className="p-2"><input {...register(`variants.${index}.color`, { required: isFashion })} className="w-full bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="COLOR" /></td>}
-                      {isFashion && <td className="p-2"><input {...register(`variants.${index}.size`, { required: isFashion })} className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="TALLA" /></td>}
-                      <td className="p-2"><input {...register(`variants.${index}.purchase_price`, { required: true, valueAsNumber: true })} type="number" step="0.01" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm" placeholder="0.00" /></td>
-                      <td className="p-2"><input {...register(`variants.${index}.selling_price`, { required: true, valueAsNumber: true })} type="number" step="0.01" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm" placeholder="0.00" /></td>
-                      <td className="p-2"><input {...register(`variants.${index}.stock`, { required: true, valueAsNumber: true })} type="number" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm font-bold" placeholder="0" /></td>
-                      <td className="p-2 text-right">
-                        {fields.length > 1 && (
-                          <button type="button" onClick={() => remove(index)} className="text-error hover:bg-error-container p-2 rounded-full transition-colors">
-                            <span className="material-symbols-outlined text-sm">delete</span>
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          )}
+          {errorMsg && (
+            <div className="bg-error/10 border border-error text-error px-4 py-3 rounded text-sm font-bold mt-8">
+              {errorMsg}
             </div>
-          </div>
+          )}
 
           {/* Footer Actions */}
-          <div className="flex justify-end gap-4 pt-10">
-            <button type="button" onClick={() => reset()} className="px-8 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-surface-container transition-colors">
-              LIMPIAR
-            </button>
-            <button type="submit" disabled={isCreating} className="px-12 py-4 bg-primary text-on-primary text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-primary/90 transition-all disabled:opacity-50">
-              {isCreating ? 'GUARDANDO...' : 'GUARDAR PRODUCTO'}
-              {!isCreating && <span className="material-symbols-outlined text-sm">check</span>}
-            </button>
+          <div className="flex justify-between items-center pt-10 border-t border-outline-variant/30">
+            <div>
+              {step === 2 && (
+                <button 
+                  type="button" 
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                  className="px-6 py-4 bg-error text-white text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-error/90 transition-all disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-sm">delete_forever</span>
+                  {isDeleting ? 'ELIMINANDO...' : 'CANCELAR Y ELIMINAR PRODUCTO'}
+                </button>
+              )}
+            </div>
+            
+            <div className="flex gap-4">
+              {step === 1 ? (
+                <button type="button" onClick={() => reset()} className="px-8 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-surface-container transition-colors">
+                  LIMPIAR
+                </button>
+              ) : (
+                <button type="button" onClick={handleCreateNew} className="px-8 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container transition-colors">
+                  <span className="material-symbols-outlined text-sm">add</span>
+                  CREAR OTRO PRODUCTO
+                </button>
+              )}
+
+              <button type="submit" disabled={isCreating || isUpdating} className="px-12 py-4 bg-primary text-on-primary text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-primary/90 transition-all disabled:opacity-50">
+                {step === 1 
+                  ? (isCreating ? 'GUARDANDO DATOS...' : 'PASO 1: GUARDAR DATOS') 
+                  : (isUpdating ? 'ACTUALIZANDO DATOS...' : 'ACTUALIZAR DATOS')
+                }
+                {!(isCreating || isUpdating) && <span className="material-symbols-outlined text-sm">check</span>}
+              </button>
+            </div>
           </div>
         </div>
       </div>

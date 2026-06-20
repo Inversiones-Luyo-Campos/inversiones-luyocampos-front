@@ -92,7 +92,22 @@ export const productApi = createApi({
       },
       invalidatesTags: ['Product'],
     }),
+    updateProduct: builder.mutation<unknown, { id: number; data: CreateProductPayload }>({
+      query: ({ id, data }) => ({
+        url: `/admin/products/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['Product'],
+    }),
+    deleteProduct: builder.mutation<unknown, number>({
+      query: (id) => ({
+        url: `/admin/products/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Product'],
+    }),
   }),
 });
 
-export const { useGetProductsQuery, useCreateProductMutation, useUploadProductImageMutation, useUploadVariantImageMutation } = productApi;
+export const { useGetProductsQuery, useCreateProductMutation, useUploadProductImageMutation, useUploadVariantImageMutation, useUpdateProductMutation, useDeleteProductMutation } = productApi;
