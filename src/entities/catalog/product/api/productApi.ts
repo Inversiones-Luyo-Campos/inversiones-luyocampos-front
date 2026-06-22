@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
-import type { Product, ProductApiResponse } from '../model/types';
+import type { Product, ProductApiResponse, CreateProductPayload, CreateProductResponse } from '../model/types';
 
 interface PaginatedData<T> {
   data: T[];
@@ -15,9 +15,11 @@ interface ApiResponseWrapper<T> {
 export const productApi = createApi({
   reducerPath: 'productApi',
   baseQuery,
+  tagTypes: ['Product'],
   endpoints: (builder) => ({
     getProducts: builder.query<Product[], void>({
       query: () => '/products',
+      providesTags: ['Product'],
       transformResponse: (response: ApiResponseWrapper<ProductApiResponse> | ProductApiResponse[]) => {
         let items: ProductApiResponse[] = [];
         
@@ -58,7 +60,54 @@ export const productApi = createApi({
         }));
       },
     }),
+    createProduct: builder.mutation<CreateProductResponse, CreateProductPayload>({
+      query: (body) => ({
+        url: '/admin/products',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Product'],
+    }),
+    uploadProductImage: builder.mutation<unknown, { id: number; file: File }>({
+      query: ({ id, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/admin/products/${id}/images`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['Product'],
+    }),
+    uploadVariantImage: builder.mutation<unknown, { id: number; sku: string; file: File }>({
+      query: ({ id, sku, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/admin/products/${id}/variants/${sku}/image`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['Product'],
+    }),
+    updateProduct: builder.mutation<unknown, { id: number; data: CreateProductPayload }>({
+      query: ({ id, data }) => ({
+        url: `/admin/products/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['Product'],
+    }),
+    deleteProduct: builder.mutation<unknown, number>({
+      query: (id) => ({
+        url: `/admin/products/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Product'],
+    }),
   }),
 });
 
-export const { useGetProductsQuery } = productApi;
+export const { useGetProductsQuery, useCreateProductMutation, useUploadProductImageMutation, useUploadVariantImageMutation, useUpdateProductMutation, useDeleteProductMutation } = productApi;

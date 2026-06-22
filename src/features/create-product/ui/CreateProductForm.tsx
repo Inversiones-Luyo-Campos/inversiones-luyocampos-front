@@ -1,0 +1,332 @@
+import React, { useState, useEffect } from 'react';
+import { useForm, useFieldArray, useWatch } from 'react-hook-form';
+import {
+  useCreateProductMutation,
+  useUploadProductImageMutation,
+  useUpdateProductMutation,
+  useDeleteProductMutation,
+} from '../../../entities/catalog/product/api/productApi';
+import type { CreateProductPayload } from '../../../entities/catalog/product/model/types';
+import { VariantsTable } from './components/VariantsTable';
+
+export const CreateProductForm = () => {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [createdProductId, setCreatedProductId] = useState<number | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
+  const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
+  const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
+  const [uploadMainImage, { isLoading: isUploading }] = useUploadProductImageMutation();
+
+  const [mainImageFile, setMainImageFile] = useState<File | null>(null);
+  const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
+
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const { register, control, handleSubmit, formState: { errors }, reset, setValue } = useForm<CreateProductPayload>({
+    defaultValues: {
+      name: '',
+      code: '',
+      source_sheet: 'Moda y Textil',
+      variants: [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
+    }
+  });
+
+  const sourceSheet = useWatch({
+    control,
+    name: "source_sheet",
+  });
+  const isFashion = sourceSheet === 'Moda y Textil';
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "variants",
+  });
+
+  const codeValue = useWatch({ control, name: 'code' });
+  const variantsValue = useWatch({ control, name: 'variants' });
+
+  // Auto-generación de SKU
+  useEffect(() => {
+    if (!variantsValue) return;
+    variantsValue.forEach((v, index) => {
+      const c = isFashion && v.color ? `-${v.color.trim().toUpperCase()}` : '';
+      const s = isFashion && v.size ? `-${v.size.trim().toUpperCase()}` : '';
+      
+      const newSku = isFashion 
+        ? `${codeValue || ''}${c}${s}`.replace(/\s+/g, '-')
+        : `${codeValue || ''}-${index + 1}`;
+        
+      if (v.sku !== newSku) {
+        setValue(`variants.${index}.sku`, newSku);
+      }
+    });
+  }, [codeValue, variantsValue, isFashion, setValue]);
+
+  const handleMainImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setMainImageFile(file);
+      setMainImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleUploadImage = async () => {
+    if (!mainImageFile || !createdProductId) return;
+    setSuccessMsg(null);
+    setErrorMsg(null);
+    try {
+      await uploadMainImage({ id: createdProductId, file: mainImageFile }).unwrap();
+      setSuccessMsg('¡Foto subida exitosamente al servidor!');
+    } catch {
+      setErrorMsg('Hubo un error al subir la foto.');
+    }
+  };
+
+  const handleDelete = () => {
+    if (!createdProductId) return;
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!createdProductId) return;
+    try {
+      await deleteProduct(createdProductId).unwrap();
+      setShowDeleteModal(false);
+      handleCreateNew();
+      setSuccessMsg('Producto eliminado correctamente.');
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch {
+      setShowDeleteModal(false);
+      setErrorMsg('Hubo un error al eliminar el producto.');
+    }
+  };
+
+  const handleCreateNew = () => {
+    reset();
+    setStep(1);
+    setCreatedProductId(null);
+    setMainImageFile(null);
+    setMainImagePreview(null);
+    setSuccessMsg(null);
+    setErrorMsg(null);
+  };
+
+  const onSubmit = async (data: CreateProductPayload) => {
+    setSuccessMsg(null);
+    setErrorMsg(null);
+    try {
+      const isNovelty = data.source_sheet === 'Novedades e Importaciones';
+      const payload = {
+        ...data,
+        variants: data.variants.map(v => ({
+          ...v,
+          color: isNovelty ? 'N/A' : v.color,
+          size: isNovelty ? 'ÚNICA' : v.size,
+          purchase_price: Number(v.purchase_price),
+          selling_price: Number(v.selling_price),
+          stock: Number(v.stock),
+        }))
+      };
+
+      if (step === 1) {
+        const response = await createProduct(payload).unwrap();
+        const productId = response.data?.productId;
+        
+        if (!productId) {
+          setErrorMsg('No se recibió el ID del producto creado. (Asegúrate de que el backend lo esté retornando).');
+        } else {
+          setCreatedProductId(productId);
+          setStep(2);
+          setSuccessMsg('¡Datos guardados exitosamente! Ya puedes subir las fotos (Fase 2).');
+        }
+      } else if (step === 2 && createdProductId) {
+        await updateProduct({ id: createdProductId, data: payload }).unwrap();
+        setSuccessMsg('¡Datos actualizados exitosamente!');
+        setTimeout(() => setSuccessMsg(null), 3000);
+      }
+
+    } catch (err: unknown) {
+      const errorData = (err as { data?: { message?: string } })?.data;
+      const errorMessage = errorData?.message || JSON.stringify(errorData) || 'Hubo un error desconocido';
+      setErrorMsg('Hubo un error con el producto: ' + errorMessage);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="max-w-7xl">
+      <div className="mb-12">
+        <h2 className="font-headline text-4xl font-bold text-primary tracking-tighter uppercase mb-2">AÑADIR NUEVO PRODUCTO</h2>
+        <div className="h-[1px] w-24 bg-primary"></div>
+      </div>
+      <div className="grid grid-cols-12 gap-16">
+        {/* Left Column: Media */}
+        <div className={`col-span-12 lg:col-span-5 space-y-6 ${step === 1 ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
+          {step === 1 && (
+            <div className="bg-primary/10 border border-primary p-4 mb-4 rounded flex items-start gap-3">
+              <span className="material-symbols-outlined text-primary mt-0.5">lock</span>
+              <p className="text-primary text-[11px] font-bold uppercase tracking-widest leading-relaxed">Primero guarda los datos del producto (Fase 1) para habilitar la subida de fotos.</p>
+            </div>
+          )}
+          <div className="relative aspect-square bg-surface-dim brutal-x flex items-center justify-center border border-outline-variant overflow-hidden">
+            {mainImagePreview ? (
+              <>
+                <img src={mainImagePreview} alt="Preview" className="object-cover w-full h-full" />
+                <label className="absolute bottom-4 right-4 bg-white/90 px-4 py-2 border border-outline shadow-sm flex items-center gap-2 cursor-pointer hover:bg-white transition-colors">
+                  <span className="material-symbols-outlined text-sm">edit</span>
+                  <span className="font-headline font-bold text-[10px] uppercase tracking-widest text-black">CAMBIAR</span>
+                  <input type="file" className="hidden" accept="image/*" onChange={handleMainImageChange} />
+                </label>
+              </>
+            ) : (
+              <label className="bg-white/90 px-6 py-3 border border-outline-variant shadow-sm flex flex-col items-center cursor-pointer hover:bg-white transition-colors">
+                <span className="material-symbols-outlined text-outline mb-2">add_a_photo</span>
+                <span className="font-headline font-bold text-xs uppercase tracking-widest text-black">IMAGEN PRINCIPAL</span>
+                <input type="file" className="hidden" accept="image/*" onChange={handleMainImageChange} />
+              </label>
+            )}
+          </div>
+          
+          {step === 2 && mainImageFile && (
+            <button 
+              type="button" 
+              onClick={handleUploadImage}
+              disabled={isUploading}
+              className="w-full py-4 bg-black text-white text-[11px] font-headline font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black/80 transition-colors disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-sm">cloud_upload</span>
+              {isUploading ? 'SUBIENDO...' : 'SUBIR ESTA FOTO AL SERVIDOR'}
+            </button>
+          )}
+
+          <div className="p-6 bg-surface-container-low border border-outline-variant/30">
+            <h4 className="font-headline font-bold text-xs uppercase tracking-widest mb-4">REQUISITOS DE ARCHIVO</h4>
+            <p className="text-xs text-secondary leading-relaxed">
+              Formato: JPG, PNG o WEBP.<br />
+              Relación de aspecto sugerida: 1:1.<br />
+              Tamaño máximo: 2MB.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Column: Details */}
+        <div className="col-span-12 lg:col-span-7 space-y-10">
+          <div className="space-y-8">
+            <div className="relative">
+              <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">NOMBRE DEL PRODUCTO</label>
+              <input {...register("name", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase" placeholder="EJ. POLO OVERSIZE ALGODÓN" type="text" />
+              {errors.name && <span className="text-error text-xs">Requerido</span>}
+            </div>
+            
+            <div className="grid grid-cols-2 gap-8">
+              <div className="relative">
+                <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">CÓDIGO (CODE)</label>
+                <input {...register("code", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase" placeholder="EJ. POL-001" type="text" />
+                {errors.code && <span className="text-error text-xs">Requerido</span>}
+              </div>
+              <div className="relative">
+                <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">CATEGORÍA (SOURCE SHEET)</label>
+                <select {...register("source_sheet", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase appearance-none cursor-pointer">
+                  <option value="Moda y Textil">Moda y Textil</option>
+                  <option value="Novedades e Importaciones">Novedades e Importaciones</option>
+                </select>
+                <span className="material-symbols-outlined absolute right-2 bottom-3 text-outline pointer-events-none">expand_more</span>
+                {errors.source_sheet && <span className="text-error text-xs">Requerido</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* Variants Section Extracted */}
+          <VariantsTable
+            isFashion={isFashion}
+            fields={fields}
+            append={append}
+            remove={remove}
+            register={register}
+          />
+
+          {/* Feedback Messages */}
+          {successMsg && (
+            <div className="bg-primary/10 border border-primary text-primary px-4 py-3 rounded text-sm font-bold mt-8">
+              {successMsg}
+            </div>
+          )}
+          {errorMsg && (
+            <div className="bg-error/10 border border-error text-error px-4 py-3 rounded text-sm font-bold mt-8">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Footer Actions */}
+          <div className="flex justify-between items-center pt-10 border-t border-outline-variant/30">
+            <div>
+              {step === 2 && (
+                <button 
+                  type="button" 
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                  className="px-6 py-4 bg-error text-white text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-error/90 transition-all disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-sm">delete_forever</span>
+                  {isDeleting ? 'ELIMINANDO...' : 'CANCELAR Y ELIMINAR PRODUCTO'}
+                </button>
+              )}
+            </div>
+            
+            <div className="flex gap-4">
+              {step === 1 ? (
+                <button type="button" onClick={() => reset()} className="px-8 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-surface-container transition-colors">
+                  LIMPIAR
+                </button>
+              ) : (
+                <button type="button" onClick={handleCreateNew} className="px-8 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container transition-colors">
+                  <span className="material-symbols-outlined text-sm">add</span>
+                  CREAR OTRO PRODUCTO
+                </button>
+              )}
+
+              <button type="submit" disabled={isCreating || isUpdating} className="px-12 py-4 bg-primary text-on-primary text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-primary/90 transition-all disabled:opacity-50">
+                {step === 1 
+                  ? (isCreating ? 'GUARDANDO DATOS...' : 'PASO 1: GUARDAR DATOS') 
+                  : (isUpdating ? 'ACTUALIZANDO DATOS...' : 'ACTUALIZAR DATOS')
+                }
+                {!(isCreating || isUpdating) && <span className="material-symbols-outlined text-sm">check</span>}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white p-8 max-w-md w-full shadow-2xl border-t-4 border-error">
+            <h3 className="text-xl font-headline font-bold text-[#160000] mb-4 uppercase tracking-tighter">¿ELIMINAR PRODUCTO?</h3>
+            <p className="text-sm text-secondary mb-8 leading-relaxed">
+              ¿Estás seguro de que deseas cancelar y eliminar permanentemente este producto y todos sus datos asociados? Esta acción no se puede deshacer.
+            </p>
+            <div className="flex gap-4 justify-end">
+              <button 
+                type="button" 
+                onClick={() => setShowDeleteModal(false)}
+                className="px-6 py-3 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-surface-container transition-colors"
+              >
+                CANCELAR
+              </button>
+              <button 
+                type="button" 
+                onClick={confirmDelete}
+                disabled={isDeleting}
+                className="px-6 py-3 bg-error text-white text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-error/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-sm">delete_forever</span>
+                {isDeleting ? 'ELIMINANDO...' : 'SÍ, ELIMINAR'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </form>
+  );
+};

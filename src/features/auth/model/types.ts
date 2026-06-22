@@ -23,6 +23,7 @@ export interface AuthResponse {
   data: {
     access_token: string;
     refresh_token?: string;
+    role: string;
   };
   path: string;
   timestamp: string;

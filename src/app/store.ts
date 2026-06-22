@@ -3,6 +3,7 @@ import { authApi } from '../features/auth/api/authApi';
 import { categoryApi } from '../entities/catalog/category/api/categoryApi';
 import { productApi } from '../entities/catalog/product/api/productApi';
 import { profileApi } from '../entities/profile/api/profileApi';
+import authReducer from '../features/auth/model/authSlice';
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     [categoryApi.reducerPath]: categoryApi.reducer,
     [productApi.reducerPath]: productApi.reducer,
     [profileApi.reducerPath]: profileApi.reducer,
+    auth: authReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()

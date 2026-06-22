@@ -2,6 +2,9 @@ import { FcGoogle } from 'react-icons/fc';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
+import { useDispatch } from 'react-redux';
+
+import { setCredentials } from '../model/authSlice';
 import { Input } from '../../../shared/ui/Input';
 import { Button } from '../../../shared/ui/Button';
 import { AuthDivider } from '../../../shared/ui/AuthDivider';
@@ -10,6 +13,7 @@ import { useLoginUserMutation } from '../api/authApi';
 
 export const LoginForm = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [loginUser, { isLoading: isPending, isError, error }] = useLoginUserMutation();
 
   const {
@@ -29,8 +33,16 @@ export const LoginForm = () => {
         email: data.email,
         password: data.password || '',
       }).unwrap();
-      sessionStorage.setItem('access_token', response.data.access_token);
-      navigate('/');
+      const token = response.data.access_token;
+      const role = response.data.role;
+      
+      dispatch(setCredentials({ token, role }));
+      
+      if (role === 'ADMIN') {
+        navigate('/admin/productos/nuevo');
+      } else {
+        navigate('/');
+      }
     } catch {
     }
   };

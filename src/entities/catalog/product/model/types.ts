@@ -45,3 +45,29 @@ export interface Product {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export interface CreateProductVariantPayload {
+  sku: string;
+  color: string;
+  size: string;
+  purchase_price: number;
+  selling_price: number;
+  stock: number;
+}
+
+export interface CreateProductPayload {
+  source_sheet: string;
+  code: string;
+  name: string;
+  variants: CreateProductVariantPayload[];
+}
+
+export interface CreateProductResponse {
+  success: boolean;
+  data: {
+    message: string;
+    productId: number;
+  };
+  path: string;
+  timestamp: string;
+}
