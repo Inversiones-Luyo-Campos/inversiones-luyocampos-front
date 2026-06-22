@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
-import { store } from '../../../app/store';
+
 import { setCredentials } from '../model/authSlice';
 import { Input } from '../../../shared/ui/Input';
 import { Button } from '../../../shared/ui/Button';
@@ -34,12 +34,10 @@ export const LoginForm = () => {
         password: data.password || '',
       }).unwrap();
       const token = response.data.access_token;
+      const role = response.data.role;
       
-      // Guardar en Redux (se decodifica internamente en el authSlice)
-      dispatch(setCredentials({ token }));
+      dispatch(setCredentials({ token, role }));
       
-      // Leer el rol actualizado desde el estado global
-      const role = store.getState().auth.role;
       if (role === 'ADMIN') {
         navigate('/admin/productos/nuevo');
       } else {

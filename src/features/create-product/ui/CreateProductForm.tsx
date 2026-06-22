@@ -12,6 +12,7 @@ import { VariantsTable } from './components/VariantsTable';
 export const CreateProductForm = () => {
   const [step, setStep] = useState<1 | 2>(1);
   const [createdProductId, setCreatedProductId] = useState<number | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
   const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
@@ -79,21 +80,26 @@ export const CreateProductForm = () => {
     try {
       await uploadMainImage({ id: createdProductId, file: mainImageFile }).unwrap();
       setSuccessMsg('¡Foto subida exitosamente al servidor!');
-      // No reseteamos la foto para que se quede de preview
     } catch {
       setErrorMsg('Hubo un error al subir la foto.');
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!createdProductId) return;
-    if (!window.confirm('¿Estás seguro de que deseas cancelar y eliminar permanentemente este producto y sus datos?')) return;
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!createdProductId) return;
     try {
       await deleteProduct(createdProductId).unwrap();
+      setShowDeleteModal(false);
       handleCreateNew();
       setSuccessMsg('Producto eliminado correctamente.');
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch {
+      setShowDeleteModal(false);
       setErrorMsg('Hubo un error al eliminar el producto.');
     }
   };
@@ -126,22 +132,17 @@ export const CreateProductForm = () => {
       };
 
       if (step === 1) {
-        // 1. Create Product
         const response = await createProduct(payload).unwrap();
         const productId = response.data?.productId;
         
-        // Asumiendo que el backend nos devuelve el ID de alguna manera
-        // En base a la captura, podría estar en response.data.productId
         if (!productId) {
           setErrorMsg('No se recibió el ID del producto creado. (Asegúrate de que el backend lo esté retornando).');
-          // For testing/mocking we could just set a fake one if backend is slow: setCreatedProductId(1);
         } else {
           setCreatedProductId(productId);
           setStep(2);
           setSuccessMsg('¡Datos guardados exitosamente! Ya puedes subir las fotos (Fase 2).');
         }
       } else if (step === 2 && createdProductId) {
-        // Update Product
         await updateProduct({ id: createdProductId, data: payload }).unwrap();
         setSuccessMsg('¡Datos actualizados exitosamente!');
         setTimeout(() => setSuccessMsg(null), 3000);
@@ -297,6 +298,35 @@ export const CreateProductForm = () => {
           </div>
         </div>
       </div>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white p-8 max-w-md w-full shadow-2xl border-t-4 border-error">
+            <h3 className="text-xl font-headline font-bold text-[#160000] mb-4 uppercase tracking-tighter">¿ELIMINAR PRODUCTO?</h3>
+            <p className="text-sm text-secondary mb-8 leading-relaxed">
+              ¿Estás seguro de que deseas cancelar y eliminar permanentemente este producto y todos sus datos asociados? Esta acción no se puede deshacer.
+            </p>
+            <div className="flex gap-4 justify-end">
+              <button 
+                type="button" 
+                onClick={() => setShowDeleteModal(false)}
+                className="px-6 py-3 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-surface-container transition-colors"
+              >
+                CANCELAR
+              </button>
+              <button 
+                type="button" 
+                onClick={confirmDelete}
+                disabled={isDeleting}
+                className="px-6 py-3 bg-error text-white text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-error/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-sm">delete_forever</span>
+                {isDeleting ? 'ELIMINANDO...' : 'SÍ, ELIMINAR'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   );
 };
