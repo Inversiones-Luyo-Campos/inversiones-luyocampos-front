@@ -16,9 +16,8 @@ export function AddressesSection() {
                 Predeterminada
               </span>
             </div>
-            <p className="leading-relaxed">
-              Av. Las Artes Norte 450<br />
-              San Borja, Lima, Perú
+            <p className="font-body text-xs text-on-surface-variant uppercase tracking-widest leading-relaxed">
+              Trujillo, La Libertad, Perú
             </p>
             <div className="flex gap-4 mt-3">
               <button className="text-xs uppercase tracking-widest font-semibold text-secondary hover:text-on-surface transition-colors">

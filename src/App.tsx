@@ -8,6 +8,15 @@ import { ArrivalsPage } from './pages/ArrivalsPage';
 import { ProfilePage } from './pages/profile/ui/ProfilePage';
 import { ProductDetailPage } from '@/pages/product-detail/ui/ProductDetailPage';
 import { AdminCreateProductPage } from './pages/admin/ui/AdminCreateProductPage';
+import { AdminProductsPage } from './pages/admin/ui/AdminProductsPage';
+import { AdminEditProductPage } from './pages/admin/ui/AdminEditProductPage';
+import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
+import { FaqPage } from './pages/support/ui/FaqPage';
+import { ContactPage } from './pages/support/ui/ContactPage';
+import { TermsPage } from './pages/support/ui/TermsPage';
+import { PrivacyPage } from './pages/support/ui/PrivacyPage';
+import { ComplaintsBookPage } from './pages/support/ui/ComplaintsBookPage';
+import { AboutPage } from './pages/about/ui/AboutPage';
 import { Provider } from 'react-redux';
 import { store } from './app/store';
 import './App.css';
@@ -38,14 +47,37 @@ function App() {
               </ProtectedRoute>
             } 
           />
+          <Route path="/nosotros" element={<AboutPage />} />
           <Route path="/moda-y-textil" element={<FashionPage />} />
           <Route path="/novedades-e-importaciones" element={<ArrivalsPage />} />
           <Route path="/producto/:id" element={<ProductDetailPage />} />
+          <Route path="/envios-y-devoluciones" element={<ShippingPolicyPage />} />
+          <Route path="/preguntas-frecuentes" element={<FaqPage />} />
+          <Route path="/contacto" element={<ContactPage />} />
+          <Route path="/terminos-y-condiciones" element={<TermsPage />} />
+          <Route path="/privacidad" element={<PrivacyPage />} />
+          <Route path="/libro-de-reclamaciones" element={<ComplaintsBookPage />} />
+          <Route 
+            path="/admin/productos" 
+            element={
+              <ProtectedRoute>
+                <AdminProductsPage />
+              </ProtectedRoute>
+            } 
+          />
           <Route 
             path="/admin/productos/nuevo" 
             element={
               <ProtectedRoute>
                 <AdminCreateProductPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/productos/editar/:id" 
+            element={
+              <ProtectedRoute>
+                <AdminEditProductPage />
               </ProtectedRoute>
             } 
           />

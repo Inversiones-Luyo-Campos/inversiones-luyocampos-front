@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { useGetProductsQuery, useDeleteProductMutation } from '../../../entities/catalog/product/api/productApi';
+import { Link } from 'react-router-dom';
+
+export const ProductsTable = () => {
+  const { data: products = [], isLoading, isError } = useGetProductsQuery();
+  const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
+  
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<number | null>(null);
+
+  const handleDeleteClick = (id: number) => {
+    setProductToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!productToDelete) return;
+    try {
+      await deleteProduct(productToDelete).unwrap();
+      setShowDeleteModal(false);
+      setProductToDelete(null);
+    } catch (error) {
+      console.error('Error al eliminar producto', error);
+    }
+  };
+
+  if (isLoading) return <div className="p-8 font-headline font-bold uppercase tracking-widest">Cargando inventario...</div>;
+  if (isError) return <div className="p-8 text-error font-headline font-bold uppercase tracking-widest">Error al cargar el inventario.</div>;
+
+  return (
+    <div className="bg-white shadow-sm border border-outline-variant">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-surface-container-lowest text-[10px] font-headline font-bold uppercase tracking-widest text-secondary border-b border-outline-variant/50">
+            <tr>
+              <th className="px-6 py-4">FOTO</th>
+              <th className="px-6 py-4">CÓDIGO</th>
+              <th className="px-6 py-4">NOMBRE</th>
+              <th className="px-6 py-4">CATEGORÍA</th>
+              <th className="px-6 py-4">STOCK TOTAL</th>
+              <th className="px-6 py-4 text-right">ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-6 py-8 text-center text-secondary font-headline font-medium uppercase text-sm">
+                  No hay productos registrados en el inventario.
+                </td>
+              </tr>
+            ) : (
+              products.map((product) => {
+                const totalStock = product.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) || 0;
+                // Si la URL es una ruta relativa o un error, en el futuro se puede mejorar con una imagen por defecto
+                const mainImage = product.imageUrls?.[0] || 'https://via.placeholder.com/40x40?text=No+Img';
+                
+                return (
+                  <tr key={product.id} className="border-b border-outline-variant/30 hover:bg-surface-container-lowest/50 transition-colors">
+                    <td className="px-6 py-3">
+                      <div className="w-10 h-10 border border-outline-variant bg-surface-dim flex items-center justify-center overflow-hidden">
+                        <img src={mainImage} alt={product.name} className="w-full h-full object-cover" />
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{product.code}</td>
+                    <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{product.name}</td>
+                    <td className="px-6 py-4 text-secondary text-xs uppercase">{product.sourceSheet}</td>
+                    <td className="px-6 py-4 font-bold text-xs">{totalStock}</td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-3">
+                        {/* Se preparó el enlace a Editar, la vista se construirá después según la decisión del usuario */}
+                        <Link 
+                          to={`/admin/productos/editar/${product.id}`}
+                          className="text-secondary hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded hover:bg-surface-container"
+                          title="Editar Producto"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">edit</span>
+                        </Link>
+                        <button 
+                          type="button"
+                          onClick={() => handleDeleteClick(product.id!)}
+                          className="text-secondary hover:text-error transition-colors flex items-center justify-center w-8 h-8 rounded hover:bg-error/10"
+                          title="Eliminar Producto"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white p-8 max-w-md w-full shadow-2xl border-t-4 border-error">
+            <h3 className="text-xl font-headline font-bold text-[#160000] mb-4 uppercase tracking-tighter">¿ELIMINAR PRODUCTO?</h3>
+            <p className="text-sm text-secondary mb-8 leading-relaxed">
+              ¿Estás seguro de que deseas eliminar permanentemente este producto y todos sus datos asociados? Esta acción no se puede deshacer.
+            </p>
+            <div className="flex gap-4 justify-end">
+              <button 
+                type="button" 
+                onClick={() => setShowDeleteModal(false)}
+                className="px-6 py-3 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-surface-container transition-colors"
+              >
+                CANCELAR
+              </button>
+              <button 
+                type="button" 
+                onClick={confirmDelete}
+                disabled={isDeleting}
+                className="px-6 py-3 bg-error text-white text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-error/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-sm">delete_forever</span>
+                {isDeleting ? 'ELIMINANDO...' : 'SÍ, ELIMINAR'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

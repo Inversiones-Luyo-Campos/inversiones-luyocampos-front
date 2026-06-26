@@ -39,7 +39,7 @@ export const LoginForm = () => {
       dispatch(setCredentials({ token, role }));
       
       if (role === 'ADMIN') {
-        navigate('/admin/productos/nuevo');
+        navigate('/admin/productos');
       } else {
         navigate('/');
       }

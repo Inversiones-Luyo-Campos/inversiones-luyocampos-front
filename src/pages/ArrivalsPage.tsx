@@ -1,6 +1,7 @@
 import { ArrivalsSidebarFilters } from '../widgets/filters/ui/ArrivalsSidebarFilters';
 import { ProductCard } from '../entities/catalog/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
+import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
 
 export const ArrivalsPage = () => {
@@ -36,6 +37,7 @@ export const ArrivalsPage = () => {
           )}
         </section>
       </main>
+      <Footer />
     </>
   );
 };

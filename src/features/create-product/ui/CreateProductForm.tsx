@@ -5,11 +5,12 @@ import {
   useUploadProductImageMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
+  useGetProductsQuery,
 } from '../../../entities/catalog/product/api/productApi';
 import type { CreateProductPayload } from '../../../entities/catalog/product/model/types';
 import { VariantsTable } from './components/VariantsTable';
 
-export const CreateProductForm = () => {
+export const CreateProductForm = ({ editProductId }: { editProductId?: string }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [createdProductId, setCreatedProductId] = useState<number | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -33,6 +34,35 @@ export const CreateProductForm = () => {
       variants: [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
     }
   });
+
+  const { data: products } = useGetProductsQuery(undefined, { skip: !editProductId });
+
+  useEffect(() => {
+    if (editProductId && products) {
+      const productToEdit = products.find(p => p.id === Number(editProductId));
+      if (productToEdit) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setCreatedProductId(productToEdit.id!);
+        setStep(2);
+        reset({
+          name: productToEdit.name,
+          code: productToEdit.code,
+          source_sheet: productToEdit.sourceSheet,
+          variants: productToEdit.variants?.length ? productToEdit.variants.map(v => ({
+            sku: v.sku,
+            color: v.color || '',
+            size: v.size || '',
+            purchase_price: v.purchasePrice || 0,
+            selling_price: v.sellingPrice || 0,
+            stock: v.stock || 0
+          })) : [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
+        });
+        if (productToEdit.imageUrls?.[0]) {
+          setMainImagePreview(productToEdit.imageUrls[0]);
+        }
+      }
+    }
+  }, [editProductId, products, reset]);
 
   const sourceSheet = useWatch({
     control,
@@ -158,7 +188,9 @@ export const CreateProductForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-7xl">
       <div className="mb-12">
-        <h2 className="font-headline text-4xl font-bold text-primary tracking-tighter uppercase mb-2">AÑADIR NUEVO PRODUCTO</h2>
+        <h2 className="font-headline text-4xl font-bold text-primary tracking-tighter uppercase mb-2">
+          {editProductId ? 'EDITAR PRODUCTO' : 'AÑADIR NUEVO PRODUCTO'}
+        </h2>
         <div className="h-[1px] w-24 bg-primary"></div>
       </div>
       <div className="grid grid-cols-12 gap-16">

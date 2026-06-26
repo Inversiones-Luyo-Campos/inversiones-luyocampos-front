@@ -1,6 +1,7 @@
 import { FashionSidebarFilters } from '../widgets/filters/ui/FashionSidebarFilters';
 import { ProductCard } from '../entities/catalog/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
+import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
 
 export const FashionPage = () => {
@@ -49,6 +50,7 @@ export const FashionPage = () => {
           </div>
         </div>
       </main>
+      <Footer />
     </>
   );
 };
