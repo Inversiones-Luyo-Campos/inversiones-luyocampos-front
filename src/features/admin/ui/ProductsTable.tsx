@@ -8,6 +8,7 @@ export const ProductsTable = () => {
   
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [productToDelete, setProductToDelete] = useState<number | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleDeleteClick = (id: number) => {
     setProductToDelete(id);
@@ -20,8 +21,11 @@ export const ProductsTable = () => {
       await deleteProduct(productToDelete).unwrap();
       setShowDeleteModal(false);
       setProductToDelete(null);
-    } catch (error) {
-      console.error('Error al eliminar producto', error);
+    } catch (error: unknown) {
+      const errorData = (error as { data?: { message?: string } })?.data;
+      const msg = errorData?.message || 'Error al eliminar producto. Por favor, inténtelo de nuevo.';
+      setErrorMsg(msg);
+      setShowDeleteModal(false);
     }
   };
 
@@ -30,6 +34,12 @@ export const ProductsTable = () => {
 
   return (
     <div className="bg-white shadow-sm border border-outline-variant">
+      {errorMsg && (
+        <div className="bg-error/10 border-b border-error text-error px-6 py-4 text-sm font-bold flex justify-between items-center">
+          <span>{errorMsg}</span>
+          <button onClick={() => setErrorMsg(null)} className="material-symbols-outlined text-sm hover:opacity-70">close</button>
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="bg-surface-container-lowest text-[10px] font-headline font-bold uppercase tracking-widest text-secondary border-b border-outline-variant/50">

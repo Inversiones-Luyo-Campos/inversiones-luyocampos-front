@@ -11,8 +11,8 @@ import type { CreateProductPayload } from '../../../entities/catalog/product/mod
 import { VariantsTable } from './components/VariantsTable';
 
 export const CreateProductForm = ({ editProductId }: { editProductId?: string }) => {
-  const [step, setStep] = useState<1 | 2>(1);
-  const [createdProductId, setCreatedProductId] = useState<number | null>(null);
+  const [step, setStep] = useState<1 | 2>(editProductId ? 2 : 1);
+  const [createdProductId, setCreatedProductId] = useState<number | null>(editProductId ? Number(editProductId) : null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
@@ -36,15 +36,13 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
   });
 
   const { data: products } = useGetProductsQuery(undefined, { skip: !editProductId });
+  
+  const productToEdit = products?.find(p => p.id === Number(editProductId));
+  const currentPreview = mainImagePreview || productToEdit?.imageUrls?.[0];
 
   useEffect(() => {
-    if (editProductId && products) {
-      const productToEdit = products.find(p => p.id === Number(editProductId));
-      if (productToEdit) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setCreatedProductId(productToEdit.id!);
-        setStep(2);
-        reset({
+    if (productToEdit) {
+      reset({
           name: productToEdit.name,
           code: productToEdit.code,
           source_sheet: productToEdit.sourceSheet,
@@ -54,15 +52,11 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
             size: v.size || '',
             purchase_price: v.purchasePrice || 0,
             selling_price: v.sellingPrice || 0,
-            stock: v.stock || 0
-          })) : [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
-        });
-        if (productToEdit.imageUrls?.[0]) {
-          setMainImagePreview(productToEdit.imageUrls[0]);
-        }
-      }
+          stock: v.stock || 0
+        })) : [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
+      });
     }
-  }, [editProductId, products, reset]);
+  }, [productToEdit, reset]);
 
   const sourceSheet = useWatch({
     control,
@@ -203,9 +197,9 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
             </div>
           )}
           <div className="relative aspect-square bg-surface-dim brutal-x flex items-center justify-center border border-outline-variant overflow-hidden">
-            {mainImagePreview ? (
+            {currentPreview ? (
               <>
-                <img src={mainImagePreview} alt="Preview" className="object-cover w-full h-full" />
+                <img src={currentPreview} alt="Preview" className="object-cover w-full h-full" />
                 <label className="absolute bottom-4 right-4 bg-white/90 px-4 py-2 border border-outline shadow-sm flex items-center gap-2 cursor-pointer hover:bg-white transition-colors">
                   <span className="material-symbols-outlined text-sm">edit</span>
                   <span className="font-headline font-bold text-[10px] uppercase tracking-widest text-black">CAMBIAR</span>
