@@ -5,13 +5,14 @@ import {
   useUploadProductImageMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
+  useGetProductsQuery,
 } from '../../../entities/catalog/product/api/productApi';
 import type { CreateProductPayload } from '../../../entities/catalog/product/model/types';
 import { VariantsTable } from './components/VariantsTable';
 
-export const CreateProductForm = () => {
-  const [step, setStep] = useState<1 | 2>(1);
-  const [createdProductId, setCreatedProductId] = useState<number | null>(null);
+export const CreateProductForm = ({ editProductId }: { editProductId?: string }) => {
+  const [step, setStep] = useState<1 | 2>(editProductId ? 2 : 1);
+  const [createdProductId, setCreatedProductId] = useState<number | null>(editProductId ? Number(editProductId) : null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
@@ -33,6 +34,29 @@ export const CreateProductForm = () => {
       variants: [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
     }
   });
+
+  const { data: products } = useGetProductsQuery(undefined, { skip: !editProductId });
+  
+  const productToEdit = products?.find(p => p.id === Number(editProductId));
+  const currentPreview = mainImagePreview || productToEdit?.imageUrls?.[0];
+
+  useEffect(() => {
+    if (productToEdit) {
+      reset({
+          name: productToEdit.name,
+          code: productToEdit.code,
+          source_sheet: productToEdit.sourceSheet,
+          variants: productToEdit.variants?.length ? productToEdit.variants.map(v => ({
+            sku: v.sku,
+            color: v.color || '',
+            size: v.size || '',
+            purchase_price: v.purchasePrice || 0,
+            selling_price: v.sellingPrice || 0,
+          stock: v.stock || 0
+        })) : [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
+      });
+    }
+  }, [productToEdit, reset]);
 
   const sourceSheet = useWatch({
     control,
@@ -158,7 +182,9 @@ export const CreateProductForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-7xl">
       <div className="mb-12">
-        <h2 className="font-headline text-4xl font-bold text-primary tracking-tighter uppercase mb-2">AÑADIR NUEVO PRODUCTO</h2>
+        <h2 className="font-headline text-4xl font-bold text-primary tracking-tighter uppercase mb-2">
+          {editProductId ? 'EDITAR PRODUCTO' : 'AÑADIR NUEVO PRODUCTO'}
+        </h2>
         <div className="h-[1px] w-24 bg-primary"></div>
       </div>
       <div className="grid grid-cols-12 gap-16">
@@ -171,9 +197,9 @@ export const CreateProductForm = () => {
             </div>
           )}
           <div className="relative aspect-square bg-surface-dim brutal-x flex items-center justify-center border border-outline-variant overflow-hidden">
-            {mainImagePreview ? (
+            {currentPreview ? (
               <>
-                <img src={mainImagePreview} alt="Preview" className="object-cover w-full h-full" />
+                <img src={currentPreview} alt="Preview" className="object-cover w-full h-full" />
                 <label className="absolute bottom-4 right-4 bg-white/90 px-4 py-2 border border-outline shadow-sm flex items-center gap-2 cursor-pointer hover:bg-white transition-colors">
                   <span className="material-symbols-outlined text-sm">edit</span>
                   <span className="font-headline font-bold text-[10px] uppercase tracking-widest text-black">CAMBIAR</span>

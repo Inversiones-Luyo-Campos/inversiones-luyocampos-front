@@ -7,8 +7,7 @@ export const Footer = () => {
         <div className="space-y-12">
           <h2 className="text-3xl font-serif text-[#4a362d] tracking-tight">LUYO CAMPOS</h2>
           <div className="text-[#7a90a8] text-[13px] leading-relaxed tracking-wider space-y-1 uppercase font-medium">
-            <p>AV. LAS ARTES NORTE 450</p>
-            <p>SAN BORJA, LIMA - PERÚ</p>
+            <p>TRUJILLO, LA LIBERTAD - PERÚ</p>
             <p>EL ATELIER DIGITAL.</p>
           </div>
         </div>
@@ -16,29 +15,28 @@ export const Footer = () => {
         <div className="space-y-10">
           <h4 className="text-[#4a362d] font-bold text-[13px] tracking-[0.2em]">NAVEGACIÓN</h4>
           <ul className="space-y-6">
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Colecciones</Link></li>
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Novedades</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/moda-y-textil">Moda y Textil</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/novedades-e-importaciones">Novedades e Importaciones</Link></li>
             <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Ofertas</Link></li>
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Nosotros</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/nosotros">Nosotros</Link></li>
           </ul>
         </div>
 
         <div className="space-y-10">
           <h4 className="text-[#4a362d] font-bold text-[13px] tracking-[0.2em]">SOPORTE</h4>
           <ul className="space-y-6">
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Contacto</Link></li>
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Envíos y Devoluciones</Link></li>
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Guía de Tallas</Link></li>
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Preguntas Frecuentes</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/contacto">Contacto</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/envios-y-devoluciones">Envíos y Devoluciones</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/preguntas-frecuentes">Preguntas Frecuentes</Link></li>
           </ul>
         </div>
 
         <div className="space-y-10">
           <h4 className="text-[#4a362d] font-bold text-[13px] tracking-[0.2em]">TÉRMINOS</h4>
           <ul className="space-y-6">
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Privacidad</Link></li>
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Condiciones de Uso</Link></li>
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Libro de Reclamaciones</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/privacidad">Privacidad</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/terminos-y-condiciones">Términos y Condiciones</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/libro-de-reclamaciones">Libro de Reclamaciones</Link></li>
           </ul>
         </div>
       </div>
