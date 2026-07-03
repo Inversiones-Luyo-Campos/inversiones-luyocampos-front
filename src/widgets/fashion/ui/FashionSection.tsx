@@ -35,8 +35,8 @@ export const FashionSection = () => {
           <ProductCard
             key={product.id}
             name={product.name}
-            price={`S/ ${product.sellingPrice}`}
-            imageUrl={product.imageUrl}
+            price={`S/ ${product.variants?.[0]?.sellingPrice || 0}`}
+            imageUrl={product.imageUrls?.[0] || 'https://via.placeholder.com/300'}
           />
         ))}
       </div>

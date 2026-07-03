@@ -62,7 +62,6 @@ export const ProductsTable = () => {
             ) : (
               products.map((product) => {
                 const totalStock = product.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) || 0;
-                // Si la URL es una ruta relativa o un error, en el futuro se puede mejorar con una imagen por defecto
                 const mainImage = product.imageUrls?.[0] || 'https://via.placeholder.com/40x40?text=No+Img';
                 
                 return (

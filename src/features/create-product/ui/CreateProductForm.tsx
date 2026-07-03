@@ -72,7 +72,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
   const codeValue = useWatch({ control, name: 'code' });
   const variantsValue = useWatch({ control, name: 'variants' });
 
-  // Auto-generación de SKU
+
   useEffect(() => {
     if (!variantsValue) return;
     variantsValue.forEach((v, index) => {
