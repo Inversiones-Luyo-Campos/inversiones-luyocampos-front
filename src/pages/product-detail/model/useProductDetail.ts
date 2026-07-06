@@ -17,7 +17,7 @@ export const useProductDetail = (productId: string | undefined) => {
 
         if (!productId) throw new Error('No product ID provided');
 
-        // Fetch single product
+
         const { rawProduct } = await ProductService.getProductById(productId);
         if (!rawProduct) {
           throw new Error('Product not found in nested response');

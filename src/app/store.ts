@@ -3,6 +3,10 @@ import { authApi } from '../features/auth/api/authApi';
 import { categoryApi } from '../entities/catalog/category/api/categoryApi';
 import { productApi } from '../entities/catalog/product/api/productApi';
 import { profileApi } from '../entities/profile/api/profileApi';
+import { orderApi } from '../entities/sales/order/api/orderApi';
+import { customerApi } from '../entities/sales/customer/api/customerApi';
+import { dashboardApi } from '../entities/analytics/dashboard/api/dashboardApi';
+import { reportsApi } from '../entities/analytics/reports/api/reportsApi';
 import authReducer from '../features/auth/model/authSlice';
 
 export const store = configureStore({
@@ -11,6 +15,10 @@ export const store = configureStore({
     [categoryApi.reducerPath]: categoryApi.reducer,
     [productApi.reducerPath]: productApi.reducer,
     [profileApi.reducerPath]: profileApi.reducer,
+    [orderApi.reducerPath]: orderApi.reducer,
+    [customerApi.reducerPath]: customerApi.reducer,
+    [dashboardApi.reducerPath]: dashboardApi.reducer,
+    [reportsApi.reducerPath]: reportsApi.reducer,
     auth: authReducer,
   },
   middleware: (getDefaultMiddleware) =>
@@ -18,7 +26,11 @@ export const store = configureStore({
       .concat(authApi.middleware)
       .concat(categoryApi.middleware)
       .concat(productApi.middleware)
-      .concat(profileApi.middleware),
+      .concat(profileApi.middleware)
+      .concat(orderApi.middleware)
+      .concat(customerApi.middleware)
+      .concat(dashboardApi.middleware)
+      .concat(reportsApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

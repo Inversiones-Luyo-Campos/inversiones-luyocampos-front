@@ -5,7 +5,7 @@ import './index.css';
 import App from './App.tsx';
 
 class ErrorBoundary extends React.Component<{children: React.ReactNode}, {error: Error | null}> {
-  state = { error: null };
+  state: { error: Error | null } = { error: null };
   static getDerivedStateFromError(error: Error) { return { error }; }
   render() {
     if (this.state.error) return <pre style={{color: 'red', padding: '20px'}}>{String(this.state.error.stack || this.state.error)}</pre>;

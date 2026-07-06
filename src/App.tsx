@@ -10,6 +10,11 @@ import { ProductDetailPage } from '@/pages/product-detail/ui/ProductDetailPage';
 import { AdminCreateProductPage } from './pages/admin/ui/AdminCreateProductPage';
 import { AdminProductsPage } from './pages/admin/ui/AdminProductsPage';
 import { AdminEditProductPage } from './pages/admin/ui/AdminEditProductPage';
+import { AdminOrdersPage } from './pages/admin/ui/AdminOrdersPage';
+import { AdminOrderDetailPage } from './pages/admin/ui/AdminOrderDetailPage';
+import { AdminDashboardPage } from './pages/admin/ui/AdminDashboardPage';
+import { AdminCustomersPage } from './pages/admin/ui/AdminCustomersPage';
+import { AdminReportsPage } from './pages/admin/ui/AdminReportsPage';
 import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
 import { FaqPage } from './pages/support/ui/FaqPage';
 import { ContactPage } from './pages/support/ui/ContactPage';
@@ -78,6 +83,46 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminEditProductPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/pedidos" 
+            element={
+              <ProtectedRoute>
+                <AdminOrdersPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/pedidos/:id" 
+            element={
+              <ProtectedRoute>
+                <AdminOrderDetailPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/dashboard" 
+            element={
+              <ProtectedRoute>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/clientes" 
+            element={
+              <ProtectedRoute>
+                <AdminCustomersPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/reportes" 
+            element={
+              <ProtectedRoute>
+                <AdminReportsPage />
               </ProtectedRoute>
             } 
           />
