@@ -7,6 +7,7 @@ import { orderApi } from '../entities/sales/order/api/orderApi';
 import { customerApi } from '../entities/sales/customer/api/customerApi';
 import { dashboardApi } from '../entities/analytics/dashboard/api/dashboardApi';
 import { reportsApi } from '../entities/analytics/reports/api/reportsApi';
+import { inventoryApi } from '../entities/catalog/inventory/api/inventoryApi';
 import authReducer from '../features/auth/model/authSlice';
 
 export const store = configureStore({
@@ -19,6 +20,7 @@ export const store = configureStore({
     [customerApi.reducerPath]: customerApi.reducer,
     [dashboardApi.reducerPath]: dashboardApi.reducer,
     [reportsApi.reducerPath]: reportsApi.reducer,
+    [inventoryApi.reducerPath]: inventoryApi.reducer,
     auth: authReducer,
   },
   middleware: (getDefaultMiddleware) =>
@@ -28,9 +30,12 @@ export const store = configureStore({
       .concat(productApi.middleware)
       .concat(profileApi.middleware)
       .concat(orderApi.middleware)
-      .concat(customerApi.middleware)
-      .concat(dashboardApi.middleware)
-      .concat(reportsApi.middleware),
+      .concat(
+        customerApi.middleware,
+        dashboardApi.middleware,
+        reportsApi.middleware,
+        inventoryApi.middleware,
+      ),
 });
 
 export type RootState = ReturnType<typeof store.getState>;
