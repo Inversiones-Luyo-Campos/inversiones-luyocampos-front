@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useGetProductsQuery, useDeleteProductMutation } from '../../../entities/catalog/product/api/productApi';
+import type { Product } from '../../../entities/catalog/product/model/types';
+import { StockAdjustmentModal } from '../../admin-inventory/ui/StockAdjustmentModal';
 import { Link } from 'react-router-dom';
 
 export const ProductsTable = () => {
@@ -8,6 +10,7 @@ export const ProductsTable = () => {
   
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [productToDelete, setProductToDelete] = useState<number | null>(null);
+  const [productToAdjust, setProductToAdjust] = useState<Product | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleDeleteClick = (id: number) => {
@@ -77,6 +80,15 @@ export const ProductsTable = () => {
                     <td className="px-6 py-4 font-bold text-xs">{totalStock}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-3">
+                        {/* Botón de Ajuste de Inventario */}
+                        <button 
+                          type="button"
+                          onClick={() => setProductToAdjust(product as Product)}
+                          className="text-secondary hover:text-[#160000] transition-colors flex items-center justify-center w-8 h-8 rounded hover:bg-surface-container"
+                          title="Ajustar Inventario"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">inventory</span>
+                        </button>
                         {/* Se preparó el enlace a Editar, la vista se construirá después según la decisión del usuario */}
                         <Link 
                           to={`/admin/productos/editar/${product.id}`}
@@ -130,6 +142,13 @@ export const ProductsTable = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {productToAdjust && (
+        <StockAdjustmentModal 
+          product={productToAdjust} 
+          onClose={() => setProductToAdjust(null)} 
+        />
       )}
     </div>
   );
