@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState } from '@/app/store';
+import { addItem } from '@/features/cart/model/cartSlice';
+import { useAddToCartMutation } from '@/entities/sales/cart/api/cartApi';
 import type { Product, Variant } from '@/entities/product/model/types';
 import { ProductGallery } from '@/entities/product/ui/ProductGallery';
 import { ProductInfo } from '@/entities/product/ui/ProductInfo';
@@ -14,6 +18,51 @@ export const ProductDetailWidget = ({
   relatedProducts,
 }: ProductDetailWidgetProps) => {
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [isAdded, setIsAdded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const dispatch = useDispatch();
+  const sessionId = useSelector((state: RootState) => state.cart.sessionId);
+  const [addToCart, { isLoading }] = useAddToCartMutation();
+
+  const handleAddToCart = async () => {
+    if (!selectedVariant) return;
+    setError(null);
+
+    try {
+      await addToCart({
+        sessionId,
+        variantSku: selectedVariant.sku,
+        quantity,
+        unitPrice: selectedVariant.sellingPrice,
+        productId: Number(product.id),
+      }).unwrap();
+
+      dispatch(
+        addItem({
+          productId: Number(product.id),
+          variantSku: selectedVariant.sku,
+          name: product.name,
+          price: selectedVariant.sellingPrice,
+          quantity,
+          imageUrl: product.imageUrls[0] || selectedVariant.imageUrl || '',
+        })
+      );
+      
+      setQuantity(1);
+      setIsAdded(true);
+      setTimeout(() => setIsAdded(false), 2000);
+    } catch (err) {
+      let errorMessage = 'Ocurrió un error al agregar el producto al carrito. Por favor intenta de nuevo.';
+      if (err && typeof err === 'object' && 'data' in err) {
+        const errorData = err.data as { message?: string };
+        if (errorData?.message) {
+          errorMessage = errorData.message;
+        }
+      }
+      setError(errorMessage);
+    }
+  };
 
   const displayPrice = selectedVariant
     ? selectedVariant.sellingPrice
@@ -46,11 +95,11 @@ export const ProductDetailWidget = ({
             <div className="pt-8 space-y-6">
               <div className="flex items-center gap-6">
                 <div className="flex items-center border border-outline-variant w-fit">
-                  <button className="px-4 py-3 hover:bg-surface-container-low">-</button>
+                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-4 py-3 hover:bg-surface-container-low">-</button>
                   <span className="px-6 py-3 font-medium border-x border-outline-variant">
-                    1
+                    {quantity}
                   </span>
-                  <button className="px-4 py-3 hover:bg-surface-container-low">+</button>
+                  <button onClick={() => setQuantity(selectedVariant ? Math.min(selectedVariant.stock, quantity + 1) : quantity + 1)} className="px-4 py-3 hover:bg-surface-container-low">+</button>
                 </div>
                 <span className="text-xs text-secondary italic">
                   Estado:{' '}
@@ -62,11 +111,21 @@ export const ProductDetailWidget = ({
                 </span>
               </div>
               <button
-                disabled={!selectedVariant || selectedVariant.stock === 0}
-                className="w-full text-white py-5 rounded-none font-bold tracking-[0.15em] hover:bg-on-secondary-fixed transition-colors active:scale-[0.98] duration-200 bg-[#ff3523] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={!selectedVariant || selectedVariant.stock === 0 || isLoading}
+                onClick={handleAddToCart}
+                className={`w-full text-white py-5 rounded-none font-bold tracking-[0.15em] transition-colors active:scale-[0.98] duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 ${
+                  isAdded 
+                    ? 'bg-green-600 hover:bg-green-700' 
+                    : 'bg-[#ff3523] hover:opacity-90 hover:bg-on-secondary-fixed'
+                }`}
               >
-                AGREGAR AL CARRITO
+                {isLoading ? 'AGREGANDO...' : isAdded ? '¡AGREGADO AL CARRITO!' : 'AGREGAR AL CARRITO'}
               </button>
+              {error && (
+                <p className="text-red-500 text-sm font-medium text-center mt-2">
+                  {error}
+                </p>
+              )}
             </div>
           </div>
 
