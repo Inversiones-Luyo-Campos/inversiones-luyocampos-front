@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useGetProductsQuery, useDeleteProductMutation } from '../../../entities/catalog/product/api/productApi';
 import type { Product } from '../../../entities/catalog/product/model/types';
+import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
 import { StockAdjustmentModal } from '../../admin-inventory/ui/StockAdjustmentModal';
 import { Link } from 'react-router-dom';
 
 export const ProductsTable = () => {
   const { data: products = [], isLoading, isError } = useGetProductsQuery();
+  const { data: categories } = useGetCategoriesQuery();
   const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
   
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -66,6 +68,7 @@ export const ProductsTable = () => {
               products.map((product) => {
                 const totalStock = product.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) || 0;
                 const mainImage = product.imageUrls?.[0] || 'https://via.placeholder.com/40x40?text=No+Img';
+                const categoryName = categories?.find(c => c.id === product.categoryId)?.name || '-';
                 
                 return (
                   <tr key={product.id} className="border-b border-outline-variant/30 hover:bg-surface-container-lowest/50 transition-colors">
@@ -76,11 +79,10 @@ export const ProductsTable = () => {
                     </td>
                     <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{product.code}</td>
                     <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{product.name}</td>
-                    <td className="px-6 py-4 text-secondary text-xs uppercase">{product.sourceSheet}</td>
+                    <td className="px-6 py-4 text-secondary text-xs uppercase">{categoryName}</td>
                     <td className="px-6 py-4 font-bold text-xs">{totalStock}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-3">
-                        {/* Botón de Ajuste de Inventario */}
                         <button 
                           type="button"
                           onClick={() => setProductToAdjust(product as Product)}
@@ -89,7 +91,6 @@ export const ProductsTable = () => {
                         >
                           <span className="material-symbols-outlined text-[18px]">inventory</span>
                         </button>
-                        {/* Se preparó el enlace a Editar, la vista se construirá después según la decisión del usuario */}
                         <Link 
                           to={`/admin/productos/editar/${product.id}`}
                           className="text-secondary hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded hover:bg-surface-container"

@@ -6,8 +6,11 @@ import {
   useUpdateProductMutation,
   useDeleteProductMutation,
   useGetProductsQuery,
+  useLazyGetNextProductCodeQuery
 } from '../../../entities/catalog/product/api/productApi';
 import type { CreateProductPayload } from '../../../entities/catalog/product/model/types';
+import { useGetCatalogsQuery } from '../../../entities/catalog/catalogs/api/catalogApi';
+import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
 import { VariantsTable } from './components/VariantsTable';
 
 export const CreateProductForm = ({ editProductId }: { editProductId?: string }) => {
@@ -30,7 +33,8 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
     defaultValues: {
       name: '',
       code: '',
-      source_sheet: 'Moda y Textil',
+      catalogId: 1,
+      categoryId: '' as unknown as number, // Using empty string to force selection, will be casted
       variants: [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
     }
   });
@@ -45,7 +49,8 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
       reset({
           name: productToEdit.name,
           code: productToEdit.code,
-          source_sheet: productToEdit.sourceSheet,
+          catalogId: productToEdit.catalogId,
+          categoryId: productToEdit.categoryId || ('' as unknown as number),
           variants: productToEdit.variants?.length ? productToEdit.variants.map(v => ({
             sku: v.sku,
             color: v.color || '',
@@ -58,11 +63,27 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
     }
   }, [productToEdit, reset]);
 
-  const sourceSheet = useWatch({
+  const { data: catalogs } = useGetCatalogsQuery();
+  const { data: categories } = useGetCategoriesQuery();
+  const [getNextCode] = useLazyGetNextProductCodeQuery();
+
+  const catalogId = useWatch({
     control,
-    name: "source_sheet",
+    name: "catalogId",
   });
-  const isFashion = sourceSheet === 'Moda y Textil';
+  const isFashion = Number(catalogId) === 1;
+
+  const categoryId = useWatch({ control, name: 'categoryId' });
+
+  useEffect(() => {
+    if (categoryId && !editProductId) {
+      getNextCode(Number(categoryId)).unwrap().then((res) => {
+        if (res.success && res.data?.code) {
+          setValue('code', res.data.code);
+        }
+      }).catch(err => console.error("Error fetching next code", err));
+    }
+  }, [categoryId, editProductId, getNextCode, setValue]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -142,9 +163,11 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
     setSuccessMsg(null);
     setErrorMsg(null);
     try {
-      const isNovelty = data.source_sheet === 'Novedades e Importaciones';
+      const isNovelty = Number(data.catalogId) === 2;
       const payload = {
         ...data,
+        catalogId: Number(data.catalogId),
+        categoryId: Number(data.categoryId),
         variants: data.variants.map(v => ({
           ...v,
           color: isNovelty ? 'N/A' : v.color,
@@ -253,13 +276,25 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
                 {errors.code && <span className="text-error text-xs">Requerido</span>}
               </div>
               <div className="relative">
-                <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">CATEGORÍA (SOURCE SHEET)</label>
-                <select {...register("source_sheet", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase appearance-none cursor-pointer">
-                  <option value="Moda y Textil">Moda y Textil</option>
-                  <option value="Novedades e Importaciones">Novedades e Importaciones</option>
+                <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">CATÁLOGO</label>
+                <select {...register("catalogId", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase appearance-none cursor-pointer">
+                  {catalogs?.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
                 </select>
                 <span className="material-symbols-outlined absolute right-2 bottom-3 text-outline pointer-events-none">expand_more</span>
-                {errors.source_sheet && <span className="text-error text-xs">Requerido</span>}
+                {errors.catalogId && <span className="text-error text-xs">Requerido</span>}
+              </div>
+              <div className="relative">
+                <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">CATEGORÍA</label>
+                <select {...register("categoryId", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase appearance-none cursor-pointer">
+                  <option value="">Seleccione una categoría</option>
+                  {categories?.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                <span className="material-symbols-outlined absolute right-2 bottom-3 text-outline pointer-events-none">expand_more</span>
+                {errors.categoryId && <span className="text-error text-xs">Requerido</span>}
               </div>
             </div>
           </div>

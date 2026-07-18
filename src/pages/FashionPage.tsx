@@ -5,7 +5,7 @@ import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
 
 export const FashionPage = () => {
-  const { data: products = [], isLoading } = useGetProductsQuery();
+  const { data: products = [], isLoading } = useGetProductsQuery({ catalogId: 1 });
 
   return (
     <>

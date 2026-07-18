@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
-import type { Category, CategoryApiResponse } from '../model/types';
+import type { Category, CategoryApiResponse, CreateCategoryPayload, UpdateCategoryPayload } from '../model/types';
 
 interface PaginatedData<T> {
   data: T[];
@@ -15,9 +15,11 @@ interface ApiResponseWrapper<T> {
 export const categoryApi = createApi({
   reducerPath: 'categoryApi',
   baseQuery,
+  tagTypes: ['Category'],
   endpoints: (builder) => ({
     getCategories: builder.query<Category[], void>({
       query: () => '/categories',
+      providesTags: ['Category'],
       transformResponse: (response: ApiResponseWrapper<CategoryApiResponse> | CategoryApiResponse[]) => {
         let items: CategoryApiResponse[] = [];
         
@@ -42,12 +44,41 @@ export const categoryApi = createApi({
           description: item.description,
           isActive: item.is_active,
           parentId: item.parent_id,
+          prefix: item.prefix,
           createdAt: item.created_at,
           updatedAt: item.updated_at,
         }));
       },
     }),
+    createCategory: builder.mutation<unknown, CreateCategoryPayload>({
+      query: (body) => ({
+        url: '/admin/categories',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Category'],
+    }),
+    updateCategory: builder.mutation<unknown, { id: number; data: UpdateCategoryPayload }>({
+      query: ({ id, data }) => ({
+        url: `/admin/categories/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['Category'],
+    }),
+    deleteCategory: builder.mutation<unknown, number>({
+      query: (id) => ({
+        url: `/admin/categories/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Category'],
+    }),
   }),
 });
 
-export const { useGetCategoriesQuery } = categoryApi;
+export const { 
+  useGetCategoriesQuery, 
+  useCreateCategoryMutation, 
+  useUpdateCategoryMutation,
+  useDeleteCategoryMutation 
+} = categoryApi;

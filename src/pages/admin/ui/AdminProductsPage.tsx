@@ -1,8 +1,14 @@
 import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { ProductsTable } from '../../../features/admin/ui/ProductsTable';
+import { CategoriesTable } from '../../../features/admin/ui/CategoriesTable';
+import { CreateCategoryModal } from '../../../features/admin/ui/components/CreateCategoryModal';
+import { useState } from 'react';
 
 export const AdminProductsPage = () => {
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<'products' | 'categories'>('products');
+
   return (
     <AdminLayout>
       <div className="max-w-7xl mx-auto">
@@ -11,17 +17,53 @@ export const AdminProductsPage = () => {
             <h2 className="font-headline text-4xl font-bold text-primary tracking-tighter uppercase mb-2">INVENTARIO GENERAL</h2>
             <div className="h-[1px] w-24 bg-primary"></div>
           </div>
-          <Link 
-            to="/admin/productos/nuevo"
-            className="px-8 py-4 bg-black text-white text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-black/80 transition-colors shadow-md"
+          <div className="flex gap-4">
+            <button 
+              onClick={() => setShowCategoryModal(true)}
+              className="px-6 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container transition-colors shadow-sm"
+            >
+              <span className="material-symbols-outlined text-sm">category</span>
+              NUEVA CATEGORÍA
+            </button>
+            <Link 
+              to="/admin/productos/nuevo"
+              className="px-8 py-4 bg-black text-white text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-black/80 transition-colors shadow-md"
+            >
+              <span className="material-symbols-outlined text-sm">add</span>
+              NUEVO PRODUCTO
+            </Link>
+          </div>
+        </div>
+
+        <div className="flex gap-8 mb-8 border-b border-outline-variant">
+          <button 
+            onClick={() => setActiveTab('products')}
+            className={`pb-4 text-xs font-headline font-bold uppercase tracking-widest transition-colors ${
+              activeTab === 'products' 
+                ? 'text-black border-b-2 border-black' 
+                : 'text-secondary hover:text-black'
+            }`}
           >
-            <span className="material-symbols-outlined text-sm">add</span>
-            NUEVO PRODUCTO
-          </Link>
+            VER PRODUCTOS
+          </button>
+          <button 
+            onClick={() => setActiveTab('categories')}
+            className={`pb-4 text-xs font-headline font-bold uppercase tracking-widest transition-colors ${
+              activeTab === 'categories' 
+                ? 'text-black border-b-2 border-black' 
+                : 'text-secondary hover:text-black'
+            }`}
+          >
+            VER CATEGORÍAS
+          </button>
         </div>
         
-        <ProductsTable />
+        {activeTab === 'products' ? <ProductsTable /> : <CategoriesTable />}
       </div>
+
+      {showCategoryModal && (
+        <CreateCategoryModal onClose={() => setShowCategoryModal(false)} />
+      )}
     </AdminLayout>
   );
 };

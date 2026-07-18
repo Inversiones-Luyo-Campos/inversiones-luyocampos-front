@@ -49,6 +49,12 @@ export const ProductVariantSelector = ({
   }, [selectedColor, selectedSize, variants, isSpecialCase, onVariantChange]);
 
   const handleColorChange = (color: string) => {
+    if (color === selectedColor) {
+      setSelectedColor(null);
+      setSelectedSize(null);
+      return;
+    }
+    
     setSelectedColor(color);
     const newSizes = variants
       .filter((v) => v.color === color)
@@ -61,6 +67,10 @@ export const ProductVariantSelector = ({
   };
 
   const handleSizeChange = (size: string) => {
+    if (size === selectedSize) {
+      setSelectedSize(null);
+      return;
+    }
     setSelectedSize(size);
   };
 

@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
+import { useGetCatalogsQuery } from '../../../entities/catalog/catalogs/api/catalogApi';
 import logoUrl from '../../../assets/logoluyo.svg';
 
 export const Header = () => {
-  const { data: categories = [], isLoading } = useGetCategoriesQuery();
+  const { data: catalogs = [], isLoading } = useGetCatalogsQuery();
   const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const visibleCategories = catalogs.slice(0, 4);
+  const extraCategories = catalogs.slice(4);
 
   return (
     <header className="fixed top-0 w-full z-50 bg-[#f9f9f9]/80 backdrop-blur-md dark:bg-slate-950/80">
@@ -24,25 +29,52 @@ export const Header = () => {
           {isLoading ? (
             <span className="text-[#476083]/70 text-sm">Cargando...</span>
           ) : (
-            categories.map((category) => {
-
-              const path = `/${category.slug}`;
-              const isActive = location.pathname === path;
+            <>
+              {visibleCategories.map((category) => {
+                const path = `/${category.slug}`;
+                const isActive = location.pathname === path;
+                
+                return (
+                  <Link
+                    key={category.id}
+                    to={path}
+                    className={`uppercase transition-colors hover:opacity-80 ${isActive ? 'text-[#476083] dark:text-slate-200 border-b-2 border-[#476083] pb-1 font-bold' : 'text-[#476083]/70 dark:text-slate-400 font-medium'}`}
+                  >
+                    {category.name}
+                  </Link>
+                );
+              })}
               
-              return (
-                <Link
-                  key={category.id}
-                  to={path}
-                  className={`uppercase transition-colors hover:opacity-80 ${isActive ? 'text-[#476083] dark:text-slate-200 border-b-2 border-[#476083] pb-1 font-bold' : 'text-[#476083]/70 dark:text-slate-400 font-medium'}`}
+              {extraCategories.length > 0 && (
+                <div 
+                  className="relative group"
+                  onMouseEnter={() => setIsMenuOpen(true)}
+                  onMouseLeave={() => setIsMenuOpen(false)}
                 >
-                  {category.name}
-                </Link>
-              );
-            })
+                  <button className="flex items-center gap-1 uppercase transition-colors hover:opacity-80 text-[#476083]/70 dark:text-slate-400 font-medium">
+                    MÁS <span className="material-symbols-outlined text-sm">expand_more</span>
+                  </button>
+                  
+                  {isMenuOpen && (
+                    <div className="absolute top-full right-0 mt-2 w-48 bg-white border border-outline-variant shadow-lg py-2 flex flex-col gap-1 z-50">
+                      {extraCategories.map((cat) => (
+                        <Link
+                          key={cat.id}
+                          to={`/${cat.slug}`}
+                          className="px-4 py-2 hover:bg-surface-container-low transition-colors uppercase text-[#476083] text-sm font-medium"
+                        >
+                          {cat.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
 
           <Link 
-            to="#" 
+            to="/ofertas" 
             className={`transition-colors hover:opacity-80 font-medium uppercase ${location.pathname === '/ofertas' ? 'text-[#476083] dark:text-slate-200 border-b-2 border-[#476083] pb-1 font-bold' : 'text-[#476083]/70 dark:text-slate-400'}`}
           >
             OFERTAS

@@ -17,8 +17,13 @@ export const productApi = createApi({
   baseQuery,
   tagTypes: ['Product'],
   endpoints: (builder) => ({
-    getProducts: builder.query<Product[], void>({
-      query: () => '/products',
+    getProducts: builder.query<Product[], { catalogId?: number } | void>({
+      query: (params) => {
+        if (params && params.catalogId) {
+          return `/products?catalog_id=${params.catalogId}`;
+        }
+        return '/products';
+      },
       providesTags: ['Product'],
       transformResponse: (response: ApiResponseWrapper<ProductApiResponse> | ProductApiResponse[]) => {
         let items: ProductApiResponse[] = [];
@@ -39,7 +44,8 @@ export const productApi = createApi({
 
         return items.map((item: ProductApiResponse) => ({
           id: item.id,
-          sourceSheet: item.source_sheet,
+          catalogId: item.catalog_id,
+          categoryId: item.category_id,
           code: item.code,
           name: item.name,
           variants: item.variants ? item.variants.map((v) => ({
@@ -53,6 +59,8 @@ export const productApi = createApi({
             imageUrl: v.image_url,
             createdAt: v.created_at,
             updatedAt: v.updated_at,
+            discountedPrice: v.discounted_price,
+            activePromotionName: v.active_promotion_name,
           })) : [],
           imageUrls: item.image_urls || [],
           createdAt: item.created_at,
@@ -107,7 +115,18 @@ export const productApi = createApi({
       }),
       invalidatesTags: ['Product'],
     }),
+    getNextProductCode: builder.query<{ success: boolean; data: { code: string } }, number>({
+      query: (categoryId) => `/admin/products/next-code?categoryId=${categoryId}`,
+    }),
   }),
 });
 
-export const { useGetProductsQuery, useCreateProductMutation, useUploadProductImageMutation, useUploadVariantImageMutation, useUpdateProductMutation, useDeleteProductMutation } = productApi;
+export const { 
+  useGetProductsQuery, 
+  useCreateProductMutation, 
+  useUploadProductImageMutation, 
+  useUploadVariantImageMutation, 
+  useUpdateProductMutation, 
+  useDeleteProductMutation,
+  useLazyGetNextProductCodeQuery
+} = productApi;
