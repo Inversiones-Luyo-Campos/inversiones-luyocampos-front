@@ -15,6 +15,19 @@ export const ProductsTable = () => {
   const [productToAdjust, setProductToAdjust] = useState<Product | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | 'ALL'>('ALL');
+
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = searchTerm === '' || 
+      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.code.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesCategory = selectedCategoryId === 'ALL' || product.categoryId === selectedCategoryId;
+
+    return matchesSearch && matchesCategory;
+  });
+
   const handleDeleteClick = (id: number) => {
     setProductToDelete(id);
     setShowDeleteModal(true);
@@ -45,6 +58,33 @@ export const ProductsTable = () => {
           <button onClick={() => setErrorMsg(null)} className="material-symbols-outlined text-sm hover:opacity-70">close</button>
         </div>
       )}
+
+      {/* TOOLBAR BUSQUEDA Y FILTROS */}
+      <div className="p-4 border-b border-outline-variant flex flex-col md:flex-row gap-4 justify-between items-center bg-surface-container-lowest">
+        <div className="relative w-full md:w-96">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[20px]">search</span>
+          <input 
+            type="text" 
+            placeholder="Buscar por nombre o código..." 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 border border-outline-variant bg-white text-xs font-headline uppercase tracking-wide focus:outline-none focus:border-primary transition-colors"
+          />
+        </div>
+        <div className="w-full md:w-64">
+          <select 
+            value={selectedCategoryId}
+            onChange={(e) => setSelectedCategoryId(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}
+            className="w-full px-4 py-2 border border-outline-variant bg-white text-xs font-headline uppercase tracking-wide focus:outline-none focus:border-primary transition-colors cursor-pointer"
+          >
+            <option value="ALL">TODAS LAS CATEGORÍAS</option>
+            {categories?.map((cat) => (
+              <option key={cat.id} value={cat.id}>{cat.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="bg-surface-container-lowest text-[10px] font-headline font-bold uppercase tracking-widest text-secondary border-b border-outline-variant/50">
@@ -58,14 +98,14 @@ export const ProductsTable = () => {
             </tr>
           </thead>
           <tbody>
-            {products.length === 0 ? (
+            {filteredProducts.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-8 text-center text-secondary font-headline font-medium uppercase text-sm">
-                  No hay productos registrados en el inventario.
+                  {products.length === 0 ? 'No hay productos registrados en el inventario.' : 'No se encontraron productos con esos filtros.'}
                 </td>
               </tr>
             ) : (
-              products.map((product) => {
+              filteredProducts.map((product) => {
                 const totalStock = product.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) || 0;
                 const mainImage = product.imageUrls?.[0] || 'https://via.placeholder.com/40x40?text=No+Img';
                 const categoryName = categories?.find(c => c.id === product.categoryId)?.name || '-';

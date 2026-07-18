@@ -52,6 +52,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
     targetIds: editingPromotion ? editingPromotion.targetIds.join(', ') : '',
   });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [targetSearchTerm, setTargetSearchTerm] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -189,8 +190,20 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
                 <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">
                   Seleccionar {formData.targetType === 'CATEGORY' ? 'Categorías' : 'Productos'}
                 </label>
+                
+                <div className="relative mb-2 w-full">
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[16px]">search</span>
+                  <input 
+                    type="text" 
+                    placeholder={formData.targetType === 'CATEGORY' ? 'Buscar categoría...' : 'Buscar producto...'} 
+                    value={targetSearchTerm}
+                    onChange={(e) => setTargetSearchTerm(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 border border-outline-variant bg-white text-xs font-headline focus:outline-none focus:border-black transition-colors"
+                  />
+                </div>
+
                 <div className="w-full bg-surface-container-lowest border border-outline-variant p-3 max-h-48 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {formData.targetType === 'CATEGORY' && categories?.map(category => (
+                  {formData.targetType === 'CATEGORY' && categories?.filter(c => c.name.toLowerCase().includes(targetSearchTerm.toLowerCase())).map(category => (
                     <label key={category.id} className="flex items-center gap-2 cursor-pointer hover:bg-surface-container/50 p-1 rounded">
                       <input 
                         type="checkbox"
@@ -201,7 +214,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
                       <span className="text-sm font-headline">{category.name}</span>
                     </label>
                   ))}
-                  {formData.targetType === 'PRODUCT' && products?.map(product => (
+                  {formData.targetType === 'PRODUCT' && products?.filter(p => p.name.toLowerCase().includes(targetSearchTerm.toLowerCase()) || p.code.toLowerCase().includes(targetSearchTerm.toLowerCase())).map(product => (
                     <label key={product.id} className="flex items-center gap-2 cursor-pointer hover:bg-surface-container/50 p-1 rounded">
                       <input 
                         type="checkbox"
