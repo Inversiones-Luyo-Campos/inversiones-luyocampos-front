@@ -66,29 +66,57 @@ export const ProductDetailWidget = ({
 
   const displayPrice = selectedVariant
     ? selectedVariant.sellingPrice
-    : Math.min(...product.variants.map((v) => v.sellingPrice));
+    : product.variants?.length > 0 
+      ? (product.variants.find(v => v.discountedPrice)?.sellingPrice || Math.min(...product.variants.map((v) => v.sellingPrice)))
+      : 0;
+
+  const displayDiscountedPrice = selectedVariant
+    ? selectedVariant.discountedPrice
+    : product.variants?.length > 0
+      ? (product.variants.find(v => v.discountedPrice)?.discountedPrice || null)
+      : null;
+
+  const activePromotionName = selectedVariant
+    ? selectedVariant.activePromotionName
+    : product.variants?.length > 0
+      ? (product.variants.find(v => v.activePromotionName)?.activePromotionName || null)
+      : null;
 
   return (
     <>
+      <section className="max-w-[1440px] mx-auto px-12 mb-8">
+        <nav className="flex items-center text-[10px] font-headline font-bold uppercase tracking-widest text-secondary mb-4">
+          <button 
+            onClick={() => window.history.back()} 
+            className="flex items-center gap-2 hover:text-primary transition-colors py-2"
+          >
+            <span className="material-symbols-outlined text-[14px]">arrow_back</span>
+            VOLVER AL CATÁLOGO
+          </button>
+        </nav>
+      </section>
+
       <section className="max-w-[1440px] mx-auto px-12 grid grid-cols-1 lg:grid-cols-2 gap-20">
-        <ProductGallery imageUrls={product.imageUrls} />
+        <ProductGallery imageUrls={product.imageUrls || []} />
 
         <div className="flex flex-col space-y-8 sticky top-32 h-fit">
           <ProductInfo
             name={product.name}
-            code={product.id.substring(0, 8)}
-            sourceSheet={product.category}
+            code={product.id.toString().substring(0, 8)}
+            sourceSheet={product.category || 'CATÁLOGO'}
             basePrice={displayPrice}
+            discountedPrice={displayDiscountedPrice}
+            activePromotionName={activePromotionName}
           />
 
           <div className="space-y-4 pt-6 border-t border-outline-variant/20">
             <p className="text-secondary text-sm leading-relaxed">
               <span className="font-bold text-primary">Descripción: </span>
-              {product.description}
+              {product.description || 'Sin descripción detallada.'}
             </p>
 
             <ProductVariantSelector
-              variants={product.variants}
+              variants={product.variants || []}
               onVariantChange={setSelectedVariant}
             />
 
@@ -186,11 +214,11 @@ export const ProductDetailWidget = ({
                   </button>
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold tracking-wider uppercase">
-                    {related.name}
+                  <h3 className="text-xs font-bold tracking-wider uppercase truncate" title={related.name}>
+                    {related.name || 'Sin Nombre'}
                   </h3>
                   <p className="text-secondary font-bold mt-1">
-                    S/ {Math.min(...related.variants.map((v) => v.sellingPrice)).toFixed(2)}
+                    S/ {related.variants?.length > 0 ? Math.min(...related.variants.map((v) => v.sellingPrice)).toFixed(2) : '0.00'}
                   </p>
                 </div>
               </div>

@@ -5,6 +5,7 @@ import { VerifyCodePage } from './pages/auth/ui/VerifyCodePage';
 import { HomePage } from './pages/home/ui/HomePage';
 import { FashionPage } from './pages/FashionPage';
 import { ArrivalsPage } from './pages/ArrivalsPage';
+import { OffersPage } from './pages/OffersPage';
 import { ProfilePage } from './pages/profile/ui/ProfilePage';
 import { ProductDetailPage } from '@/pages/product-detail/ui/ProductDetailPage';
 import { AdminCreateProductPage } from './pages/admin/ui/AdminCreateProductPage';
@@ -15,6 +16,7 @@ import { AdminOrderDetailPage } from './pages/admin/ui/AdminOrderDetailPage';
 import { AdminDashboardPage } from './pages/admin/ui/AdminDashboardPage';
 import { AdminCustomersPage } from './pages/admin/ui/AdminCustomersPage';
 import { AdminReportsPage } from './pages/admin/ui/AdminReportsPage';
+import { AdminPromotionsPage } from './pages/admin/ui/AdminPromotionsPage';
 import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
 import { FaqPage } from './pages/support/ui/FaqPage';
 import { ContactPage } from './pages/support/ui/ContactPage';
@@ -75,6 +77,7 @@ function App() {
           <Route path="/nosotros" element={<AboutPage />} />
           <Route path="/moda-y-textil" element={<FashionPage />} />
           <Route path="/novedades-e-importaciones" element={<ArrivalsPage />} />
+          <Route path="/ofertas" element={<OffersPage />} />
           <Route path="/producto/:id" element={<ProductDetailPage />} />
           <Route path="/envios-y-devoluciones" element={<ShippingPolicyPage />} />
           <Route path="/preguntas-frecuentes" element={<FaqPage />} />
@@ -143,6 +146,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminReportsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/promociones" 
+            element={
+              <ProtectedRoute>
+                <AdminPromotionsPage />
               </ProtectedRoute>
             } 
           />

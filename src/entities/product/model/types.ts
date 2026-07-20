@@ -6,6 +6,8 @@ export interface VariantDto {
   selling_price: number;
   stock: number;
   image_url?: string;
+  discounted_price?: number | null;
+  active_promotion_name?: string | null;
 }
 
 export interface ProductDto {
@@ -25,6 +27,8 @@ export interface Variant {
   sellingPrice: number;
   stock: number;
   imageUrl?: string;
+  discountedPrice?: number | null;
+  activePromotionName?: string | null;
 }
 
 export interface Product {

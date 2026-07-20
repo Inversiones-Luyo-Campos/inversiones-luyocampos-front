@@ -8,6 +8,8 @@ export const mapVariantIn = (dto: VariantDto): Variant => ({
   sellingPrice: dto.selling_price,
   stock: dto.stock,
   imageUrl: dto.image_url,
+  discountedPrice: dto.discounted_price,
+  activePromotionName: dto.active_promotion_name,
 });
 
 export const mapProductIn = (dto: ProductDto): Product => {

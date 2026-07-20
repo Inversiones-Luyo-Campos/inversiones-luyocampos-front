@@ -9,11 +9,14 @@ export interface VariantApiResponse {
   image_url?: string;
   created_at?: string;
   updated_at?: string;
+  discounted_price?: number;
+  active_promotion_name?: string;
 }
 
 export interface ProductApiResponse {
   id: number;
-  source_sheet: string;
+  catalog_id: number;
+  category_id?: number | null;
   code: string;
   name: string;
   variants: VariantApiResponse[];
@@ -33,11 +36,14 @@ export interface Variant {
   imageUrl?: string;
   createdAt?: string;
   updatedAt?: string;
+  discountedPrice?: number;
+  activePromotionName?: string;
 }
 
 export interface Product {
   id: number;
-  sourceSheet: string;
+  catalogId: number;
+  categoryId?: number | null;
   code: string;
   name: string;
   variants: Variant[];
@@ -56,7 +62,8 @@ export interface CreateProductVariantPayload {
 }
 
 export interface CreateProductPayload {
-  source_sheet: string;
+  catalogId: number;
+  categoryId: number;
   code: string;
   name: string;
   variants: CreateProductVariantPayload[];

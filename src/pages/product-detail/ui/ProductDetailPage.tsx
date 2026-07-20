@@ -1,6 +1,8 @@
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { ProductDetailWidget } from '@/widgets/product-detail/ui/ProductDetailWidget';
 import { useProductDetail } from '../model/useProductDetail';
+import { Header } from '@/widgets/header/ui/Header';
+import { Footer } from '@/widgets/footer/ui/Footer';
 
 export const ProductDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -8,7 +10,9 @@ export const ProductDetailPage = () => {
 
   if (isLoading) {
     return (
-      <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-12">
+      <>
+        <Header />
+        <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-12">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
           <div className="space-y-6">
             <div className="aspect-[4/5] bg-surface-container-high animate-pulse rounded-lg w-full"></div>
@@ -32,12 +36,16 @@ export const ProductDetailPage = () => {
           </div>
         </div>
       </main>
+      <Footer />
+    </>
     );
   }
 
   if (hasError || !product) {
     return (
-      <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-12 flex flex-col items-center justify-center text-center">
+      <>
+        <Header />
+        <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-12 flex flex-col items-center justify-center text-center">
         <span className="material-symbols-outlined text-6xl text-error mb-4">
           error
         </span>
@@ -47,16 +55,22 @@ export const ProductDetailPage = () => {
         <p className="text-secondary">
           Lo sentimos, el artículo que buscas no existe o ha sido retirado.
         </p>
-        <button className="mt-8 px-8 py-3 bg-primary text-white font-bold tracking-widest text-sm hover:opacity-90 transition-opacity">
+        <Link to="/" className="mt-8 px-8 py-3 bg-primary text-white font-bold tracking-widest text-sm hover:opacity-90 transition-opacity">
           VOLVER A LA TIENDA
-        </button>
+        </Link>
       </main>
+      <Footer />
+    </>
     );
   }
 
   return (
-    <main className="pt-32 pb-24">
-      <ProductDetailWidget product={product} relatedProducts={relatedProducts} />
-    </main>
+    <>
+      <Header />
+      <main className="pt-32 pb-24">
+        <ProductDetailWidget product={product} relatedProducts={relatedProducts} />
+      </main>
+      <Footer />
+    </>
   );
 };
