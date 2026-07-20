@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { 
   useCreatePromotionMutation, 
   useUpdatePromotionMutation,
-  type Promotion 
+  type Promotion,
+  DiscountType,
+  PromotionTargetType
 } from '../../../entities/marketing/promotions/api/promotionsApi';
 import { useGetCatalogsQuery } from '../../../entities/catalog/catalogs/api/catalogApi';
 import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
@@ -35,20 +37,20 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
   const [formData, setFormData] = useState<{
     name: string;
     description: string;
-    discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+    discountType: DiscountType;
     discountValue: string;
     startDate: string;
     endDate: string;
-    targetType: 'ALL_PRODUCTS' | 'CATEGORY' | 'PRODUCT' | 'CATALOG';
+    targetType: PromotionTargetType;
     targetIds: string;
   }>({
     name: editingPromotion?.name || '',
     description: editingPromotion?.description || '',
-    discountType: editingPromotion?.discountType || 'PERCENTAGE',
+    discountType: editingPromotion?.discountType || DiscountType.PERCENTAGE,
     discountValue: editingPromotion ? editingPromotion.discountValue.toString() : '',
     startDate: editingPromotion ? editingPromotion.startDate.substring(0, 16) : '',
     endDate: editingPromotion ? editingPromotion.endDate.substring(0, 16) : '',
-    targetType: editingPromotion?.targetType || 'ALL_PRODUCTS',
+    targetType: editingPromotion?.targetType || PromotionTargetType.ALL_PRODUCTS,
     targetIds: editingPromotion ? editingPromotion.targetIds.join(', ') : '',
   });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -61,12 +63,12 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
       const payload = {
         name: formData.name,
         description: formData.description,
-        discountType: formData.discountType as 'PERCENTAGE' | 'FIXED_AMOUNT',
+        discountType: formData.discountType,
         discountValue: Number(formData.discountValue),
         startDate: new Date(formData.startDate).toISOString(),
         endDate: new Date(formData.endDate).toISOString(),
-        targetType: formData.targetType as 'ALL_PRODUCTS' | 'CATEGORY' | 'PRODUCT' | 'CATALOG',
-        targetIds: formData.targetType === 'ALL_PRODUCTS' 
+        targetType: formData.targetType,
+        targetIds: formData.targetType === PromotionTargetType.ALL_PRODUCTS 
           ? [] 
           : formData.targetIds.split(',').map(id => Number(id.trim())).filter(id => !isNaN(id)),
       };
@@ -132,10 +134,10 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
               <select
                 className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
                 value={formData.discountType}
-                onChange={e => setFormData({ ...formData, discountType: e.target.value as 'PERCENTAGE' | 'FIXED_AMOUNT' })}
+                onChange={e => setFormData({ ...formData, discountType: e.target.value as DiscountType })}
               >
-                <option value="PERCENTAGE">Porcentaje (%)</option>
-                <option value="FIXED_AMOUNT">Monto Fijo (S/)</option>
+                <option value={DiscountType.PERCENTAGE}>Porcentaje (%)</option>
+                <option value={DiscountType.FIXED_AMOUNT}>Monto Fijo (S/)</option>
               </select>
             </div>
             <div>
@@ -145,7 +147,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
                 type="number"
                 min="0.1"
                 step="0.1"
-                placeholder={formData.discountType === 'PERCENTAGE' ? 'Ej. 20' : 'Ej. 15.00'}
+                placeholder={formData.discountType === DiscountType.PERCENTAGE ? 'Ej. 20' : 'Ej. 15.00'}
                 className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
                 value={formData.discountValue}
                 onChange={e => setFormData({ ...formData, discountValue: e.target.value })}
@@ -176,26 +178,26 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
               <select
                 className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
                 value={formData.targetType}
-                onChange={e => setFormData({ ...formData, targetType: e.target.value as 'ALL_PRODUCTS' | 'CATEGORY' | 'PRODUCT' | 'CATALOG', targetIds: e.target.value === 'CATALOG' ? (catalogs?.[0]?.id.toString() || '') : '' })}
+                onChange={e => setFormData({ ...formData, targetType: e.target.value as PromotionTargetType, targetIds: e.target.value === PromotionTargetType.CATALOG ? (catalogs?.[0]?.id.toString() || '') : '' })}
               >
-                <option value="ALL_PRODUCTS">Toda la tienda</option>
-                <option value="CATALOG">Catálogo Completo (Departamento)</option>
-                <option value="CATEGORY">Categoría específica</option>
-                <option value="PRODUCT">Producto específico</option>
+                <option value={PromotionTargetType.ALL_PRODUCTS}>Toda la tienda</option>
+                <option value={PromotionTargetType.CATALOG}>Catálogo Completo (Departamento)</option>
+                <option value={PromotionTargetType.CATEGORY}>Categoría específica</option>
+                <option value={PromotionTargetType.PRODUCT}>Producto específico</option>
               </select>
             </div>
             
-            {formData.targetType !== 'ALL_PRODUCTS' && formData.targetType !== 'CATALOG' && (
+            {formData.targetType !== PromotionTargetType.ALL_PRODUCTS && formData.targetType !== PromotionTargetType.CATALOG && (
               <div className="col-span-2">
                 <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">
-                  Seleccionar {formData.targetType === 'CATEGORY' ? 'Categorías' : 'Productos'}
+                  Seleccionar {formData.targetType === PromotionTargetType.CATEGORY ? 'Categorías' : 'Productos'}
                 </label>
                 
                 <div className="relative mb-2 w-full">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[16px]">search</span>
                   <input 
                     type="text" 
-                    placeholder={formData.targetType === 'CATEGORY' ? 'Buscar categoría...' : 'Buscar producto...'} 
+                    placeholder={formData.targetType === PromotionTargetType.CATEGORY ? 'Buscar categoría...' : 'Buscar producto...'} 
                     value={targetSearchTerm}
                     onChange={(e) => setTargetSearchTerm(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 border border-outline-variant bg-white text-xs font-headline focus:outline-none focus:border-black transition-colors"
@@ -203,7 +205,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
                 </div>
 
                 <div className="w-full bg-surface-container-lowest border border-outline-variant p-3 max-h-48 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {formData.targetType === 'CATEGORY' && categories?.filter(c => c.name.toLowerCase().includes(targetSearchTerm.toLowerCase())).map(category => (
+                  {formData.targetType === PromotionTargetType.CATEGORY && categories?.filter(c => c.name.toLowerCase().includes(targetSearchTerm.toLowerCase())).map(category => (
                     <label key={category.id} className="flex items-center gap-2 cursor-pointer hover:bg-surface-container/50 p-1 rounded">
                       <input 
                         type="checkbox"
@@ -214,7 +216,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
                       <span className="text-sm font-headline">{category.name}</span>
                     </label>
                   ))}
-                  {formData.targetType === 'PRODUCT' && products?.filter(p => p.name.toLowerCase().includes(targetSearchTerm.toLowerCase()) || p.code.toLowerCase().includes(targetSearchTerm.toLowerCase())).map(product => (
+                  {formData.targetType === PromotionTargetType.PRODUCT && products?.filter(p => p.name.toLowerCase().includes(targetSearchTerm.toLowerCase()) || p.code.toLowerCase().includes(targetSearchTerm.toLowerCase())).map(product => (
                     <label key={product.id} className="flex items-center gap-2 cursor-pointer hover:bg-surface-container/50 p-1 rounded">
                       <input 
                         type="checkbox"
@@ -226,8 +228,8 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
                     </label>
                   ))}
                   
-                  {((formData.targetType === 'CATEGORY' && (!categories || categories.length === 0)) ||
-                    (formData.targetType === 'PRODUCT' && (!products || products.length === 0))) && (
+                  {((formData.targetType === PromotionTargetType.CATEGORY && (!categories || categories.length === 0)) ||
+                    (formData.targetType === PromotionTargetType.PRODUCT && (!products || products.length === 0))) && (
                     <div className="col-span-2 text-xs text-secondary italic py-2">
                       No hay elementos registrados.
                     </div>
@@ -236,7 +238,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
               </div>
             )}
             
-            {formData.targetType === 'CATALOG' && (
+            {formData.targetType === PromotionTargetType.CATALOG && (
               <div className="col-span-2">
                 <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">
                   Seleccionar Catálogo

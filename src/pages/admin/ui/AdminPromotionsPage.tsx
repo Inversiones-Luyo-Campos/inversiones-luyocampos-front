@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { 
   useGetAllAdminPromotionsQuery, 
   useDeletePromotionMutation,
-  type Promotion 
+  type Promotion,
+  DiscountType 
 } from '../../../entities/marketing/promotions/api/promotionsApi';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { CreatePromotionModal } from '../../../features/admin-promotions/ui/CreatePromotionModal';
@@ -12,15 +13,26 @@ export const AdminPromotionsPage = () => {
   const [deletePromotion] = useDeletePromotionMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(null);
+  
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [promotionToDelete, setPromotionToDelete] = useState<number | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleDelete = async (id: number) => {
-    if (window.confirm('¿Estás seguro de que deseas eliminar esta promoción? Esta acción no se puede deshacer.')) {
-      try {
-        await deletePromotion(id).unwrap();
-      } catch (err) {
-        console.error('Error al eliminar la promoción', err);
-        alert('Hubo un error al eliminar la promoción.');
-      }
+  const handleDeleteClick = (id: number) => {
+    setPromotionToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!promotionToDelete) return;
+    try {
+      await deletePromotion(promotionToDelete).unwrap();
+      setShowDeleteModal(false);
+      setPromotionToDelete(null);
+    } catch (err: unknown) {
+      const errorData = (err as { data?: { message?: string } })?.data;
+      setErrorMsg(errorData?.message || 'Hubo un error al eliminar la promoción.');
+      setShowDeleteModal(false);
     }
   };
 
@@ -55,6 +67,12 @@ export const AdminPromotionsPage = () => {
       </div>
 
       <div className="bg-white border border-outline-variant">
+        {errorMsg && (
+          <div className="bg-error/10 border-b border-error text-error px-6 py-4 text-sm font-bold flex justify-between items-center">
+            <span>{errorMsg}</span>
+            <button onClick={() => setErrorMsg(null)} className="material-symbols-outlined text-sm hover:opacity-70">close</button>
+          </div>
+        )}
         {isLoading ? (
           <div className="p-8 text-center text-secondary text-sm font-bold tracking-widest uppercase">
             Cargando Promociones...
@@ -84,7 +102,7 @@ export const AdminPromotionsPage = () => {
                     <p className="text-[10px] text-secondary mt-1">{promo.description}</p>
                   </td>
                   <td className="px-6 py-4 font-mono font-bold text-sm text-[#ff3523]">
-                    {promo.discountType === 'PERCENTAGE' ? `${promo.discountValue}%` : `S/ ${promo.discountValue.toFixed(2)}`}
+                    {promo.discountType === DiscountType.PERCENTAGE ? `${promo.discountValue}%` : `S/ ${promo.discountValue.toFixed(2)}`}
                   </td>
                   <td className="px-6 py-4 text-xs font-bold text-secondary uppercase">
                     {promo.targetType.replace('_', ' ')}
@@ -104,7 +122,7 @@ export const AdminPromotionsPage = () => {
                         <span className="material-symbols-outlined text-[16px]">edit</span>
                       </button>
                       <button 
-                        onClick={() => handleDelete(promo.id)}
+                        onClick={() => handleDeleteClick(promo.id)}
                         className="w-8 h-8 rounded-full flex items-center justify-center bg-error/10 text-error hover:bg-error hover:text-white transition-colors"
                         title="Eliminar promoción"
                       >
@@ -124,6 +142,34 @@ export const AdminPromotionsPage = () => {
           onClose={handleCloseModal} 
           editingPromotion={editingPromotion}
         />
+      )}
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white p-8 max-w-md w-full shadow-2xl border-t-4 border-error">
+            <h3 className="text-xl font-headline font-bold text-[#160000] mb-4 uppercase tracking-tighter">¿ELIMINAR PROMOCIÓN?</h3>
+            <p className="text-sm text-secondary mb-8 leading-relaxed">
+              ¿Estás seguro de que deseas eliminar permanentemente esta promoción? Esta acción no se puede deshacer.
+            </p>
+            <div className="flex gap-4 justify-end">
+              <button 
+                type="button" 
+                onClick={() => setShowDeleteModal(false)}
+                className="px-6 py-3 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-surface-container transition-colors"
+              >
+                CANCELAR
+              </button>
+              <button 
+                type="button" 
+                onClick={confirmDelete}
+                className="px-6 py-3 bg-error text-white text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-error/90 transition-colors flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-sm">delete_forever</span>
+                SÍ, ELIMINAR
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </AdminLayout>
   );

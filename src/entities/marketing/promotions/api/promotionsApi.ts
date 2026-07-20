@@ -1,15 +1,31 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
 
+export const PromotionTargetType = {
+  ALL_PRODUCTS: 'ALL_PRODUCTS',
+  CATEGORY: 'CATEGORY',
+  PRODUCT: 'PRODUCT',
+  CATALOG: 'CATALOG',
+} as const;
+
+export type PromotionTargetType = typeof PromotionTargetType[keyof typeof PromotionTargetType];
+
+export const DiscountType = {
+  PERCENTAGE: 'PERCENTAGE',
+  FIXED_AMOUNT: 'FIXED_AMOUNT',
+} as const;
+
+export type DiscountType = typeof DiscountType[keyof typeof DiscountType];
+
 export interface Promotion {
   id: number;
   name: string;
   description: string;
-  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType: DiscountType;
   discountValue: number;
   startDate: string;
   endDate: string;
-  targetType: 'ALL_PRODUCTS' | 'CATEGORY' | 'PRODUCT' | 'CATALOG';
+  targetType: PromotionTargetType;
   targetIds: number[];
   isActive: boolean;
   createdAt: string;
@@ -19,23 +35,23 @@ export interface Promotion {
 export interface CreatePromotionPayload {
   name: string;
   description: string;
-  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType: DiscountType;
   discountValue: number;
   startDate: string;
   endDate: string;
-  targetType: 'ALL_PRODUCTS' | 'CATEGORY' | 'PRODUCT' | 'CATALOG';
+  targetType: PromotionTargetType;
   targetIds: number[];
 }
 
 export interface UpdatePromotionPayload {
   name?: string;
   description?: string;
-  discountType?: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType?: DiscountType;
   discountValue?: number;
   startDate?: string;
   endDate?: string;
   isActive?: boolean;
-  targetType?: 'ALL_PRODUCTS' | 'CATEGORY' | 'PRODUCT' | 'CATALOG';
+  targetType?: PromotionTargetType;
   targetIds?: number[];
 }
 
