@@ -80,9 +80,9 @@ export const ProductCard = ({ product, name, price, imageUrl, imageAlt }: Produc
           </p>
         </div>
         
-        <button className="w-full mt-2 bg-on-primary-container text-white py-3 text-xs font-bold tracking-widest rounded-md hover:bg-primary-container transition-all active:scale-95 uppercase">
-          ADD TO CART
-        </button>
+        <div className="w-full mt-2 bg-on-primary-container text-white py-3 text-xs font-bold tracking-widest text-center rounded-md hover:bg-primary-container transition-all active:scale-95 uppercase">
+          VER DETALLES
+        </div>
       </div>
     </Link>
   );
