@@ -34,9 +34,7 @@ export const FashionSection = () => {
         {products.slice(0, 4).map((product) => (
           <ProductCard
             key={product.id}
-            name={product.name}
-            price={`S/ ${product.variants?.[0]?.sellingPrice || 0}`}
-            imageUrl={product.imageUrls?.[0] || 'https://via.placeholder.com/300'}
+            product={product}
           />
         ))}
       </div>

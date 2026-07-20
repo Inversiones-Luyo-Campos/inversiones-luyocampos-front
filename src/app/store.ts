@@ -10,7 +10,9 @@ import { dashboardApi } from '../entities/analytics/dashboard/api/dashboardApi';
 import { reportsApi } from '../entities/analytics/reports/api/reportsApi';
 import { inventoryApi } from '../entities/catalog/inventory/api/inventoryApi';
 import { promotionsApi } from '../entities/marketing/promotions/api/promotionsApi';
+import { cartApi } from '../entities/sales/cart/api/cartApi';
 import authReducer from '../features/auth/model/authSlice';
+import cartReducer from '../features/cart/model/cartSlice';
 
 export const store = configureStore({
   reducer: {
@@ -25,7 +27,9 @@ export const store = configureStore({
     [reportsApi.reducerPath]: reportsApi.reducer,
     [inventoryApi.reducerPath]: inventoryApi.reducer,
     [promotionsApi.reducerPath]: promotionsApi.reducer,
+    [cartApi.reducerPath]: cartApi.reducer,
     auth: authReducer,
+    cart: cartReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
@@ -41,6 +45,7 @@ export const store = configureStore({
         reportsApi.middleware,
         inventoryApi.middleware,
         promotionsApi.middleware,
+        cartApi.middleware,
       ),
 });
 

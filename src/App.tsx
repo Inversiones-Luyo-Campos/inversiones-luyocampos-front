@@ -24,6 +24,9 @@ import { TermsPage } from './pages/support/ui/TermsPage';
 import { PrivacyPage } from './pages/support/ui/PrivacyPage';
 import { ComplaintsBookPage } from './pages/support/ui/ComplaintsBookPage';
 import { AboutPage } from './pages/about/ui/AboutPage';
+import { CartPage } from './pages/cart/ui/CartPage';
+import { CheckoutPage } from './pages/checkout/ui/CheckoutPage';
+import { CheckoutSuccessPage } from './pages/checkout/ui/CheckoutSuccessPage';
 import { Provider } from 'react-redux';
 import { store } from './app/store';
 import './App.css';
@@ -46,6 +49,23 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/auth/verify" element={<VerifyCodePage />} />
           <Route path="/" element={<HomePage />} />
+          <Route path="/carrito" element={<CartPage />} />
+          <Route 
+            path="/checkout" 
+            element={
+              <ProtectedRoute>
+                <CheckoutPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/compra-exitosa" 
+            element={
+              <ProtectedRoute>
+                <CheckoutSuccessPage />
+              </ProtectedRoute>
+            } 
+          />
           <Route 
             path="/profile" 
             element={

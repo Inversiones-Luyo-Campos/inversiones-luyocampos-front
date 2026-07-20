@@ -87,9 +87,9 @@ export const Header = () => {
           <Link to="/profile" className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity flex">
             <span className="material-symbols-outlined">person</span>
           </Link>
-          <button className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity">
+          <Link to="/carrito" className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity flex">
             <span className="material-symbols-outlined">shopping_bag</span>
-          </button>
+          </Link>
         </div>
       </div>
     </header>
