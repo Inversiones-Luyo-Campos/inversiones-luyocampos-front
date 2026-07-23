@@ -49,6 +49,10 @@ export const cartSlice = createSlice({
     removeItem: (state, action: PayloadAction<string>) => {
       state.items = state.items.filter((item) => item.variantSku !== action.payload);
       localStorage.setItem('cart_items', JSON.stringify(state.items));
+      if (state.items.length === 0) {
+        state.sessionId = crypto.randomUUID();
+        localStorage.setItem('cart_session_id', state.sessionId);
+      }
     },
     updateQuantity: (state, action: PayloadAction<{ variantSku: string; quantity: number }>) => {
       const item = state.items.find((item) => item.variantSku === action.payload.variantSku);
@@ -60,6 +64,8 @@ export const cartSlice = createSlice({
     clearCart: (state) => {
       state.items = [];
       localStorage.removeItem('cart_items');
+      state.sessionId = crypto.randomUUID();
+      localStorage.setItem('cart_session_id', state.sessionId);
     },
   },
 });

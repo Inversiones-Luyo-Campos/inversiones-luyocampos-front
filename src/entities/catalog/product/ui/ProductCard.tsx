@@ -1,5 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { Product } from '../model/types';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../../../app/store';
+import { addItem } from '../../../../features/cart/model/cartSlice';
+import { useAddToCartMutation } from '../../../../entities/sales/cart/api/cartApi';
 
 export interface ProductCardProps {
   product?: Product;
@@ -12,6 +16,10 @@ export interface ProductCardProps {
 export const ProductCard = ({ product, name, price, imageUrl, imageAlt }: ProductCardProps) => {
   const displayName = product?.name || name || 'Product Name';
   const variants = product?.variants || [];
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { sessionId } = useSelector((state: RootState) => state.cart);
+  const [addToCart] = useAddToCartMutation();
   
   let displayPrice = price || 'S/ 0.00';
   let originalPrice = '';
@@ -80,8 +88,51 @@ export const ProductCard = ({ product, name, price, imageUrl, imageAlt }: Produc
           </p>
         </div>
         
-        <div className="w-full mt-2 bg-on-primary-container text-white py-3 text-xs font-bold tracking-widest text-center rounded-md hover:bg-primary-container transition-all active:scale-95 uppercase">
-          VER DETALLES
+        <div className="w-full mt-2 flex gap-2">
+          <div className="flex-1 bg-surface-container-low text-primary border border-outline-variant/30 py-3 text-[10px] sm:text-xs font-bold tracking-widest text-center rounded-md hover:bg-surface-container-high transition-all active:scale-95 uppercase flex items-center justify-center">
+            VER DETALLES
+          </div>
+          <button 
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              
+              const token = sessionStorage.getItem('access_token');
+              if (!token) {
+                navigate('/login');
+                return;
+              }
+              
+              if (variants.length > 0) {
+                // Agregamos la primera variante por defecto si el usuario hace clic rápido
+                const variantToAdd = variants.find(v => v.stock > 0) || variants[0];
+                dispatch(addItem({
+                  productId: product?.id || 1,
+                  variantSku: variantToAdd.sku,
+                  name: displayName,
+                  price: Number(variantToAdd.discountedPrice || variantToAdd.sellingPrice),
+                  quantity: 1,
+                  imageUrl: finalImageUrl
+                }));
+
+                // También le avisamos al backend para que lo guarde en su DB (necesario para el Checkout)
+                addToCart({
+                  sessionId,
+                  variantSku: variantToAdd.sku,
+                  quantity: 1,
+                  unitPrice: Number(variantToAdd.discountedPrice || variantToAdd.sellingPrice),
+                  productId: product?.id || 1
+                });
+              } else {
+                // Si no hay variantes (raro pero posible), redirigir a ver detalles
+                navigate(`/producto/${productId}`);
+              }
+            }}
+            title="Añadir al carrito"
+            className="bg-on-primary-container text-white px-4 py-3 rounded-md hover:bg-primary-container transition-all active:scale-95 flex items-center justify-center shadow-md shadow-on-primary-container/20"
+          >
+            <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>add_shopping_cart</span>
+          </button>
         </div>
       </div>
     </Link>

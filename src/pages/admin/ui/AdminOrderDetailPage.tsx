@@ -1,14 +1,20 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
-import { useGetOrderByIdQuery, useUpdateOrderStatusMutation } from '../../../entities/sales/order/api/orderApi';
+import { useGetOrderByIdQuery, useUpdateOrderStatusMutation, useRefundOrderMutation } from '../../../entities/sales/order/api/orderApi';
 import type { OrderStatus } from '../../../entities/sales/order/model/types';
 
 export const AdminOrderDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const orderId = Number(id);
 
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const [refundStatus, setRefundStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [refundMessage, setRefundMessage] = useState('');
+
   const { data: order, isLoading, isError } = useGetOrderByIdQuery(orderId, { skip: isNaN(orderId) });
   const [updateStatus, { isLoading: isUpdating }] = useUpdateOrderStatusMutation();
+  const [refundOrder, { isLoading: isRefunding }] = useRefundOrderMutation();
 
   if (isLoading) {
     return (
@@ -37,6 +43,18 @@ export const AdminOrderDetailPage = () => {
     }
   };
 
+  const handleRefund = async () => {
+    try {
+      await refundOrder(orderId).unwrap();
+      setRefundStatus('success');
+      setRefundMessage('El reembolso de este pedido se ha enviado y procesado exitosamente en Stripe.');
+    } catch (error: unknown) {
+      const errorData = (error as { data?: { message?: string } })?.data;
+      setRefundStatus('error');
+      setRefundMessage(errorData?.message || 'Error desconocido al conectar con Stripe.');
+    }
+  };
+
   const dateObj = new Date(order.createdAt);
   const dateStr = dateObj.toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
   const timeStr = dateObj.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
@@ -48,7 +66,22 @@ export const AdminOrderDetailPage = () => {
       case 'SHIPPED': return 'bg-purple-100 text-purple-800 border-purple-200';
       case 'DELIVERED': return 'bg-green-100 text-green-800 border-green-200';
       case 'CANCELLED': return 'bg-red-100 text-red-800 border-red-200';
+      case 'RETURN_REQUESTED': return 'bg-orange-100 text-orange-800 border-orange-200';
+      case 'REFUNDED': return 'bg-gray-200 text-gray-800 border-gray-300';
       default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const getStatusText = (status: OrderStatus) => {
+    switch (status) {
+      case 'PENDING': return 'PENDIENTE';
+      case 'PAID': return 'PAGADO';
+      case 'SHIPPED': return 'ENVIADO';
+      case 'DELIVERED': return 'ENTREGADO';
+      case 'CANCELLED': return 'CANCELADO';
+      case 'RETURN_REQUESTED': return 'DEV. SOLICITADA';
+      case 'REFUNDED': return 'REEMBOLSADO';
+      default: return status;
     }
   };
 
@@ -63,7 +96,7 @@ export const AdminOrderDetailPage = () => {
           <h2 className="text-3xl font-headline font-bold text-black uppercase tracking-tighter mb-2 flex items-center gap-4">
             PEDIDO #{order.id.toString().padStart(5, '0')}
             <span className={`text-[11px] px-3 py-1 border tracking-widest ${getStatusColor(order.status)}`}>
-              {order.status}
+              {getStatusText(order.status)}
             </span>
           </h2>
           <p className="text-xs font-headline text-secondary uppercase tracking-widest">
@@ -77,7 +110,7 @@ export const AdminOrderDetailPage = () => {
             ACTUALIZAR ESTADO:
           </label>
           <div className="flex gap-2">
-            {(['PENDING', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED'] as OrderStatus[]).map((st) => (
+            {(['PENDING', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'RETURN_REQUESTED', 'REFUNDED'] as OrderStatus[]).map((st) => (
               <button
                 key={st}
                 onClick={() => handleStatusUpdate(st)}
@@ -87,12 +120,105 @@ export const AdminOrderDetailPage = () => {
                     ? 'bg-black text-white border-black cursor-default' 
                     : 'bg-white text-secondary border-outline hover:bg-surface-container disabled:opacity-50'}`}
               >
-                {st}
+                {getStatusText(st)}
               </button>
             ))}
           </div>
+          {order.status === 'PAID' && (
+            <div className="border-l border-outline-variant pl-4 ml-2">
+              <button
+                onClick={() => setIsConfirmModalOpen(true)}
+                disabled={isRefunding}
+                className="bg-red-600 text-white px-4 py-2 text-[10px] font-headline font-bold tracking-widest uppercase transition-colors hover:bg-red-700 disabled:opacity-50 flex items-center gap-2 shadow-sm"
+              >
+                <span className="material-symbols-outlined text-[14px]">undo</span>
+                {isRefunding ? 'PROCESANDO...' : 'PROCESAR REEMBOLSO (STRIPE)'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
+
+      {isConfirmModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-white p-8 shadow-2xl max-w-md w-full border border-outline-variant">
+            {refundStatus === 'idle' ? (
+              <>
+                <div className="flex items-center gap-4 text-red-600 mb-4">
+                  <span className="material-symbols-outlined text-4xl">warning</span>
+                  <h3 className="font-headline font-bold text-lg tracking-widest uppercase text-black">CONFIRMAR REEMBOLSO</h3>
+                </div>
+                <p className="text-secondary text-sm leading-relaxed mb-8">
+                  ¿Estás completamente seguro de que deseas reembolsar este pedido? Esta acción enviará una orden de devolución de dinero directamente a Stripe y <strong>es irreversible</strong>.
+                </p>
+                <div className="flex justify-end gap-4">
+                  <button
+                    onClick={() => setIsConfirmModalOpen(false)}
+                    className="px-6 py-3 border border-outline text-xs font-bold tracking-widest uppercase hover:bg-surface-container transition-colors"
+                  >
+                    CANCELAR
+                  </button>
+                  <button
+                    onClick={handleRefund}
+                    disabled={isRefunding}
+                    className="px-6 py-3 bg-red-600 text-white text-xs font-bold tracking-widest uppercase hover:bg-red-700 transition-colors disabled:opacity-50"
+                  >
+                    {isRefunding ? 'PROCESANDO...' : 'SÍ, REEMBOLSAR'}
+                  </button>
+                </div>
+              </>
+            ) : refundStatus === 'success' ? (
+              <>
+                <div className="flex items-center gap-4 text-green-600 mb-4">
+                  <span className="material-symbols-outlined text-4xl">check_circle</span>
+                  <h3 className="font-headline font-bold text-lg tracking-widest uppercase text-black">REEMBOLSO EXITOSO</h3>
+                </div>
+                <p className="text-secondary text-sm leading-relaxed mb-8">
+                  {refundMessage}
+                </p>
+                <div className="flex justify-end">
+                  <button
+                    onClick={() => {
+                      setIsConfirmModalOpen(false);
+                      setRefundStatus('idle');
+                    }}
+                    className="px-6 py-3 bg-black text-white text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition-colors"
+                  >
+                    ACEPTAR
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-4 text-red-600 mb-4">
+                  <span className="material-symbols-outlined text-4xl">error</span>
+                  <h3 className="font-headline font-bold text-lg tracking-widest uppercase text-black">ERROR AL REEMBOLSAR</h3>
+                </div>
+                <p className="text-secondary text-sm leading-relaxed mb-8">
+                  {refundMessage}
+                </p>
+                <div className="flex justify-end gap-4">
+                  <button
+                    onClick={() => {
+                      setIsConfirmModalOpen(false);
+                      setRefundStatus('idle');
+                    }}
+                    className="px-6 py-3 border border-outline text-xs font-bold tracking-widest uppercase hover:bg-surface-container transition-colors"
+                  >
+                    CERRAR
+                  </button>
+                  <button
+                    onClick={() => setRefundStatus('idle')}
+                    className="px-6 py-3 bg-black text-white text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition-colors"
+                  >
+                    REINTENTAR
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Customer & Shipping Info */}

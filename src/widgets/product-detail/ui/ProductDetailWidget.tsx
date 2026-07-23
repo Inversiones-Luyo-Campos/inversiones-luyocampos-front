@@ -7,6 +7,7 @@ import type { Product, Variant } from '@/entities/product/model/types';
 import { ProductGallery } from '@/entities/product/ui/ProductGallery';
 import { ProductInfo } from '@/entities/product/ui/ProductInfo';
 import { ProductVariantSelector } from '@/features/product-variants/ui/ProductVariantSelector';
+import { useNavigate } from 'react-router-dom';
 
 interface ProductDetailWidgetProps {
   product: Product;
@@ -24,10 +25,17 @@ export const ProductDetailWidget = ({
   const dispatch = useDispatch();
   const sessionId = useSelector((state: RootState) => state.cart.sessionId);
   const [addToCart, { isLoading }] = useAddToCartMutation();
+  const navigate = useNavigate();
 
   const handleAddToCart = async () => {
     if (!selectedVariant) return;
     setError(null);
+
+    const token = sessionStorage.getItem('access_token');
+    if (!token) {
+      navigate('/login');
+      return;
+    }
 
     try {
       await addToCart({

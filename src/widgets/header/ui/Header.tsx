@@ -3,10 +3,17 @@ import { Link, useLocation } from 'react-router-dom';
 import { useGetCatalogsQuery } from '../../../entities/catalog/catalogs/api/catalogApi';
 import logoUrl from '../../../assets/logoluyo.svg';
 
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../app/store';
+
 export const Header = () => {
   const { data: catalogs = [], isLoading } = useGetCatalogsQuery();
+  const { items } = useSelector((state: RootState) => state.cart);
+  const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  
+  const isLoggedIn = !!sessionStorage.getItem('access_token');
 
   const visibleCategories = catalogs.slice(0, 4);
   const extraCategories = catalogs.slice(4);
@@ -87,9 +94,16 @@ export const Header = () => {
           <Link to="/profile" className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity flex">
             <span className="material-symbols-outlined">person</span>
           </Link>
-          <Link to="/carrito" className="text-[#476083] dark:text-slate-300 hover:opacity-80 transition-opacity flex">
-            <span className="material-symbols-outlined">shopping_bag</span>
-          </Link>
+          {isLoggedIn && (
+            <Link to="/carrito" className="text-[#ff3523] hover:opacity-80 transition-opacity flex relative">
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>shopping_cart</span>
+              {totalItems > 0 && (
+                <span className="absolute -top-2 -right-2 bg-on-primary-container text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
+          )}
         </div>
       </div>
     </header>

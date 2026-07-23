@@ -16,6 +16,7 @@ import { AdminOrderDetailPage } from './pages/admin/ui/AdminOrderDetailPage';
 import { AdminDashboardPage } from './pages/admin/ui/AdminDashboardPage';
 import { AdminCustomersPage } from './pages/admin/ui/AdminCustomersPage';
 import { AdminReportsPage } from './pages/admin/ui/AdminReportsPage';
+import { AdminAuditLogsPage } from './pages/admin/ui/AdminAuditLogsPage';
 import { AdminPromotionsPage } from './pages/admin/ui/AdminPromotionsPage';
 import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
 import { FaqPage } from './pages/support/ui/FaqPage';
@@ -49,7 +50,14 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/auth/verify" element={<VerifyCodePage />} />
           <Route path="/" element={<HomePage />} />
-          <Route path="/carrito" element={<CartPage />} />
+          <Route 
+            path="/carrito" 
+            element={
+              <ProtectedRoute>
+                <CartPage />
+              </ProtectedRoute>
+            } 
+          />
           <Route 
             path="/checkout" 
             element={
@@ -146,6 +154,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminReportsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/auditoria" 
+            element={
+              <ProtectedRoute>
+                <AdminAuditLogsPage />
               </ProtectedRoute>
             } 
           />

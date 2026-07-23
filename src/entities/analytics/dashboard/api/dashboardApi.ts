@@ -17,8 +17,12 @@ export const dashboardApi = createApi({
     getDashboardStats: builder.query<DashboardStats, void>({
       query: () => '/admin/dashboard/stats',
       providesTags: ['Dashboard'],
-      transformResponse: (response: ApiResponseWrapper<DashboardStats>) => {
-        return response.data;
+      transformResponse: (response: ApiResponseWrapper<{ message?: string; data?: DashboardStats } | DashboardStats>) => {
+        // Backend now returns nested data object
+        if (response.data && 'message' in response.data && 'data' in response.data) {
+          return response.data.data as DashboardStats;
+        }
+        return response.data as DashboardStats;
       },
     }),
   }),

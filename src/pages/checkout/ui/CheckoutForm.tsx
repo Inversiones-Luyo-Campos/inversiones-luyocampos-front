@@ -1,33 +1,31 @@
 import { useState } from 'react';
 import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { clearCart } from '../../../features/cart/model/cartSlice';
+import { RootState } from '../../../app/store';
 
 export const CheckoutForm = () => {
   const stripe = useStripe();
   const elements = useElements();
   const dispatch = useDispatch();
+  const { items } = useSelector((state: RootState) => state.cart);
+  const total = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!stripe || !elements) {
-      return;
-    }
-
+    if (!stripe || !elements) return;
+    
     setIsLoading(true);
     setError(null);
-
+    
     const { error: submitError } = await stripe.confirmPayment({
       elements,
-      confirmParams: {
-        return_url: `${window.location.origin}/compra-exitosa`,
-      },
+      confirmParams: { return_url: `${window.location.origin}/compra-exitosa` },
     });
-
+    
     if (submitError) {
       if (submitError.type === 'card_error' || submitError.type === 'validation_error') {
         setError(submitError.message ?? 'Ha ocurrido un error con tu tarjeta.');
@@ -37,50 +35,57 @@ export const CheckoutForm = () => {
     } else {
       dispatch(clearCart());
     }
-
+    
     setIsLoading(false);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-      <h2 className="text-2xl font-bold mb-6 text-gray-900">Datos de Pago</h2>
-      
-      <div className="mb-6">
-        <PaymentElement 
-          options={{
-            layout: 'tabs',
-          }} 
-        />
-      </div>
+    <div className="sticky top-32">
+      <h2 className="text-xl md:text-2xl font-serif text-secondary mb-8 flex items-center gap-4">
+        <span className="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-sm font-sans font-medium">2</span>
+        MÉTODO DE PAGO
+      </h2>
 
-      {error && (
-        <div className="bg-red-50 text-red-600 p-3 rounded-md mb-4 text-sm flex items-start gap-2">
-          <span className="material-symbols-outlined text-[18px]">error</span>
-          <span>{error}</span>
+      <form onSubmit={handleSubmit} className="bg-surface-container-low p-8 rounded-lg shadow-sm border border-outline-variant/20">
+        
+        {/* Stripe Elements */}
+        <div className="mb-8">
+          <PaymentElement 
+            options={{ layout: 'tabs' }} 
+          />
         </div>
-      )}
 
-      <button 
-        disabled={isLoading || !stripe || !elements} 
-        className="w-full bg-black text-white py-3 rounded-lg font-bold hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2"
-      >
-        {isLoading ? (
-          <>
-            <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
-            Procesando...
-          </>
-        ) : (
-          <>
-            <span className="material-symbols-outlined text-[18px]">lock</span>
-            Pagar Ahora
-          </>
+        {error && (
+          <div className="bg-error-container text-on-error-container p-4 rounded-md mb-6 text-sm flex items-start gap-2">
+            <span className="material-symbols-outlined text-[18px]">error</span>
+            <span>{error}</span>
+          </div>
         )}
-      </button>
-      
-      <p className="text-xs text-center text-gray-500 mt-4 flex items-center justify-center gap-1">
-        <span className="material-symbols-outlined text-[14px]">shield</span>
-        Pago seguro y encriptado por Stripe
-      </p>
-    </form>
+
+        <div className="border-t border-outline-variant/30 pt-8 mb-8">
+          <div className="flex justify-between items-baseline mb-8">
+            <span className="text-xs uppercase tracking-widest text-secondary font-semibold">Total a pagar</span>
+            <span className="text-3xl font-serif font-bold text-primary">S/ {total.toFixed(2)}</span>
+          </div>
+          
+          <button 
+            disabled={isLoading || !stripe || !elements}
+            className="w-full bg-on-primary-container text-white py-6 rounded-lg font-bold text-lg tracking-widest uppercase shadow-[0_20px_40px_rgba(255,53,35,0.2)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-3"
+          >
+            {isLoading ? (
+              <>
+                <span className="material-symbols-outlined animate-spin text-[24px]">progress_activity</span>
+                Procesando...
+              </>
+            ) : 'CONFIRMAR PEDIDO'}
+          </button>
+        </div>
+        
+        <p className="text-xs text-center text-secondary mt-4 flex items-center justify-center gap-1 opacity-70">
+          <span className="material-symbols-outlined text-[14px]">shield</span>
+          Pago seguro y encriptado por Stripe
+        </p>
+      </form>
+    </div>
   );
 };
