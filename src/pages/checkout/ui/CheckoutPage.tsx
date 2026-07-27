@@ -1,18 +1,48 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { useCheckoutCartMutation } from '../../../entities/sales/cart/api/cartApi';
+import { useGetProfileQuery } from '../../../entities/profile/api/profileApi';
 import { CheckoutForm } from './CheckoutForm';
 import { useNavigate } from 'react-router-dom';
+import { Header } from '../../../widgets/header/ui/Header';
+import { Footer } from '../../../widgets/footer/ui/Footer';
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY || 'pk_test_placeholder');
 
 export const CheckoutPage = () => {
   const { items, sessionId } = useSelector((state: RootState) => state.cart);
   const [checkoutCart, { data, isLoading, error }] = useCheckoutCartMutation();
+  const { data: profile } = useGetProfileQuery();
   const navigate = useNavigate();
+
+  const [shippingData, setShippingData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    address: '',
+    city: 'Trujillo, La Libertad',
+  });
+  const [hasSyncedProfile, setHasSyncedProfile] = useState(false);
+
+  if (profile && !hasSyncedProfile) {
+    const defaultAddress = profile.addresses?.find((a: any) => a.isDefault);
+    setShippingData({
+      name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
+      phone: profile.phone || '',
+      email: profile.email || '',
+      address: defaultAddress ? `${defaultAddress.addressLine1} ${defaultAddress.addressLine2 || ''}`.trim() : '',
+      city: 'Trujillo, La Libertad',
+    });
+    setHasSyncedProfile(true);
+  }
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setShippingData(prev => ({ ...prev, [name]: value }));
+  };
 
   useEffect(() => {
     if (items.length > 0) {
@@ -20,34 +50,76 @@ export const CheckoutPage = () => {
     }
   }, [sessionId, items.length, checkoutCart]);
 
-  const total = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-
   if (items.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold mb-4">No hay productos para pagar</h2>
-        <button onClick={() => navigate('/carrito')} className="text-blue-600 hover:underline">
-          Volver al carrito
-        </button>
-      </div>
+      <>
+      <Header />
+      <main className="pt-40 pb-24 px-8 max-w-[1440px] mx-auto min-h-screen flex items-center justify-center">
+        <div className="text-center py-20 bg-surface-container-lowest rounded-xl border border-outline-variant/20 px-12">
+          <span className="material-symbols-outlined text-6xl text-secondary mb-4 opacity-50" style={{ fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>shopping_cart</span>
+          <h2 className="text-2xl font-bold mb-4 text-primary">No hay productos para pagar</h2>
+          <button onClick={() => navigate('/carrito')} className="px-8 py-3 bg-on-primary-container text-white rounded font-bold tracking-[0.1em] uppercase hover:opacity-90 transition shadow-lg shadow-on-primary-container/20 mt-4">
+            Volver al carrito
+          </button>
+        </div>
+      </main>
+      <Footer />
+      </>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      <h1 className="text-3xl font-bold mb-8 text-gray-900">Finalizar Compra</h1>
+    <>
+    <Header />
+    <main className="pt-40 pb-24 px-8 max-w-[1440px] mx-auto min-h-screen">
+      <h1 className="text-4xl md:text-5xl font-serif text-primary mb-12 tracking-tight">FINALIZAR COMPRA</h1>
+      
+      <div className="flex flex-col lg:flex-row gap-16">
+        
+        {/* Left Column: Shipping Details */}
+        <div className="w-full lg:w-[60%]">
+          <section>
+            <h2 className="text-xl md:text-2xl font-serif text-secondary mb-8 flex items-center gap-4">
+              <span className="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-sm font-sans font-medium">1</span>
+              DATOS DE ENVÍO
+            </h2>
+            <form className="space-y-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
+                <div className="relative">
+                  <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Nombre Completo</label>
+                  <input name="name" value={shippingData.name} onChange={handleChange} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 placeholder:text-outline-variant/50 text-primary" placeholder="Ej. Juan Pérez" type="text"/>
+                </div>
+                <div className="relative">
+                  <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Teléfono / WhatsApp</label>
+                  <input name="phone" value={shippingData.phone} onChange={handleChange} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 placeholder:text-outline-variant/50 text-primary" placeholder="+51 999 000 000" type="tel"/>
+                </div>
+                <div className="md:col-span-2 relative">
+                  <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Correo Electrónico</label>
+                  <input name="email" value={shippingData.email} onChange={handleChange} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 placeholder:text-outline-variant/50 text-primary" placeholder="usuario@ejemplo.com" type="email"/>
+                </div>
+                <div className="md:col-span-2 relative">
+                  <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Dirección de Entrega</label>
+                  <input name="address" value={shippingData.address} onChange={handleChange} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 placeholder:text-outline-variant/50 text-primary" placeholder="Calle, número, departamento..." type="text"/>
+                </div>
+                <div className="md:col-span-2 relative">
+                  <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Ciudad</label>
+                  <input readOnly name="city" value={shippingData.city} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 text-primary font-bold cursor-not-allowed opacity-80" type="text"/>
+                </div>
+              </div>
+            </form>
+          </section>
+        </div>
 
-      <div className="flex flex-col lg:flex-row gap-8">
-        {/* Columna Izquierda: Formulario Stripe */}
-        <div className="flex-1">
+        {/* Right Column: Stripe Payment */}
+        <div className="w-full lg:w-[40%]">
           {isLoading && (
-            <div className="flex justify-center items-center h-64 bg-gray-50 rounded-xl border border-gray-100">
-              <span className="material-symbols-outlined animate-spin text-4xl text-gray-400">progress_activity</span>
+            <div className="flex justify-center items-center h-64 bg-surface-container-lowest rounded-xl border border-outline-variant/20 shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
+              <span className="material-symbols-outlined animate-spin text-4xl text-secondary">progress_activity</span>
             </div>
           )}
           
           {error && (
-            <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100">
+            <div className="bg-error-container text-on-error-container p-6 rounded-xl border border-error-container mb-6 shadow-sm">
               <h3 className="font-bold flex items-center gap-2 mb-2">
                 <span className="material-symbols-outlined">error</span>
                 Error al iniciar checkout
@@ -63,9 +135,7 @@ export const CheckoutPage = () => {
                 clientSecret: data.clientSecret,
                 appearance: {
                   theme: 'stripe',
-                  variables: {
-                    colorPrimary: '#000000',
-                  }
+                  variables: { colorPrimary: '#160000' }
                 }
               }}
             >
@@ -73,46 +143,10 @@ export const CheckoutPage = () => {
             </Elements>
           )}
         </div>
-
-        {/* Columna Derecha: Resumen del Pedido */}
-        <div className="lg:w-[380px]">
-          <div className="bg-gray-50 rounded-xl p-6 border border-gray-100 sticky top-24">
-            <h3 className="text-xl font-bold mb-4 text-gray-800">Resumen del Pedido</h3>
-            
-            <div className="flex flex-col gap-4 max-h-80 overflow-y-auto pr-2 mb-6 divide-y divide-gray-100">
-              {items.map((item) => (
-                <div key={item.variantSku} className="flex gap-4 items-center pt-4 first:pt-0">
-                  <div className="relative">
-                    <img src={item.imageUrl} alt={item.name} className="w-16 h-16 object-cover rounded-md border bg-white" />
-                    <span className="absolute -top-2 -right-2 bg-gray-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shadow-sm">
-                      {item.quantity}
-                    </span>
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-medium text-sm text-gray-900 line-clamp-2" title={item.name}>{item.name}</h4>
-                    <p className="font-semibold mt-1 text-sm text-gray-700">S/ {(item.price * item.quantity).toFixed(2)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="border-t pt-4">
-              <div className="flex justify-between mb-2 text-sm text-gray-600">
-                <span>Subtotal</span>
-                <span>S/ {total.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between mb-4 text-sm text-gray-600">
-                <span>Envío</span>
-                <span>Gratis</span>
-              </div>
-              <div className="flex justify-between items-end border-t pt-4">
-                <span className="font-bold text-gray-900 text-lg">Total a Pagar</span>
-                <span className="font-bold text-2xl text-gray-900">S/ {total.toFixed(2)}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        
       </div>
-    </div>
+    </main>
+    <Footer />
+    </>
   );
 };

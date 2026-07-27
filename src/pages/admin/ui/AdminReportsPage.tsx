@@ -1,7 +1,29 @@
+import { useState } from 'react';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { SalesChart } from '../../../features/admin-analytics/ui/SalesChart';
+import { useExportSalesReportMutation } from '../../../entities/analytics/reports/api/reportsApi';
 
 export const AdminReportsPage = () => {
+  const [exportError, setExportError] = useState('');
+  const [exportSalesReport, { isLoading: isExporting }] = useExportSalesReportMutation();
+
+  const handleExportExcel = async () => {
+    setExportError('');
+    try {
+      const blob = await exportSalesReport().unwrap();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'reporte_ventas.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      a.remove();
+    } catch (error) {
+      setExportError('Hubo un error al exportar el archivo Excel. Intenta de nuevo.');
+    }
+  };
+
   return (
     <AdminLayout>
       <div className="mb-8 flex justify-between items-end">
@@ -10,6 +32,19 @@ export const AdminReportsPage = () => {
           <p className="text-sm font-headline text-secondary uppercase tracking-widest">
             MÉTRICAS DE RENDIMIENTO Y VENTAS
           </p>
+        </div>
+        <div className="flex flex-col items-end">
+          <button 
+            onClick={handleExportExcel}
+            disabled={isExporting}
+            className="bg-green-700 hover:bg-green-800 transition-colors text-white px-6 py-3 text-[10px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[16px]">sim_card_download</span>
+            {isExporting ? 'GENERANDO EXCEL...' : 'DESCARGAR REPORTE (EXCEL)'}
+          </button>
+          {exportError && (
+            <p className="text-red-500 text-xs font-headline font-bold tracking-widest mt-2">{exportError}</p>
+          )}
         </div>
       </div>
       

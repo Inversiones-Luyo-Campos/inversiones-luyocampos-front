@@ -2,12 +2,6 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
 import type { SalesReportDataPoint, GetSalesReportParams } from '../model/types';
 
-interface ApiResponseWrapper<T> {
-  success: boolean;
-  data: T;
-  path: string;
-  timestamp: string;
-}
 
 export const reportsApi = createApi({
   reducerPath: 'reportsApi',
@@ -24,11 +18,22 @@ export const reportsApi = createApi({
         return `/admin/reports/sales?${queryParams.toString()}`;
       },
       providesTags: ['Reports'],
-      transformResponse: (response: ApiResponseWrapper<SalesReportDataPoint[]>) => {
-        return response.data;
+      transformResponse: (response: unknown) => {
+        const res = response as { data?: { data?: SalesReportDataPoint[] } | SalesReportDataPoint[] };
+        if (res.data && 'data' in res.data && Array.isArray(res.data.data)) {
+          return res.data.data;
+        }
+        return Array.isArray(res.data) ? res.data : [];
       },
+    }),
+    exportSalesReport: builder.mutation<Blob, void>({
+      query: () => ({
+        url: '/admin/reports/sales/export',
+        method: 'GET',
+        responseHandler: (response) => response.blob(),
+      }),
     }),
   }),
 });
 
-export const { useGetSalesReportQuery } = reportsApi;
+export const { useGetSalesReportQuery, useExportSalesReportMutation } = reportsApi;

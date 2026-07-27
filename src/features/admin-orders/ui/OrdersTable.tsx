@@ -40,6 +40,8 @@ export const OrdersTable = () => {
       case 'SHIPPED': return <span className="bg-purple-100 text-purple-800 px-2 py-1 text-[10px] font-bold tracking-widest">ENVIADO</span>;
       case 'DELIVERED': return <span className="bg-green-100 text-green-800 px-2 py-1 text-[10px] font-bold tracking-widest">ENTREGADO</span>;
       case 'CANCELLED': return <span className="bg-red-100 text-red-800 px-2 py-1 text-[10px] font-bold tracking-widest">CANCELADO</span>;
+      case 'RETURN_REQUESTED': return <span className="bg-orange-100 text-orange-800 px-2 py-1 text-[10px] font-bold tracking-widest">DEV. SOLICITADA</span>;
+      case 'REFUNDED': return <span className="bg-gray-200 text-gray-800 px-2 py-1 text-[10px] font-bold tracking-widest">REEMBOLSADO</span>;
       default: return <span className="bg-gray-100 text-gray-800 px-2 py-1 text-[10px] font-bold tracking-widest">{status}</span>;
     }
   };
@@ -66,6 +68,8 @@ export const OrdersTable = () => {
             <option value="SHIPPED">ENVIADOS</option>
             <option value="DELIVERED">ENTREGADOS</option>
             <option value="CANCELLED">CANCELADOS</option>
+            <option value="RETURN_REQUESTED">DEV. SOLICITADAS</option>
+            <option value="REFUNDED">REEMBOLSADOS</option>
           </select>
         </div>
       </div>

@@ -24,15 +24,23 @@ export const orderApi = createApi({
         return `/admin/orders?${queryParams.toString()}`;
       },
       providesTags: ['Order'],
-      transformResponse: (response: OrderResponseWrapper<PaginatedResult<Order>>) => {
-        return response.data;
+      transformResponse: (response: unknown) => {
+        const res = response as OrderResponseWrapper<PaginatedResult<Order>>;
+        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
+          return (res.data as Record<string, unknown>).data as PaginatedResult<Order>;
+        }
+        return res.data;
       },
     }),
     getOrderById: builder.query<Order, number>({
       query: (id) => `/admin/orders/${id}`,
       providesTags: (_result, _error, id) => [{ type: 'Order', id }],
-      transformResponse: (response: OrderResponseWrapper<Order>) => {
-        return response.data;
+      transformResponse: (response: unknown) => {
+        const res = response as OrderResponseWrapper<Order>;
+        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
+          return (res.data as Record<string, unknown>).data as Order;
+        }
+        return res.data;
       },
     }),
     updateOrderStatus: builder.mutation<unknown, { id: number; status: OrderStatus }>({
@@ -43,6 +51,13 @@ export const orderApi = createApi({
       }),
       invalidatesTags: ['Order'],
     }),
+    refundOrder: builder.mutation<unknown, number>({
+      query: (id) => ({
+        url: `/admin/orders/${id}/refund`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Order'],
+    }),
   }),
 });
 
@@ -50,4 +65,5 @@ export const {
   useGetOrdersQuery,
   useGetOrderByIdQuery,
   useUpdateOrderStatusMutation,
+  useRefundOrderMutation,
 } = orderApi;
