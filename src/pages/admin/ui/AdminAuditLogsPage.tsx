@@ -49,7 +49,7 @@ export const AdminAuditLogsPage = () => {
               <th className="px-6 py-4">FECHA Y HORA</th>
               <th className="px-6 py-4">ACCIÓN</th>
               <th className="px-6 py-4">RUTA (ENDPOINT)</th>
-              <th className="px-6 py-4 text-center">ID ADMIN</th>
+              <th className="px-6 py-4 text-center">ADMINISTRADOR</th>
               <th className="px-6 py-4">DATOS (PAYLOAD)</th>
             </tr>
           </thead>
@@ -74,8 +74,10 @@ export const AdminAuditLogsPage = () => {
               </tr>
             ) : (
               logs.map((log) => (
-                <tr key={log.id} className="border-b border-outline-variant/30 hover:bg-surface-container-lowest transition-colors">
-                  <td className="px-6 py-4 font-bold text-xs">#{log.id}</td>
+                <tr key={log._id} className="border-b border-outline-variant/30 hover:bg-surface-container-lowest transition-colors">
+                  <td className="px-6 py-4 font-bold text-[10px] text-secondary">
+                    {typeof log._id === 'string' ? log._id.slice(-6).toUpperCase() : `#${log._id}`}
+                  </td>
                   <td className="px-6 py-4 text-xs">
                     {new Date(log.createdAt).toLocaleString('es-PE', {
                       day: '2-digit', month: '2-digit', year: 'numeric',
@@ -90,8 +92,9 @@ export const AdminAuditLogsPage = () => {
                   <td className="px-6 py-4 text-xs font-mono text-secondary break-all max-w-[200px]">
                     {log.route}
                   </td>
-                  <td className="px-6 py-4 text-center font-bold text-xs">
-                    {log.userId}
+                  <td className="px-6 py-4 text-center">
+                    <p className="font-bold text-xs uppercase tracking-tight">{log.adminName || 'Desconocido'}</p>
+                    <p className="text-[10px] text-secondary tracking-widest">{log.adminEmail || '-'}</p>
                   </td>
                   <td className="px-6 py-4 text-xs">
                     {log.payload ? (

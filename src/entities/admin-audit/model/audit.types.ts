@@ -1,6 +1,7 @@
 export interface AuditLog {
-  id: number;
-  userId: number;
+  _id: string; // MongoDB usa ObjectId (string)
+  adminName: string;
+  adminEmail: string;
   action: string;
   route: string;
   payload: string | null;

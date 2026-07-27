@@ -26,7 +26,14 @@ export const reportsApi = createApi({
         return Array.isArray(res.data) ? res.data : [];
       },
     }),
+    exportSalesReport: builder.mutation<Blob, void>({
+      query: () => ({
+        url: '/admin/reports/sales/export',
+        method: 'GET',
+        responseHandler: (response) => response.blob(),
+      }),
+    }),
   }),
 });
 
-export const { useGetSalesReportQuery } = reportsApi;
+export const { useGetSalesReportQuery, useExportSalesReportMutation } = reportsApi;

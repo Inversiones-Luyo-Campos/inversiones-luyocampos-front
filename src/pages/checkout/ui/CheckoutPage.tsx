@@ -25,20 +25,19 @@ export const CheckoutPage = () => {
     address: '',
     city: 'Trujillo, La Libertad',
   });
+  const [hasSyncedProfile, setHasSyncedProfile] = useState(false);
 
-  useEffect(() => {
-    if (profile) {
-      const defaultAddress = profile.addresses?.find(a => a.isDefault);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setShippingData(prev => ({
-        ...prev,
-        name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
-        phone: profile.phone || '',
-        email: profile.email || '',
-        address: defaultAddress ? `${defaultAddress.addressLine1} ${defaultAddress.addressLine2 || ''}`.trim() : '',
-      }));
-    }
-  }, [profile]);
+  if (profile && !hasSyncedProfile) {
+    const defaultAddress = profile.addresses?.find((a: any) => a.isDefault);
+    setShippingData({
+      name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
+      phone: profile.phone || '',
+      email: profile.email || '',
+      address: defaultAddress ? `${defaultAddress.addressLine1} ${defaultAddress.addressLine2 || ''}`.trim() : '',
+      city: 'Trujillo, La Libertad',
+    });
+    setHasSyncedProfile(true);
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

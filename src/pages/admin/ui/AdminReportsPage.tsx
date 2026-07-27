@@ -1,47 +1,26 @@
 import { useState } from 'react';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { SalesChart } from '../../../features/admin-analytics/ui/SalesChart';
+import { useExportSalesReportMutation } from '../../../entities/analytics/reports/api/reportsApi';
 
 export const AdminReportsPage = () => {
-  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const [exportSalesReport, { isLoading: isExporting }] = useExportSalesReportMutation();
 
   const handleExportExcel = async () => {
-    setIsExporting(true);
+    setExportError('');
     try {
-      const token = sessionStorage.getItem('access_token');
-      const response = await fetch('/api/admin/reports/sales/export', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error('No se pudo exportar el reporte');
-      }
-      
-      const blob = await response.blob();
+      const blob = await exportSalesReport().unwrap();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const contentDisposition = response.headers.get('Content-Disposition');
-      let filename = 'reporte_ventas.xlsx';
-      if (contentDisposition && contentDisposition.includes('filename=')) {
-        const matches = /filename="([^"]+)"/.exec(contentDisposition);
-        if (matches && matches[1]) {
-          filename = matches[1];
-        }
-      }
-      
-      a.download = filename;
+      a.download = 'reporte_ventas.xlsx';
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       a.remove();
     } catch (error) {
-      alert('Hubo un error al exportar el archivo Excel. Intenta de nuevo.');
-      console.error(error);
-    } finally {
-      setIsExporting(false);
+      setExportError('Hubo un error al exportar el archivo Excel. Intenta de nuevo.');
     }
   };
 
@@ -54,7 +33,7 @@ export const AdminReportsPage = () => {
             MÉTRICAS DE RENDIMIENTO Y VENTAS
           </p>
         </div>
-        <div>
+        <div className="flex flex-col items-end">
           <button 
             onClick={handleExportExcel}
             disabled={isExporting}
@@ -63,6 +42,9 @@ export const AdminReportsPage = () => {
             <span className="material-symbols-outlined text-[16px]">sim_card_download</span>
             {isExporting ? 'GENERANDO EXCEL...' : 'DESCARGAR REPORTE (EXCEL)'}
           </button>
+          {exportError && (
+            <p className="text-red-500 text-xs font-headline font-bold tracking-widest mt-2">{exportError}</p>
+          )}
         </div>
       </div>
       
