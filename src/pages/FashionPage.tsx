@@ -3,16 +3,45 @@ import { ProductCard } from '../entities/catalog/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
 import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
+import { useState } from 'react';
 
 export const FashionPage = () => {
-  const { data: products = [], isLoading } = useGetProductsQuery({ catalogId: 1 });
+  const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedColor, setSelectedColor] = useState<string>('');
+
+  const { data: products = [], isLoading } = useGetProductsQuery({ 
+    catalogId: 1,
+    size: selectedSize || undefined,
+    color: selectedColor || undefined,
+    categoryId: selectedCategories.length === 1 ? selectedCategories[0] : undefined,
+    brandId: selectedBrands.length === 1 ? selectedBrands[0] : undefined,
+  });
 
   return (
     <>
       <Header />
       <main className="pt-32 pb-24 max-w-[1920px] mx-auto px-12">
         <div className="flex flex-col md:flex-row gap-16">
-          <FashionSidebarFilters />
+          <FashionSidebarFilters 
+            selectedBrands={selectedBrands} 
+            onBrandChange={(brandId) => {
+              setSelectedBrands(prev => 
+                prev.includes(brandId) ? prev.filter(id => id !== brandId) : [...prev, brandId]
+              );
+            }} 
+            selectedCategories={selectedCategories}
+            onCategoryChange={(categoryId) => {
+              setSelectedCategories(prev => 
+                prev.includes(categoryId) ? prev.filter(id => id !== categoryId) : [...prev, categoryId]
+              );
+            }}
+            selectedSize={selectedSize}
+            onSizeChange={setSelectedSize}
+            selectedColor={selectedColor}
+            onColorChange={setSelectedColor}
+          />
 
           <div className="w-full md:w-3/4">
             <div className="flex justify-between items-baseline mb-12">

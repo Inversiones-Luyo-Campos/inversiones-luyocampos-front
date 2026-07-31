@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCreateCategoryMutation, useUpdateCategoryMutation } from '../../../../entities/catalog/category/api/categoryApi';
+import { useGetCatalogsQuery } from '../../../../entities/catalog/catalogs/api/catalogApi';
 import type { Category } from '../../../../entities/catalog/category/model/types';
 
 interface CreateCategoryModalProps {
@@ -10,6 +11,7 @@ interface CreateCategoryModalProps {
 export const CreateCategoryModal = ({ onClose, editingCategory }: CreateCategoryModalProps) => {
   const [createCategory, { isLoading: isCreating }] = useCreateCategoryMutation();
   const [updateCategory, { isLoading: isUpdating }] = useUpdateCategoryMutation();
+  const { data: catalogs } = useGetCatalogsQuery();
   const isLoading = isCreating || isUpdating;
   
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -17,6 +19,7 @@ export const CreateCategoryModal = ({ onClose, editingCategory }: CreateCategory
   const [formData, setFormData] = useState({
     name: editingCategory?.name || '',
     slug: editingCategory?.slug || '',
+    catalogId: editingCategory?.catalogId || 1,
     description: editingCategory?.description || '',
     prefix: editingCategory?.prefix || '',
   });
@@ -37,6 +40,7 @@ export const CreateCategoryModal = ({ onClose, editingCategory }: CreateCategory
       const payload = {
         name: formData.name,
         slug: formData.slug,
+        catalog_id: Number(formData.catalogId),
         description: formData.description || undefined,
         prefix: formData.prefix ? formData.prefix.toUpperCase() : undefined,
       };
@@ -75,6 +79,20 @@ export const CreateCategoryModal = ({ onClose, editingCategory }: CreateCategory
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Catálogo</label>
+            <select
+              required
+              className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black appearance-none cursor-pointer"
+              value={formData.catalogId}
+              onChange={e => setFormData({ ...formData, catalogId: Number(e.target.value) })}
+            >
+              {catalogs?.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Nombre de la Categoría</label>
             <input

@@ -2,12 +2,15 @@ import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { ProductsTable } from '../../../features/admin/ui/ProductsTable';
 import { CategoriesTable } from '../../../features/admin/ui/CategoriesTable';
+import { BrandsTable } from '../../../features/admin/ui/BrandsTable';
 import { CreateCategoryModal } from '../../../features/admin/ui/components/CreateCategoryModal';
+import { BrandModal } from '../../../features/admin/ui/components/BrandModal';
 import { useState } from 'react';
 
 export const AdminProductsPage = () => {
   const [showCategoryModal, setShowCategoryModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<'products' | 'categories'>('products');
+  const [showBrandModal, setShowBrandModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<'products' | 'categories' | 'brands'>('products');
 
   return (
     <AdminLayout>
@@ -18,6 +21,13 @@ export const AdminProductsPage = () => {
             <div className="h-[1px] w-24 bg-primary"></div>
           </div>
           <div className="flex gap-4">
+            <button 
+              onClick={() => setShowBrandModal(true)}
+              className="px-6 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container transition-colors shadow-sm"
+            >
+              <span className="material-symbols-outlined text-sm">stars</span>
+              NUEVA MARCA
+            </button>
             <button 
               onClick={() => setShowCategoryModal(true)}
               className="px-6 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container transition-colors shadow-sm"
@@ -56,13 +66,28 @@ export const AdminProductsPage = () => {
           >
             VER CATEGORÍAS
           </button>
+          <button 
+            onClick={() => setActiveTab('brands')}
+            className={`pb-4 text-xs font-headline font-bold uppercase tracking-widest transition-colors ${
+              activeTab === 'brands' 
+                ? 'text-black border-b-2 border-black' 
+                : 'text-secondary hover:text-black'
+            }`}
+          >
+            VER MARCAS
+          </button>
         </div>
         
-        {activeTab === 'products' ? <ProductsTable /> : <CategoriesTable />}
+        {activeTab === 'products' && <ProductsTable />}
+        {activeTab === 'categories' && <CategoriesTable />}
+        {activeTab === 'brands' && <BrandsTable />}
       </div>
 
       {showCategoryModal && (
         <CreateCategoryModal onClose={() => setShowCategoryModal(false)} />
+      )}
+      {showBrandModal && (
+        <BrandModal onClose={() => setShowBrandModal(false)} />
       )}
     </AdminLayout>
   );

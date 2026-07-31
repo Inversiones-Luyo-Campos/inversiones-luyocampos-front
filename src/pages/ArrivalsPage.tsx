@@ -3,15 +3,36 @@ import { ProductCard } from '../entities/catalog/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
 import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
+import { useState } from 'react';
 
 export const ArrivalsPage = () => {
-  const { data: products = [], isLoading } = useGetProductsQuery({ catalogId: 2 });
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
+  const [minPrice, setMinPrice] = useState<number | undefined>();
+  const [maxPrice, setMaxPrice] = useState<number | undefined>();
+
+  const { data: products = [], isLoading } = useGetProductsQuery({ 
+    catalogId: 2,
+    categoryId: selectedCategories.length === 1 ? selectedCategories[0] : undefined,
+    minPrice,
+    maxPrice
+  });
 
   return (
     <>
       <Header />
       <main className="max-w-[1440px] mx-auto flex gap-0 min-h-screen pt-28">
-        <ArrivalsSidebarFilters />
+        <ArrivalsSidebarFilters 
+          selectedCategories={selectedCategories}
+          onCategoryChange={(categoryId) => {
+            setSelectedCategories(prev => 
+              prev.includes(categoryId) ? prev.filter(id => id !== categoryId) : [...prev, categoryId]
+            );
+          }}
+          minPrice={minPrice}
+          onMinPriceChange={setMinPrice}
+          maxPrice={maxPrice}
+          onMaxPriceChange={setMaxPrice}
+        />
 
         <section className="flex-1 p-12 bg-white">
           <div className="flex justify-between items-end mb-12 border-b border-surface-container pb-6">

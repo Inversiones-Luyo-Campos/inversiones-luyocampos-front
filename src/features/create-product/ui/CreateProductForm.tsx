@@ -11,6 +11,7 @@ import {
 import type { CreateProductPayload } from '../../../entities/catalog/product/model/types';
 import { useGetCatalogsQuery } from '../../../entities/catalog/catalogs/api/catalogApi';
 import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
+import { useGetAdminBrandsQuery } from '../../../entities/catalog/brand/api/brandApi';
 import { VariantsTable } from './components/VariantsTable';
 
 export const CreateProductForm = ({ editProductId }: { editProductId?: string }) => {
@@ -35,6 +36,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
       code: '',
       catalogId: 1,
       categoryId: '' as unknown as number, // Using empty string to force selection, will be casted
+      brandId: '' as unknown as number, // Optional
       variants: [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
     }
   });
@@ -51,6 +53,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
           code: productToEdit.code,
           catalogId: productToEdit.catalogId,
           categoryId: productToEdit.categoryId || ('' as unknown as number),
+          brandId: productToEdit.brandId || ('' as unknown as number),
           variants: productToEdit.variants?.length ? productToEdit.variants.map(v => ({
             sku: v.sku,
             color: v.color || '',
@@ -65,6 +68,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
 
   const { data: catalogs } = useGetCatalogsQuery();
   const { data: categories } = useGetCategoriesQuery();
+  const { data: brands } = useGetAdminBrandsQuery();
   const [getNextCode] = useLazyGetNextProductCodeQuery();
 
   const catalogId = useWatch({
@@ -168,6 +172,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
         ...data,
         catalogId: Number(data.catalogId),
         categoryId: Number(data.categoryId),
+        brandId: data.brandId ? Number(data.brandId) : undefined,
         variants: data.variants.map(v => ({
           ...v,
           color: isNovelty ? 'N/A' : v.color,
@@ -285,6 +290,9 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
                 <span className="material-symbols-outlined absolute right-2 bottom-3 text-outline pointer-events-none">expand_more</span>
                 {errors.catalogId && <span className="text-error text-xs">Requerido</span>}
               </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-8">
               <div className="relative">
                 <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">CATEGORÍA</label>
                 <select {...register("categoryId", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase appearance-none cursor-pointer">
@@ -295,6 +303,16 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
                 </select>
                 <span className="material-symbols-outlined absolute right-2 bottom-3 text-outline pointer-events-none">expand_more</span>
                 {errors.categoryId && <span className="text-error text-xs">Requerido</span>}
+              </div>
+              <div className="relative">
+                <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">MARCA</label>
+                <select {...register("brandId")} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase appearance-none cursor-pointer">
+                  <option value="">Ninguna</option>
+                  {brands?.map((b) => (
+                    <option key={b.id} value={b.id}>{b.name}</option>
+                  ))}
+                </select>
+                <span className="material-symbols-outlined absolute right-2 bottom-3 text-outline pointer-events-none">expand_more</span>
               </div>
             </div>
           </div>

@@ -43,6 +43,23 @@ export const orderApi = createApi({
         return res.data;
       },
     }),
+    getCustomerOrders: builder.query<PaginatedResult<Order>, GetOrdersParams>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params.page) queryParams.append('page', params.page.toString());
+        if (params.limit) queryParams.append('limit', params.limit.toString());
+
+        return `/profile/orders?${queryParams.toString()}`;
+      },
+      providesTags: ['Order'],
+      transformResponse: (response: unknown) => {
+        const res = response as OrderResponseWrapper<PaginatedResult<Order>>;
+        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
+          return (res.data as Record<string, unknown>).data as PaginatedResult<Order>;
+        }
+        return res.data;
+      },
+    }),
     updateOrderStatus: builder.mutation<unknown, { id: number; status: OrderStatus }>({
       query: ({ id, status }) => ({
         url: `/admin/orders/${id}/status`,
@@ -64,6 +81,7 @@ export const orderApi = createApi({
 export const {
   useGetOrdersQuery,
   useGetOrderByIdQuery,
+  useGetCustomerOrdersQuery,
   useUpdateOrderStatusMutation,
   useRefundOrderMutation,
 } = orderApi;
