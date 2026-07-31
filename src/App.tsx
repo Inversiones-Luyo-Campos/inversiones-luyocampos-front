@@ -7,6 +7,7 @@ import { FashionPage } from './pages/FashionPage';
 import { ArrivalsPage } from './pages/ArrivalsPage';
 import { OffersPage } from './pages/OffersPage';
 import { ProfilePage } from './pages/profile/ui/ProfilePage';
+import { MyOrdersPage } from './pages/profile/ui/MyOrdersPage';
 import { ProductDetailPage } from '@/pages/product-detail/ui/ProductDetailPage';
 import { AdminCreateProductPage } from './pages/admin/ui/AdminCreateProductPage';
 import { AdminProductsPage } from './pages/admin/ui/AdminProductsPage';
@@ -79,6 +80,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/profile/orders" 
+            element={
+              <ProtectedRoute>
+                <MyOrdersPage />
               </ProtectedRoute>
             } 
           />

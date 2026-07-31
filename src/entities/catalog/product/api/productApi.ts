@@ -17,12 +17,33 @@ export const productApi = createApi({
   baseQuery,
   tagTypes: ['Product'],
   endpoints: (builder) => ({
-    getProducts: builder.query<Product[], { catalogId?: number } | void>({
+    getProducts: builder.query<Product[], { 
+      catalogId?: number; 
+      size?: string; 
+      color?: string; 
+      minPrice?: number; 
+      maxPrice?: number;
+      categoryId?: number;
+      brandId?: number;
+    } | void>({
       query: (params) => {
-        if (params && params.catalogId) {
-          return `/products?catalog_id=${params.catalogId}`;
+        let url = '/products';
+        if (params) {
+          const queryParams = new URLSearchParams();
+          if (params.catalogId) queryParams.append('catalog_id', params.catalogId.toString());
+          if (params.categoryId) queryParams.append('category_id', params.categoryId.toString());
+          if (params.brandId) queryParams.append('brand_id', params.brandId.toString());
+          if (params.size) queryParams.append('size', params.size);
+          if (params.color) queryParams.append('color', params.color);
+          if (params.minPrice) queryParams.append('min_price', params.minPrice.toString());
+          if (params.maxPrice) queryParams.append('max_price', params.maxPrice.toString());
+          
+          const queryString = queryParams.toString();
+          if (queryString) {
+            url += `?${queryString}`;
+          }
         }
-        return '/products';
+        return url;
       },
       providesTags: ['Product'],
       transformResponse: (response: ApiResponseWrapper<ProductApiResponse> | ProductApiResponse[]) => {

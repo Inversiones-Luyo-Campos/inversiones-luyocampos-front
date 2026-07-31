@@ -17,6 +17,7 @@ export interface ProductApiResponse {
   id: number;
   catalog_id: number;
   category_id?: number | null;
+  brand_id?: number | null;
   code: string;
   name: string;
   variants: VariantApiResponse[];
@@ -44,6 +45,7 @@ export interface Product {
   id: number;
   catalogId: number;
   categoryId?: number | null;
+  brandId?: number | null;
   code: string;
   name: string;
   variants: Variant[];
@@ -64,6 +66,7 @@ export interface CreateProductVariantPayload {
 export interface CreateProductPayload {
   catalogId: number;
   categoryId: number;
+  brandId?: number;
   code: string;
   name: string;
   variants: CreateProductVariantPayload[];

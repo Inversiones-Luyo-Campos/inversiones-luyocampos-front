@@ -17,8 +17,8 @@ export const categoryApi = createApi({
   baseQuery,
   tagTypes: ['Category'],
   endpoints: (builder) => ({
-    getCategories: builder.query<Category[], void>({
-      query: () => '/categories',
+    getCategories: builder.query<Category[], { catalogId?: number } | void>({
+      query: (arg) => arg?.catalogId ? `/categories?catalog_id=${arg.catalogId}` : '/categories',
       providesTags: ['Category'],
       transformResponse: (response: ApiResponseWrapper<CategoryApiResponse> | CategoryApiResponse[]) => {
         let items: CategoryApiResponse[] = [];
@@ -44,6 +44,7 @@ export const categoryApi = createApi({
           description: item.description,
           isActive: item.is_active,
           parentId: item.parent_id,
+          catalogId: item.catalog_id,
           prefix: item.prefix,
           createdAt: item.created_at,
           updatedAt: item.updated_at,
