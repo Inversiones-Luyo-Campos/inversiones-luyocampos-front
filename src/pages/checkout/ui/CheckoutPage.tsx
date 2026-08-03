@@ -28,7 +28,7 @@ export const CheckoutPage = () => {
   const [hasSyncedProfile, setHasSyncedProfile] = useState(false);
 
   if (profile && !hasSyncedProfile) {
-    const defaultAddress = profile.addresses?.find((a: any) => a.isDefault);
+    const defaultAddress = profile.addresses?.find((a: { isDefault: boolean; addressLine1: string; addressLine2?: string }) => a.isDefault);
     setShippingData({
       name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
       phone: profile.phone || '',

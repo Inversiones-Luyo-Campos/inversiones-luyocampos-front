@@ -13,6 +13,7 @@ import { promotionsApi } from '../entities/marketing/promotions/api/promotionsAp
 import { cartApi } from '../entities/sales/cart/api/cartApi';
 import { auditApi } from '../entities/admin-audit/api/auditApi';
 import { brandApi } from '../entities/catalog/brand/api/brandApi';
+import { reviewApi } from '../entities/review/api/reviewApi';
 import authReducer from '../features/auth/model/authSlice';
 import cartReducer from '../features/cart/model/cartSlice';
 
@@ -32,6 +33,7 @@ export const store = configureStore({
     [cartApi.reducerPath]: cartApi.reducer,
     [auditApi.reducerPath]: auditApi.reducer,
     [brandApi.reducerPath]: brandApi.reducer,
+    [reviewApi.reducerPath]: reviewApi.reducer,
     auth: authReducer,
     cart: cartReducer,
   },
@@ -52,6 +54,7 @@ export const store = configureStore({
         cartApi.middleware,
         auditApi.middleware,
         brandApi.middleware,
+        reviewApi.middleware,
       ),
 });
 

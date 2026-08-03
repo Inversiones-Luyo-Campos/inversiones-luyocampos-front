@@ -70,12 +70,22 @@ export const ProductCard = ({ product, name, price, imageUrl, imageAlt }: Produc
         )}
       </div>
       <div className="space-y-2 flex-1 flex flex-col">
-        <div className="flex gap-0.5 text-[#D4AF37]">
-          <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-          <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-          <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-          <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-          <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+        <div className="flex items-center gap-1">
+          <div className="flex gap-0.5 text-[#D4AF37]">
+            {[1, 2, 3, 4, 5].map((star) => {
+              const rating = product?.averageRating || 0;
+              if (rating >= star) {
+                return <span key={star} className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>;
+              } else if (rating >= star - 0.5) {
+                return <span key={star} className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star_half</span>;
+              } else {
+                return <span key={star} className="material-symbols-outlined text-sm text-outline-variant/30" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>;
+              }
+            })}
+          </div>
+          {product?.reviewsCount ? (
+            <span className="text-[10px] text-secondary font-medium ml-1">({product.reviewsCount})</span>
+          ) : null}
         </div>
         <h3 className="text-sm font-bold tracking-tight text-on-surface uppercase flex-1">{displayName}</h3>
         

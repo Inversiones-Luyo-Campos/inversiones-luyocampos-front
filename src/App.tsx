@@ -19,6 +19,7 @@ import { AdminCustomersPage } from './pages/admin/ui/AdminCustomersPage';
 import { AdminReportsPage } from './pages/admin/ui/AdminReportsPage';
 import { AdminAuditLogsPage } from './pages/admin/ui/AdminAuditLogsPage';
 import { AdminPromotionsPage } from './pages/admin/ui/AdminPromotionsPage';
+import { AdminReviewsPage } from './pages/admin/ui/AdminReviewsPage';
 import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
 import { FaqPage } from './pages/support/ui/FaqPage';
 import { ContactPage } from './pages/support/ui/ContactPage';
@@ -179,6 +180,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminPromotionsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/resenas" 
+            element={
+              <ProtectedRoute>
+                <AdminReviewsPage />
               </ProtectedRoute>
             } 
           />
