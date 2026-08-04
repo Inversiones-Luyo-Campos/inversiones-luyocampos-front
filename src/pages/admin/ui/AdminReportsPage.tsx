@@ -19,7 +19,7 @@ export const AdminReportsPage = () => {
       a.click();
       window.URL.revokeObjectURL(url);
       a.remove();
-    } catch (error) {
+    } catch {
       setExportError('Hubo un error al exportar el archivo Excel. Intenta de nuevo.');
     }
   };

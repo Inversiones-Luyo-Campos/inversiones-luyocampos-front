@@ -7,8 +7,15 @@ export interface ApiResponse<T> {
 
 export interface ProfileResponse {
   fullName: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   phone: string;
+  addresses?: Array<{
+    isDefault: boolean;
+    addressLine1: string;
+    addressLine2?: string;
+  }>;
 }
 
 export interface UpdateProfileRequest {

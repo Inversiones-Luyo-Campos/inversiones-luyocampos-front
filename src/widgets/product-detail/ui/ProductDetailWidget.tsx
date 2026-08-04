@@ -7,6 +7,7 @@ import type { Product, Variant } from '@/entities/product/model/types';
 import { ProductGallery } from '@/entities/product/ui/ProductGallery';
 import { ProductInfo } from '@/entities/product/ui/ProductInfo';
 import { ProductVariantSelector } from '@/features/product-variants/ui/ProductVariantSelector';
+import { ProductReviews } from './ProductReviews';
 import { useNavigate } from 'react-router-dom';
 
 interface ProductDetailWidgetProps {
@@ -22,6 +23,7 @@ export const ProductDetailWidget = ({
   const [quantity, setQuantity] = useState(1);
   const [isAdded, setIsAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [openAccordion, setOpenAccordion] = useState<string | null>(null);
   const dispatch = useDispatch();
   const sessionId = useSelector((state: RootState) => state.cart.sessionId);
   const [addToCart, { isLoading }] = useAddToCartMutation();
@@ -183,12 +185,20 @@ export const ProductDetailWidget = ({
               </button>
             </div>
             <div className="group border-b border-outline-variant/10">
-              <button className="w-full py-5 flex justify-between items-center text-left">
+              <button 
+                onClick={() => setOpenAccordion(openAccordion === 'reviews' ? null : 'reviews')}
+                className="w-full py-5 flex justify-between items-center text-left"
+              >
                 <span className="text-xs font-bold tracking-[0.1em] text-primary uppercase">
-                  OPINIONES DE CLIENTES
+                  OPINIONES DE CLIENTES {product.reviewsCount ? `(${product.reviewsCount})` : ''}
                 </span>
-                <span className="material-symbols-outlined text-sm">add</span>
+                <span className="material-symbols-outlined text-sm">
+                  {openAccordion === 'reviews' ? 'remove' : 'add'}
+                </span>
               </button>
+              {openAccordion === 'reviews' && (
+                <ProductReviews productId={product.id} />
+              )}
             </div>
           </div>
         </div>

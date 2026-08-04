@@ -21,9 +21,11 @@ export interface ProductApiResponse {
   code: string;
   name: string;
   variants: VariantApiResponse[];
-  image_urls: string[];
+  image_urls?: string[];
   created_at?: string;
   updated_at?: string;
+  average_rating?: number;
+  reviews_count?: number;
 }
 
 export interface Variant {
@@ -52,6 +54,8 @@ export interface Product {
   imageUrls: string[];
   createdAt?: string;
   updatedAt?: string;
+  averageRating?: number;
+  reviewsCount?: number;
 }
 
 export interface CreateProductVariantPayload {

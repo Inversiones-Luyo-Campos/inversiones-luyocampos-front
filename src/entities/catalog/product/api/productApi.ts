@@ -86,6 +86,8 @@ export const productApi = createApi({
           imageUrls: item.image_urls || [],
           createdAt: item.created_at,
           updatedAt: item.updated_at,
+          averageRating: item.average_rating ? Number(item.average_rating) : 0,
+          reviewsCount: item.reviews_count ? Number(item.reviews_count) : 0,
         }));
       },
     }),
