@@ -56,10 +56,18 @@ export function MyOrdersPage() {
                         </div>
                       ))}
                     </div>
+
+                    <div className="mt-4 pt-4 border-t border-outline-variant/10 flex justify-end">
+                      <Link 
+                        to={`/profile/orders/${order.id}`}
+                        className="text-primary hover:text-primary/80 uppercase text-xs tracking-widest font-semibold transition-colors"
+                      >
+                        Ver Detalles →
+                      </Link>
+                    </div>
                   </div>
                 ))}
                 
-                {/* Paginación simple */}
                 <div className="flex justify-between mt-8">
                   <button 
                     disabled={page === 1} 

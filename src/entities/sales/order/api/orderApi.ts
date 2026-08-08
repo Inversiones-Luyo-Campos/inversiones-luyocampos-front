@@ -60,6 +60,17 @@ export const orderApi = createApi({
         return res.data;
       },
     }),
+    getCustomerOrderById: builder.query<Order, number>({
+      query: (id) => `/profile/orders/${id}`,
+      providesTags: (_result, _error, id) => [{ type: 'Order', id }],
+      transformResponse: (response: unknown) => {
+        const res = response as OrderResponseWrapper<Order>;
+        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
+          return (res.data as Record<string, unknown>).data as Order;
+        }
+        return res.data;
+      },
+    }),
     updateOrderStatus: builder.mutation<unknown, { id: number; status: OrderStatus }>({
       query: ({ id, status }) => ({
         url: `/admin/orders/${id}/status`,
@@ -82,6 +93,7 @@ export const {
   useGetOrdersQuery,
   useGetOrderByIdQuery,
   useGetCustomerOrdersQuery,
+  useGetCustomerOrderByIdQuery,
   useUpdateOrderStatusMutation,
   useRefundOrderMutation,
 } = orderApi;

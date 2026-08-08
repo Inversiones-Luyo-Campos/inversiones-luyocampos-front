@@ -1,0 +1,147 @@
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { useCreateTicketMutation } from '../../../entities/ticket/api/ticketApi';
+import { uploadImageToCloudinary } from '../../../shared/api/cloudinary';
+import type { PreferredSolution } from '../../../entities/ticket/model/types';
+
+const ticketSchema = z.object({
+  reason: z.string().min(10, 'El motivo debe tener al menos 10 caracteres'),
+  preferredSolution: z.enum(['CAMBIO', 'REEMBOLSO']),
+});
+
+type TicketFormValues = z.infer<typeof ticketSchema>;
+
+interface CreateTicketModalProps {
+  orderId: number;
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+export function CreateTicketModal({ orderId, isOpen, onClose, onSuccess }: CreateTicketModalProps) {
+  const [createTicket] = useCreateTicketMutation();
+  const [file, setFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset
+  } = useForm<TicketFormValues>({
+    resolver: zodResolver(ticketSchema),
+    defaultValues: {
+      preferredSolution: 'CAMBIO',
+    }
+  });
+
+  if (!isOpen) return null;
+
+  const onSubmit = async (data: TicketFormValues) => {
+    try {
+      setErrorMsg('');
+
+      let evidenceUrl = '';
+      if (file) {
+        setIsUploading(true);
+        evidenceUrl = await uploadImageToCloudinary(file);
+        setIsUploading(false);
+      }
+
+      await createTicket({
+        orderId,
+        reason: data.reason,
+        preferredSolution: data.preferredSolution as PreferredSolution,
+        evidenceUrl: evidenceUrl || undefined, // Mandar undefined si no hay foto
+      }).unwrap();
+
+      reset();
+      setFile(null);
+      onSuccess();
+    } catch (err: unknown) {
+      setIsUploading(false);
+      const error = err as { data?: { message?: string }, message?: string };
+      setErrorMsg(error.data?.message || error.message || 'Error al crear la solicitud');
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+      <div className="bg-surface w-full max-w-lg rounded-xl shadow-2xl p-6 md:p-8 relative">
+        <button 
+          onClick={onClose}
+          className="absolute top-4 right-4 text-secondary hover:text-on-surface"
+        >
+          <span className="material-symbols-outlined">close</span>
+        </button>
+        
+        <h2 className="text-2xl font-display font-bold mb-2">Solicitar Devolución</h2>
+        <p className="text-secondary text-sm mb-6">Pedido #{orderId}</p>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+          <div>
+            <label className="block text-sm font-semibold mb-2">¿Cuál es el motivo?</label>
+            <textarea
+              {...register('reason')}
+              className="w-full bg-surface-container/30 border border-outline-variant/50 rounded-lg p-3 text-sm focus:border-primary outline-none transition-colors min-h-[100px]"
+              placeholder="Explícanos por qué deseas devolver o cambiar el producto..."
+            />
+            {errors.reason && <p className="text-error text-xs mt-1">{errors.reason.message}</p>}
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold mb-2">Solución preferida</label>
+            <div className="flex gap-4">
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="radio" value="CAMBIO" {...register('preferredSolution')} className="accent-primary" />
+                Cambio de producto
+              </label>
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="radio" value="REEMBOLSO" {...register('preferredSolution')} className="accent-primary" />
+                Reembolso (Dinero)
+              </label>
+            </div>
+            {errors.preferredSolution && <p className="text-error text-xs mt-1">{errors.preferredSolution.message}</p>}
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold mb-2">Foto de evidencia (Opcional)</label>
+            <input 
+              type="file" 
+              accept="image/*"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+            />
+            <p className="text-xs text-secondary mt-1">Puedes subir una foto del producto (máx. 5MB).</p>
+          </div>
+
+          {errorMsg && (
+            <div className="bg-error/10 text-error p-3 rounded text-sm text-center">
+              {errorMsg}
+            </div>
+          )}
+
+          <div className="mt-4 flex gap-3 justify-end">
+            <button 
+              type="button" 
+              onClick={onClose}
+              className="px-5 py-2 rounded font-semibold text-secondary hover:bg-surface-container transition-colors"
+            >
+              Cancelar
+            </button>
+            <button 
+              type="submit" 
+              disabled={isSubmitting || isUploading}
+              className="px-5 py-2 rounded font-semibold bg-primary text-on-primary hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+            >
+              {isUploading ? 'Subiendo foto...' : isSubmitting ? 'Enviando...' : 'Enviar Solicitud'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
