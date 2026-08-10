@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useCreateTicketMutation } from '../../../entities/ticket/api/ticketApi';
-import { uploadImageToCloudinary } from '../../../shared/api/cloudinary';
+import { useUploadImageMutation } from '../../../shared/api/uploadApi';
 import type { PreferredSolution } from '../../../entities/ticket/model/types';
 
 const ticketSchema = z.object({
@@ -22,6 +22,7 @@ interface CreateTicketModalProps {
 
 export function CreateTicketModal({ orderId, isOpen, onClose, onSuccess }: CreateTicketModalProps) {
   const [createTicket] = useCreateTicketMutation();
+  const [uploadImage] = useUploadImageMutation();
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -47,7 +48,8 @@ export function CreateTicketModal({ orderId, isOpen, onClose, onSuccess }: Creat
       let evidenceUrl = '';
       if (file) {
         setIsUploading(true);
-        evidenceUrl = await uploadImageToCloudinary(file);
+        const res = await uploadImage(file).unwrap();
+        evidenceUrl = res.data.url;
         setIsUploading(false);
       }
 

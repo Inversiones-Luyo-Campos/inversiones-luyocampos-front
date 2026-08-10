@@ -4,9 +4,12 @@ import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
 import { ProfileSidebar } from '../../../widgets/profile/ui/ProfileSidebar';
 import { useGetMyTicketsQuery } from '../../../entities/ticket/api/ticketApi';
+import { MyTicketDetailModal } from '../../../features/returns/ui/MyTicketDetailModal';
+import type { Ticket } from '../../../entities/ticket/model/types';
 
 export function MyReturnsPage() {
   const [page, setPage] = useState(1);
+  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const limit = 10;
   
   const { data, isLoading } = useGetMyTicketsQuery({ page, limit });
@@ -70,11 +73,20 @@ export function MyReturnsPage() {
                     </div>
 
                     {ticket.status === 'REJECTED' && ticket.adminRejectionReason && (
-                      <div className="bg-error/10 p-4 rounded-lg max-w-sm">
+                      <div className="bg-error/10 p-4 rounded-lg max-w-sm mt-4 md:mt-0">
                         <p className="text-xs font-bold text-error uppercase mb-1">Motivo de rechazo:</p>
                         <p className="text-sm text-error">{ticket.adminRejectionReason}</p>
                       </div>
                     )}
+
+                    <div className="mt-4 md:mt-0 md:ml-auto">
+                      <button
+                        onClick={() => setSelectedTicket(ticket)}
+                        className="px-4 py-2 bg-primary/10 text-primary font-bold text-sm rounded hover:bg-primary/20 transition-colors w-full md:w-auto"
+                      >
+                        Ver Detalle y Chat
+                      </button>
+                    </div>
                   </div>
                 ))}
                 
@@ -111,6 +123,11 @@ export function MyReturnsPage() {
       </main>
       
       <Footer />
+
+      <MyTicketDetailModal 
+        ticket={selectedTicket} 
+        onClose={() => setSelectedTicket(null)} 
+      />
     </div>
   );
 }

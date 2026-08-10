@@ -27,6 +27,14 @@ export interface Ticket {
   };
 }
 
+export interface TicketMessage {
+  id: number;
+  ticketId: number;
+  userId: number;
+  message: string;
+  createdAt: string;
+}
+
 export interface CreateTicketPayload {
   orderId: number;
   reason: string;

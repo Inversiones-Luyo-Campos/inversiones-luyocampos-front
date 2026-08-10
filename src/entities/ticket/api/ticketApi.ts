@@ -4,7 +4,8 @@ import type {
   Ticket, 
   PaginatedResult, 
   CreateTicketPayload, 
-  UpdateTicketStatusPayload 
+  UpdateTicketStatusPayload,
+  TicketMessage
 } from '../model/types';
 
 interface TicketResponseWrapper<T> {
@@ -17,7 +18,7 @@ interface TicketResponseWrapper<T> {
 export const ticketApi = createApi({
   reducerPath: 'ticketApi',
   baseQuery,
-  tagTypes: ['Ticket', 'Order'],
+  tagTypes: ['Ticket', 'Order', 'TicketMessage'],
   endpoints: (builder) => ({
     createTicket: builder.mutation<unknown, CreateTicketPayload>({
       query: (body) => ({
@@ -70,6 +71,52 @@ export const ticketApi = createApi({
       }),
       invalidatesTags: ['Ticket', 'Order'],
     }),
+
+    getAdminTicketMessages: builder.query<TicketMessage[], number>({
+      query: (id) => `/admin/tickets/${id}/messages`,
+      providesTags: (result, error, id) => [{ type: 'TicketMessage', id }],
+      transformResponse: (response: unknown) => {
+        const res = response as TicketResponseWrapper<TicketMessage[]>;
+        const data = res.data;
+        if (Array.isArray(data)) return data;
+        if (data && typeof data === 'object' && 'data' in data && Array.isArray((data as Record<string, unknown>).data)) {
+          return (data as Record<string, unknown>).data as TicketMessage[];
+        }
+        return [];
+      },
+    }),
+
+    sendAdminTicketMessage: builder.mutation<unknown, { id: number; message: string }>({
+      query: ({ id, message }) => ({
+        url: `/admin/tickets/${id}/messages`,
+        method: 'POST',
+        body: { message },
+      }),
+      invalidatesTags: (result, error, { id }) => [{ type: 'TicketMessage', id }],
+    }),
+
+    getMyTicketMessages: builder.query<TicketMessage[], number>({
+      query: (id) => `/profile/tickets/${id}/messages`,
+      providesTags: (result, error, id) => [{ type: 'TicketMessage', id }],
+      transformResponse: (response: unknown) => {
+        const res = response as TicketResponseWrapper<TicketMessage[]>;
+        const data = res.data;
+        if (Array.isArray(data)) return data;
+        if (data && typeof data === 'object' && 'data' in data && Array.isArray((data as Record<string, unknown>).data)) {
+          return (data as Record<string, unknown>).data as TicketMessage[];
+        }
+        return [];
+      },
+    }),
+
+    sendMyTicketMessage: builder.mutation<unknown, { id: number; message: string }>({
+      query: ({ id, message }) => ({
+        url: `/profile/tickets/${id}/messages`,
+        method: 'POST',
+        body: { message },
+      }),
+      invalidatesTags: (result, error, { id }) => [{ type: 'TicketMessage', id }],
+    }),
   }),
 });
 
@@ -78,4 +125,8 @@ export const {
   useGetMyTicketsQuery,
   useGetAllAdminTicketsQuery,
   useUpdateTicketStatusMutation,
+  useGetAdminTicketMessagesQuery,
+  useSendAdminTicketMessageMutation,
+  useGetMyTicketMessagesQuery,
+  useSendMyTicketMessageMutation,
 } = ticketApi;
