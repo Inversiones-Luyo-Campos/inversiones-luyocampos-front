@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import type { TicketMessage } from '../../../entities/ticket/model/types';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../../app/store';
+import { useGetProfileQuery } from '../../../entities/profile/api/profileApi';
 
 interface TicketChatProps {
   messages: TicketMessage[];
@@ -13,18 +14,10 @@ export function TicketChat({ messages, onSendMessage, isLoading }: TicketChatPro
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
-  const token = useSelector((state: RootState) => state.auth.token);
   const role = useSelector((state: RootState) => state.auth.role);
   
-  let myUserId: number | undefined;
-  if (token) {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      myUserId = payload.sub || payload.id;
-    } catch (e) {
-      console.error('Error decoding token', e);
-    }
-  }
+  const { data: profile } = useGetProfileQuery();
+  const myUserId = profile?.id;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
