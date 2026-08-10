@@ -39,8 +39,8 @@ export const ticketApi = createApi({
       providesTags: ['Ticket'],
       transformResponse: (response: unknown) => {
         const res = response as TicketResponseWrapper<PaginatedResult<Ticket>>;
-        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
-          return (res.data as Record<string, unknown>).data as PaginatedResult<Ticket>;
+        if (res.data && typeof res.data === 'object' && 'data' in res.data) {
+          return (res.data as unknown as Record<string, unknown>).data as PaginatedResult<Ticket>;
         }
         return res.data;
       },
@@ -56,8 +56,8 @@ export const ticketApi = createApi({
       providesTags: ['Ticket'],
       transformResponse: (response: unknown) => {
         const res = response as TicketResponseWrapper<PaginatedResult<Ticket>>;
-        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
-          return (res.data as Record<string, unknown>).data as PaginatedResult<Ticket>;
+        if (res.data && typeof res.data === 'object' && 'data' in res.data) {
+          return (res.data as unknown as Record<string, unknown>).data as PaginatedResult<Ticket>;
         }
         return res.data;
       },
@@ -74,13 +74,13 @@ export const ticketApi = createApi({
 
     getAdminTicketMessages: builder.query<TicketMessage[], number>({
       query: (id) => `/admin/tickets/${id}/messages`,
-      providesTags: (result, error, id) => [{ type: 'TicketMessage', id }],
+      providesTags: (_result, _error, id) => [{ type: 'TicketMessage', id }],
       transformResponse: (response: unknown) => {
         const res = response as TicketResponseWrapper<TicketMessage[]>;
         const data = res.data;
         if (Array.isArray(data)) return data;
-        if (data && typeof data === 'object' && 'data' in data && Array.isArray((data as Record<string, unknown>).data)) {
-          return (data as Record<string, unknown>).data as TicketMessage[];
+        if (data && typeof data === 'object' && 'data' in data && Array.isArray((data as unknown as Record<string, unknown>).data)) {
+          return (data as unknown as Record<string, unknown>).data as TicketMessage[];
         }
         return [];
       },
@@ -92,18 +92,18 @@ export const ticketApi = createApi({
         method: 'POST',
         body: { message },
       }),
-      invalidatesTags: (result, error, { id }) => [{ type: 'TicketMessage', id }],
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'TicketMessage', id }],
     }),
 
     getMyTicketMessages: builder.query<TicketMessage[], number>({
       query: (id) => `/profile/tickets/${id}/messages`,
-      providesTags: (result, error, id) => [{ type: 'TicketMessage', id }],
+      providesTags: (_result, _error, id) => [{ type: 'TicketMessage', id }],
       transformResponse: (response: unknown) => {
         const res = response as TicketResponseWrapper<TicketMessage[]>;
         const data = res.data;
         if (Array.isArray(data)) return data;
-        if (data && typeof data === 'object' && 'data' in data && Array.isArray((data as Record<string, unknown>).data)) {
-          return (data as Record<string, unknown>).data as TicketMessage[];
+        if (data && typeof data === 'object' && 'data' in data && Array.isArray((data as unknown as Record<string, unknown>).data)) {
+          return (data as unknown as Record<string, unknown>).data as TicketMessage[];
         }
         return [];
       },
@@ -115,7 +115,7 @@ export const ticketApi = createApi({
         method: 'POST',
         body: { message },
       }),
-      invalidatesTags: (result, error, { id }) => [{ type: 'TicketMessage', id }],
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'TicketMessage', id }],
     }),
   }),
 });
