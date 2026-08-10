@@ -62,6 +62,12 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
               </Link>
             </li>
             <li>
+              <Link to="/admin/devoluciones" className={`flex items-center gap-4 px-6 py-4 transition-all duration-150 font-headline font-medium text-sm ${isActive('/admin/devoluciones') ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white hover:bg-zinc-900'}`}>
+                <span className="material-symbols-outlined">assignment_return</span>
+                DEVOLUCIONES
+              </Link>
+            </li>
+            <li>
               <Link to="/admin/productos" className={`flex items-center gap-4 px-6 py-4 transition-all duration-150 font-headline font-medium text-sm ${isActive('/admin/productos') ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white hover:bg-zinc-900'}`}>
                 <span className="material-symbols-outlined">inventory_2</span>
                 INVENTARIO / STOCK

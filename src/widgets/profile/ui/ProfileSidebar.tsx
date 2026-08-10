@@ -25,6 +25,11 @@ export function ProfileSidebar() {
           <span className="material-symbols-outlined text-[20px]">package_2</span>
           <span className="hover:translate-x-1 transition-transform duration-200">Mis Pedidos</span>
         </a>
+
+        <a className="flex items-center gap-4 text-secondary hover:text-on-surface group transition-all" href="/profile/devoluciones">
+          <span className="material-symbols-outlined text-[20px]">assignment_return</span>
+          <span className="hover:translate-x-1 transition-transform duration-200">Mis Devoluciones</span>
+        </a>
         
         <div className="pt-8 mt-8 border-t border-outline-variant/10">
           <button 

@@ -8,6 +8,8 @@ import { ArrivalsPage } from './pages/ArrivalsPage';
 import { OffersPage } from './pages/OffersPage';
 import { ProfilePage } from './pages/profile/ui/ProfilePage';
 import { MyOrdersPage } from './pages/profile/ui/MyOrdersPage';
+import { MyOrderDetailPage } from './pages/profile/ui/MyOrderDetailPage';
+import { MyReturnsPage } from './pages/profile/ui/MyReturnsPage';
 import { ProductDetailPage } from '@/pages/product-detail/ui/ProductDetailPage';
 import { AdminCreateProductPage } from './pages/admin/ui/AdminCreateProductPage';
 import { AdminProductsPage } from './pages/admin/ui/AdminProductsPage';
@@ -20,6 +22,7 @@ import { AdminReportsPage } from './pages/admin/ui/AdminReportsPage';
 import { AdminAuditLogsPage } from './pages/admin/ui/AdminAuditLogsPage';
 import { AdminPromotionsPage } from './pages/admin/ui/AdminPromotionsPage';
 import { AdminReviewsPage } from './pages/admin/ui/AdminReviewsPage';
+import { AdminTicketsPage } from './pages/admin/ui/AdminTicketsPage';
 import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
 import { FaqPage } from './pages/support/ui/FaqPage';
 import { ContactPage } from './pages/support/ui/ContactPage';
@@ -92,6 +95,22 @@ function App() {
               </ProtectedRoute>
             } 
           />
+          <Route 
+            path="/profile/orders/:id" 
+            element={
+              <ProtectedRoute>
+                <MyOrderDetailPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/profile/devoluciones" 
+            element={
+              <ProtectedRoute>
+                <MyReturnsPage />
+              </ProtectedRoute>
+            } 
+          />
           <Route path="/nosotros" element={<AboutPage />} />
           <Route path="/moda-y-textil" element={<FashionPage />} />
           <Route path="/novedades-e-importaciones" element={<ArrivalsPage />} />
@@ -144,7 +163,15 @@ function App() {
             } 
           />
           <Route 
-            path="/admin/dashboard" 
+            path="/admin/devoluciones" 
+            element={
+              <ProtectedRoute>
+                <AdminTicketsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/dashboard"  
             element={
               <ProtectedRoute>
                 <AdminDashboardPage />

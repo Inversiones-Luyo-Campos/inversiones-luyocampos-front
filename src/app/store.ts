@@ -14,6 +14,8 @@ import { cartApi } from '../entities/sales/cart/api/cartApi';
 import { auditApi } from '../entities/admin-audit/api/auditApi';
 import { brandApi } from '../entities/catalog/brand/api/brandApi';
 import { reviewApi } from '../entities/review/api/reviewApi';
+import { ticketApi } from '../entities/ticket/api/ticketApi';
+import { uploadApi } from '../shared/api/uploadApi';
 import authReducer from '../features/auth/model/authSlice';
 import cartReducer from '../features/cart/model/cartSlice';
 
@@ -34,6 +36,8 @@ export const store = configureStore({
     [auditApi.reducerPath]: auditApi.reducer,
     [brandApi.reducerPath]: brandApi.reducer,
     [reviewApi.reducerPath]: reviewApi.reducer,
+    [ticketApi.reducerPath]: ticketApi.reducer,
+    [uploadApi.reducerPath]: uploadApi.reducer,
     auth: authReducer,
     cart: cartReducer,
   },
@@ -55,6 +59,8 @@ export const store = configureStore({
         auditApi.middleware,
         brandApi.middleware,
         reviewApi.middleware,
+        ticketApi.middleware,
+        uploadApi.middleware,
       ),
 });
 

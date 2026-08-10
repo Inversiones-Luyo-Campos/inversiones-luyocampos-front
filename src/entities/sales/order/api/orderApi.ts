@@ -26,8 +26,8 @@ export const orderApi = createApi({
       providesTags: ['Order'],
       transformResponse: (response: unknown) => {
         const res = response as OrderResponseWrapper<PaginatedResult<Order>>;
-        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
-          return (res.data as Record<string, unknown>).data as PaginatedResult<Order>;
+        if (res.data && typeof res.data === 'object' && 'data' in res.data) {
+          return (res.data as unknown as Record<string, unknown>).data as PaginatedResult<Order>;
         }
         return res.data;
       },
@@ -37,8 +37,8 @@ export const orderApi = createApi({
       providesTags: (_result, _error, id) => [{ type: 'Order', id }],
       transformResponse: (response: unknown) => {
         const res = response as OrderResponseWrapper<Order>;
-        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
-          return (res.data as Record<string, unknown>).data as Order;
+        if (res.data && typeof res.data === 'object' && 'data' in res.data) {
+          return (res.data as unknown as Record<string, unknown>).data as Order;
         }
         return res.data;
       },
@@ -54,8 +54,19 @@ export const orderApi = createApi({
       providesTags: ['Order'],
       transformResponse: (response: unknown) => {
         const res = response as OrderResponseWrapper<PaginatedResult<Order>>;
-        if (res.data && 'data' in (res.data as Record<string, unknown>)) {
-          return (res.data as Record<string, unknown>).data as PaginatedResult<Order>;
+        if (res.data && typeof res.data === 'object' && 'data' in res.data) {
+          return (res.data as unknown as Record<string, unknown>).data as PaginatedResult<Order>;
+        }
+        return res.data;
+      },
+    }),
+    getCustomerOrderById: builder.query<Order, number>({
+      query: (id) => `/profile/orders/${id}`,
+      providesTags: (_result, _error, id) => [{ type: 'Order', id }],
+      transformResponse: (response: unknown) => {
+        const res = response as OrderResponseWrapper<Order>;
+        if (res.data && typeof res.data === 'object' && 'data' in res.data) {
+          return (res.data as unknown as Record<string, unknown>).data as Order;
         }
         return res.data;
       },
@@ -82,6 +93,7 @@ export const {
   useGetOrdersQuery,
   useGetOrderByIdQuery,
   useGetCustomerOrdersQuery,
+  useGetCustomerOrderByIdQuery,
   useUpdateOrderStatusMutation,
   useRefundOrderMutation,
 } = orderApi;
