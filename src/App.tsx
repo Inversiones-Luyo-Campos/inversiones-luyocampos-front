@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from './pages/auth/ui/LoginPage';
 import { RegisterPage } from './pages/auth/ui/RegisterPage';
 import { VerifyCodePage } from './pages/auth/ui/VerifyCodePage';
+import { ForgotPasswordPage } from './pages/auth/ui/ForgotPasswordPage';
 import { HomePage } from './pages/home/ui/HomePage';
 import { FashionPage } from './pages/FashionPage';
 import { ArrivalsPage } from './pages/ArrivalsPage';
@@ -54,6 +55,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/auth/verify" element={<VerifyCodePage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/" element={<HomePage />} />
           <Route 
             path="/carrito" 

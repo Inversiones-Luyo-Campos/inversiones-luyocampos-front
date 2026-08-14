@@ -12,6 +12,7 @@ export interface Ticket {
   adminRejectionReason?: string;
   createdAt: string;
   updatedAt: string;
+  customerId: number;
   
   order?: {
     id: number;
@@ -32,6 +33,7 @@ export interface TicketMessage {
   ticketId: number;
   userId: number;
   message: string;
+  isAdmin: boolean;
   createdAt: string;
 }
 

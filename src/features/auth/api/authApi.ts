@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../shared/api/baseApi';
-import type { RegisterPayload, ValidateCodePayload, LoginPayload, AuthResponse, GenerateCodePayload } from '../model/types';
+import type { RegisterPayload, ValidateCodePayload, LoginPayload, AuthResponse, GenerateCodePayload, RequestPasswordRecoveryPayload, ResetPasswordPayload } from '../model/types';
 
 export const authApi = createApi({
   reducerPath: 'authApi',
@@ -34,6 +34,20 @@ export const authApi = createApi({
         body: payload,
       }),
     }),
+    requestPasswordRecovery: builder.mutation<void, RequestPasswordRecoveryPayload>({
+      query: (payload) => ({
+        url: '/auth/password-recovery/request',
+        method: 'POST',
+        body: payload,
+      }),
+    }),
+    resetPassword: builder.mutation<void, ResetPasswordPayload>({
+      query: (payload) => ({
+        url: '/codes/password-recovery/reset',
+        method: 'POST',
+        body: payload,
+      }),
+    }),
   }),
 });
 
@@ -41,5 +55,7 @@ export const {
   useRegisterUserMutation, 
   useVerifyAccountMutation, 
   useGenerateCodeMutation, 
-  useLoginUserMutation 
+  useLoginUserMutation,
+  useRequestPasswordRecoveryMutation,
+  useResetPasswordMutation
 } = authApi;

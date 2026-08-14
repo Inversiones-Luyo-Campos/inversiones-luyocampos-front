@@ -38,8 +38,12 @@ export function AdminTicketsTable({ data, isLoading, page, setPage, onViewDetail
                 <tr key={ticket.id} className="border-b border-outline-variant/10 hover:bg-surface-container/20 transition-colors">
                   <td className="p-4 text-sm font-semibold">#{ticket.id}</td>
                   <td className="p-4 text-sm">
-                    {ticket.user?.firstName} {ticket.user?.lastName}
-                    <div className="text-xs text-secondary">{ticket.user?.email}</div>
+                    <span className="font-semibold">{ticket.customerId}</span>
+                    {ticket.user && (
+                      <div className="text-xs text-secondary mt-1">
+                        {ticket.user.firstName} {ticket.user.lastName}
+                      </div>
+                    )}
                   </td>
                   <td className="p-4 text-sm">
                     <Link to={`/admin/pedidos/${ticket.orderId}`} className="text-primary hover:underline">

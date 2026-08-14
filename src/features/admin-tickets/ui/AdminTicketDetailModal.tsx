@@ -69,7 +69,10 @@ export function AdminTicketDetailModal({ ticket, onClose, onSuccess }: AdminTick
           <div className="w-full md:w-1/3 flex flex-col gap-4 border-b md:border-b-0 md:border-r border-outline-variant/30 pb-6 md:pb-0 md:pr-6">
             <div>
               <p className="text-xs font-bold text-secondary uppercase mb-1">Cliente:</p>
-              <p className="text-sm">{ticket.user?.firstName} {ticket.user?.lastName} ({ticket.user?.email})</p>
+              <p className="text-sm font-semibold">{ticket.customerId}</p>
+              {ticket.user && (
+                <p className="text-xs text-secondary">{ticket.user.firstName} {ticket.user.lastName} ({ticket.user.email})</p>
+              )}
             </div>
             
             <div>

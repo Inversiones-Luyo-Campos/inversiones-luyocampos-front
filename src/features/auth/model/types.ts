@@ -48,3 +48,13 @@ export interface GenerateCodePayload {
   email: string;
   type: string;
 }
+
+export interface RequestPasswordRecoveryPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  new_password: string;
+  confirm_new_password: string;
+}
