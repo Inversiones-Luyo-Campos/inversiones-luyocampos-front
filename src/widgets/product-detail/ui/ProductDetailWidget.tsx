@@ -133,11 +133,11 @@ export const ProductDetailWidget = ({
             <div className="pt-8 space-y-6">
               <div className="flex items-center gap-6">
                 <div className="flex items-center border border-outline-variant w-fit">
-                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-4 py-3 hover:bg-surface-container-low">-</button>
+                  <button disabled={!selectedVariant || selectedVariant.stock === 0} onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-4 py-3 hover:bg-surface-container-low disabled:opacity-50">-</button>
                   <span className="px-6 py-3 font-medium border-x border-outline-variant">
                     {quantity}
                   </span>
-                  <button onClick={() => setQuantity(selectedVariant ? Math.min(selectedVariant.stock, quantity + 1) : quantity + 1)} className="px-4 py-3 hover:bg-surface-container-low">+</button>
+                  <button disabled={!selectedVariant || selectedVariant.stock === 0 || quantity >= selectedVariant.stock} onClick={() => setQuantity(selectedVariant ? Math.min(selectedVariant.stock, quantity + 1) : quantity + 1)} className="px-4 py-3 hover:bg-surface-container-low disabled:opacity-50">+</button>
                 </div>
                 <span className="text-xs text-secondary italic">
                   Estado:{' '}
@@ -157,7 +157,15 @@ export const ProductDetailWidget = ({
                     : 'bg-[#ff3523] hover:opacity-90 hover:bg-on-secondary-fixed'
                 }`}
               >
-                {isLoading ? 'AGREGANDO...' : isAdded ? '¡AGREGADO AL CARRITO!' : 'AGREGAR AL CARRITO'}
+                {!selectedVariant 
+                  ? 'SELECCIONE UNA OPCIÓN' 
+                  : selectedVariant.stock === 0 
+                    ? 'AGOTADO' 
+                    : isLoading 
+                      ? 'AGREGANDO...' 
+                      : isAdded 
+                        ? '¡AGREGADO AL CARRITO!' 
+                        : 'AGREGAR AL CARRITO'}
               </button>
               {error && (
                 <p className="text-red-500 text-sm font-medium text-center mt-2">

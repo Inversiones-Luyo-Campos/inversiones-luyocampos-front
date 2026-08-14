@@ -1,5 +1,5 @@
 import { FcGoogle } from 'react-icons/fc';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
@@ -13,6 +13,7 @@ import { useLoginUserMutation } from '../api/authApi';
 
 export const LoginForm = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const [loginUser, { isLoading: isPending, isError, error }] = useLoginUserMutation();
 
@@ -58,6 +59,12 @@ export const LoginForm = () => {
 
       <div className="p-8 bg-white shadow-sm lg:p-12">
         <form className="space-y-8" onSubmit={handleSubmit(onSubmit)} noValidate>
+          {location.state?.message && !isError && (
+            <div className="border-[0.125rem] border-green-700 bg-green-50 p-3 text-center text-sm font-bold uppercase text-green-800">
+              {location.state.message}
+            </div>
+          )}
+
           {isError && (
             <div className="border-[0.125rem] border-black bg-white p-3 text-center text-sm font-bold uppercase text-black">
               {((error as unknown) as { data?: { message?: string } })?.data?.message || 'Error de autenticación. Intente de nuevo.'}

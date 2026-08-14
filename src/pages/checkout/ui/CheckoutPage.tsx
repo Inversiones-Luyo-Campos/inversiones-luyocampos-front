@@ -44,6 +44,15 @@ export const CheckoutPage = () => {
     setShippingData(prev => ({ ...prev, [name]: value }));
   };
 
+  const getErrorMessage = () => {
+    if (!error) return null;
+    if (typeof error === 'object' && 'data' in error) {
+      const errorData = error.data as { message?: string };
+      return errorData?.message || 'No se pudo procesar tu compra. Por favor intenta más tarde.';
+    }
+    return 'No se pudo conectar con el servicio de pagos. Por favor intenta más tarde.';
+  };
+
   useEffect(() => {
     if (items.length > 0) {
       checkoutCart(sessionId);
@@ -119,12 +128,12 @@ export const CheckoutPage = () => {
           )}
           
           {error && (
-            <div className="bg-error-container text-on-error-container p-6 rounded-xl border border-error-container mb-6 shadow-sm">
+            <div className="bg-error/10 text-error p-6 rounded-xl border border-error/20 mb-6 shadow-sm">
               <h3 className="font-bold flex items-center gap-2 mb-2">
                 <span className="material-symbols-outlined">error</span>
-                Error al iniciar checkout
+                Error en la compra
               </h3>
-              <p>No se pudo conectar con el servicio de pagos. Por favor intenta más tarde.</p>
+              <p className="text-sm">{getErrorMessage()}</p>
             </div>
           )}
 

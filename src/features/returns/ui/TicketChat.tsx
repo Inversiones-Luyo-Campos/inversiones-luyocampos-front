@@ -1,8 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { TicketMessage } from '../../../entities/ticket/model/types';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../../app/store';
-import { useGetProfileQuery } from '../../../entities/profile/api/profileApi';
+
 
 interface TicketChatProps {
   messages: TicketMessage[];
@@ -13,11 +11,6 @@ interface TicketChatProps {
 export function TicketChat({ messages, onSendMessage, isLoading }: TicketChatProps) {
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
-  const role = useSelector((state: RootState) => state.auth.role);
-  
-  const { data: profile } = useGetProfileQuery();
-  const myUserId = profile?.id;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -45,9 +38,7 @@ export function TicketChat({ messages, onSendMessage, isLoading }: TicketChatPro
           </div>
         ) : (
           messages.map((msg) => {
-            const isMine = msg.userId === myUserId;
-            const isCustomerMessage = role === 'ADMIN' ? !isMine : isMine;
-            const isAdminMessage = !isCustomerMessage;
+            const isAdminMessage = msg.isAdmin;
             
             const avatarLetter = isAdminMessage ? 'S' : 'C';
             const authorName = isAdminMessage ? 'Support Team' : 'Cliente';
