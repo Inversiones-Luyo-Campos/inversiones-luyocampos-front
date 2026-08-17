@@ -5,6 +5,7 @@ import * as z from 'zod';
 import { useCreateTicketMutation } from '../../../entities/ticket/api/ticketApi';
 import { useUploadImageMutation } from '../../../shared/api/uploadApi';
 import type { PreferredSolution } from '../../../entities/ticket/model/types';
+import type { OrderItem } from '../../../entities/sales/order/model/types';
 
 const ticketSchema = z.object({
   reason: z.string().min(10, 'El motivo debe tener al menos 10 caracteres'),
@@ -15,17 +16,19 @@ type TicketFormValues = z.infer<typeof ticketSchema>;
 
 interface CreateTicketModalProps {
   orderId: number;
+  items: OrderItem[];
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function CreateTicketModal({ orderId, isOpen, onClose, onSuccess }: CreateTicketModalProps) {
+export function CreateTicketModal({ orderId, items, isOpen, onClose, onSuccess }: CreateTicketModalProps) {
   const [createTicket] = useCreateTicketMutation();
   const [uploadImage] = useUploadImageMutation();
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [selectedItems, setSelectedItems] = useState<number[]>([]);
 
   const {
     register,
@@ -57,11 +60,13 @@ export function CreateTicketModal({ orderId, isOpen, onClose, onSuccess }: Creat
         orderId,
         reason: data.reason,
         preferredSolution: data.preferredSolution as PreferredSolution,
-        evidenceUrl: evidenceUrl || undefined, // Mandar undefined si no hay foto
+        evidenceUrl: evidenceUrl || undefined,
+        returnedItemIds: selectedItems.length > 0 ? selectedItems : undefined,
       }).unwrap();
 
       reset();
       setFile(null);
+      setSelectedItems([]);
       onSuccess();
     } catch (err: unknown) {
       setIsUploading(false);
@@ -84,6 +89,29 @@ export function CreateTicketModal({ orderId, isOpen, onClose, onSuccess }: Creat
         <p className="text-secondary text-sm mb-6">Pedido #{orderId}</p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+          
+          <div>
+            <label className="block text-sm font-semibold mb-2">Productos a devolver (Opcional)</label>
+            <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
+              {items.map(item => (
+                <label key={item.id} className="flex items-center gap-3 p-3 border border-outline-variant/30 rounded-lg cursor-pointer hover:bg-surface-container/30 transition-colors">
+                  <input 
+                    type="checkbox" 
+                    className="w-4 h-4 accent-primary" 
+                    checked={selectedItems.includes(item.productId)} 
+                    onChange={() => {
+                      setSelectedItems(prev => prev.includes(item.productId) ? prev.filter(id => id !== item.productId) : [...prev, item.productId]);
+                    }} 
+                  />
+                  <div className="flex-1 text-sm">
+                    <p className="font-semibold">{item.variantSku}</p>
+                    <p className="text-secondary text-xs">Cant: {item.quantity}</p>
+                  </div>
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-secondary mt-2">* Si no seleccionas ninguno, se solicitará devolver toda la orden.</p>
+          </div>
           <div>
             <label className="block text-sm font-semibold mb-2">¿Cuál es el motivo?</label>
             <textarea

@@ -1,15 +1,12 @@
 import { useState } from 'react';
 import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { clearCart } from '../../../features/cart/model/cartSlice';
-import { RootState } from '../../../app/store';
 
-export const CheckoutForm = () => {
+export const CheckoutForm = ({ finalTotal }: { finalTotal: number }) => {
   const stripe = useStripe();
   const elements = useElements();
   const dispatch = useDispatch();
-  const { items } = useSelector((state: RootState) => state.cart);
-  const total = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -65,7 +62,7 @@ export const CheckoutForm = () => {
         <div className="border-t border-outline-variant/30 pt-8 mb-8">
           <div className="flex justify-between items-baseline mb-8">
             <span className="text-xs uppercase tracking-widest text-secondary font-semibold">Total a pagar</span>
-            <span className="text-3xl font-serif font-bold text-primary">S/ {total.toFixed(2)}</span>
+            <span className="text-3xl font-serif font-bold text-primary">S/ {finalTotal.toFixed(2)}</span>
           </div>
           
           <button 

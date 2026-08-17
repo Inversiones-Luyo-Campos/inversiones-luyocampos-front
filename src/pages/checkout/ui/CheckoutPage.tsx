@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { useCheckoutCartMutation } from '../../../entities/sales/cart/api/cartApi';
+import { useCheckoutCartMutation, usePreviewCartMutation } from '../../../entities/sales/cart/api/cartApi';
 import { useGetProfileQuery } from '../../../entities/profile/api/profileApi';
 import { CheckoutForm } from './CheckoutForm';
 import { useNavigate } from 'react-router-dom';
@@ -15,8 +15,24 @@ const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY || 'pk_t
 export const CheckoutPage = () => {
   const { items, sessionId } = useSelector((state: RootState) => state.cart);
   const [checkoutCart, { data, isLoading, error }] = useCheckoutCartMutation();
+  const [previewCart, { data: previewData }] = usePreviewCartMutation();
   const { data: profile } = useGetProfileQuery();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (items.length > 0) {
+      previewCart({
+        items: items.map(item => ({
+          productId: item.productId,
+          variantSku: item.variantSku,
+          quantity: item.quantity,
+          unitPrice: item.price
+        }))
+      });
+    }
+  }, [items, previewCart]);
+
+  const finalTotal = previewData ? previewData.finalTotal : items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   const [shippingData, setShippingData] = useState({
     name: '',
@@ -148,7 +164,7 @@ export const CheckoutPage = () => {
                 }
               }}
             >
-              <CheckoutForm />
+              <CheckoutForm finalTotal={finalTotal} />
             </Elements>
           )}
         </div>

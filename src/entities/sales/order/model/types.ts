@@ -7,6 +7,9 @@ export interface OrderItem {
   variantSku: string;
   quantity: number;
   unitPrice: number;
+  originalUnitPrice?: number;
+  discountAmount?: number;
+  promotionNames?: string[];
 }
 
 export interface Order {
