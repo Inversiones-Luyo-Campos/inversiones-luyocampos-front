@@ -42,6 +42,7 @@ export interface CreateTicketPayload {
   reason: string;
   preferredSolution: PreferredSolution;
   evidenceUrl?: string;
+  returnedItemIds?: number[];
 }
 
 export interface UpdateTicketStatusPayload {

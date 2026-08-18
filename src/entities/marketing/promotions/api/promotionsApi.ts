@@ -13,6 +13,8 @@ export type PromotionTargetType = typeof PromotionTargetType[keyof typeof Promot
 export const DiscountType = {
   PERCENTAGE: 'PERCENTAGE',
   FIXED_AMOUNT: 'FIXED_AMOUNT',
+  N_X_M: 'N_X_M',
+  BOGO: 'BOGO',
 } as const;
 
 export type DiscountType = typeof DiscountType[keyof typeof DiscountType];
@@ -23,6 +25,8 @@ export interface Promotion {
   description: string;
   discountType: DiscountType;
   discountValue: number;
+  requiredQuantity?: number;
+  rewardQuantity?: number;
   startDate: string;
   endDate: string;
   targetType: PromotionTargetType;
@@ -37,6 +41,8 @@ export interface CreatePromotionPayload {
   description: string;
   discountType: DiscountType;
   discountValue: number;
+  requiredQuantity?: number;
+  rewardQuantity?: number;
   startDate: string;
   endDate: string;
   targetType: PromotionTargetType;
@@ -48,6 +54,8 @@ export interface UpdatePromotionPayload {
   description?: string;
   discountType?: DiscountType;
   discountValue?: number;
+  requiredQuantity?: number;
+  rewardQuantity?: number;
   startDate?: string;
   endDate?: string;
   isActive?: boolean;

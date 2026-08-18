@@ -7,6 +7,9 @@ export interface CartItem {
   price: number;
   quantity: number;
   imageUrl: string;
+  originalPrice?: number;
+  discountAmount?: number;
+  promotionNames?: string[];
 }
 
 interface CartState {

@@ -43,6 +43,8 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
     endDate: string;
     targetType: PromotionTargetType;
     targetIds: string;
+    requiredQuantity: string;
+    rewardQuantity: string;
   }>({
     name: editingPromotion?.name || '',
     description: editingPromotion?.description || '',
@@ -52,6 +54,8 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
     endDate: editingPromotion ? editingPromotion.endDate.substring(0, 16) : '',
     targetType: editingPromotion?.targetType || PromotionTargetType.ALL_PRODUCTS,
     targetIds: editingPromotion ? editingPromotion.targetIds.join(', ') : '',
+    requiredQuantity: editingPromotion?.requiredQuantity ? editingPromotion.requiredQuantity.toString() : '',
+    rewardQuantity: editingPromotion?.rewardQuantity ? editingPromotion.rewardQuantity.toString() : '',
   });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [targetSearchTerm, setTargetSearchTerm] = useState('');
@@ -71,6 +75,8 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
         targetIds: formData.targetType === PromotionTargetType.ALL_PRODUCTS 
           ? [] 
           : formData.targetIds.split(',').map(id => Number(id.trim())).filter(id => !isNaN(id)),
+        requiredQuantity: (formData.discountType === DiscountType.N_X_M || formData.discountType === DiscountType.BOGO) ? Number(formData.requiredQuantity) : undefined,
+        rewardQuantity: (formData.discountType === DiscountType.N_X_M || formData.discountType === DiscountType.BOGO) ? Number(formData.rewardQuantity) : undefined,
       };
 
       if (editingPromotion) {
@@ -134,25 +140,68 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
               <select
                 className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
                 value={formData.discountType}
-                onChange={e => setFormData({ ...formData, discountType: e.target.value as DiscountType })}
+                onChange={e => {
+                  const newType = e.target.value as DiscountType;
+                  if (newType === DiscountType.BOGO) {
+                    setFormData({ ...formData, discountType: newType, requiredQuantity: '2', rewardQuantity: '1' });
+                  } else if (newType === DiscountType.N_X_M && formData.discountType === DiscountType.BOGO) {
+                    setFormData({ ...formData, discountType: newType, requiredQuantity: '', rewardQuantity: '' });
+                  } else {
+                    setFormData({ ...formData, discountType: newType });
+                  }
+                }}
               >
                 <option value={DiscountType.PERCENTAGE}>Porcentaje (%)</option>
                 <option value={DiscountType.FIXED_AMOUNT}>Monto Fijo (S/)</option>
+                <option value={DiscountType.N_X_M}>Lleva N Paga M (NxM)</option>
+                <option value={DiscountType.BOGO}>Lleva 2 Paga 1 (BOGO)</option>
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Valor</label>
+              <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Valor / Descuento</label>
               <input
-                required
+                required={formData.discountType !== DiscountType.N_X_M && formData.discountType !== DiscountType.BOGO}
                 type="number"
-                min="0.1"
+                min="0"
                 step="0.1"
                 placeholder={formData.discountType === DiscountType.PERCENTAGE ? 'Ej. 20' : 'Ej. 15.00'}
                 className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
                 value={formData.discountValue}
                 onChange={e => setFormData({ ...formData, discountValue: e.target.value })}
+                disabled={formData.discountType === DiscountType.N_X_M || formData.discountType === DiscountType.BOGO}
               />
             </div>
+
+            {(formData.discountType === DiscountType.N_X_M || formData.discountType === DiscountType.BOGO) && (
+              <>
+                <div>
+                  <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Lleva (Cant. Requerida)</label>
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    placeholder="Ej. 3"
+                    className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black disabled:opacity-50 disabled:bg-surface-container"
+                    value={formData.requiredQuantity}
+                    onChange={e => setFormData({ ...formData, requiredQuantity: e.target.value })}
+                    disabled={formData.discountType === DiscountType.BOGO}
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Regalo (Cant. Descontada)</label>
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    placeholder="Ej. 1"
+                    className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black disabled:opacity-50 disabled:bg-surface-container"
+                    value={formData.rewardQuantity}
+                    onChange={e => setFormData({ ...formData, rewardQuantity: e.target.value })}
+                    disabled={formData.discountType === DiscountType.BOGO}
+                  />
+                </div>
+              </>
+            )}
             <div>
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Inicio</label>
               <input

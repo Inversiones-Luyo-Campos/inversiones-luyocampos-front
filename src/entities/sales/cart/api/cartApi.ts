@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
-import type { CartItemDto, CheckoutResponse } from '../model/cart.types';
+import type { CartItemDto, CheckoutResponse, PreviewCartPayload, PreviewCartResponse } from '../model/cart.types';
 
 export const cartApi = createApi({
   reducerPath: 'cartApi',
@@ -19,7 +19,14 @@ export const cartApi = createApi({
         method: 'POST',
       }),
     }),
+    previewCart: builder.mutation<PreviewCartResponse, PreviewCartPayload>({
+      query: (payload) => ({
+        url: '/cart/preview',
+        method: 'POST',
+        body: payload,
+      }),
+    }),
   }),
 });
 
-export const { useAddToCartMutation, useCheckoutCartMutation } = cartApi;
+export const { useAddToCartMutation, useCheckoutCartMutation, usePreviewCartMutation } = cartApi;

@@ -5,6 +5,7 @@ import { Footer } from '../../../widgets/footer/ui/Footer';
 import { ProfileSidebar } from '../../../widgets/profile/ui/ProfileSidebar';
 import { useGetCustomerOrderByIdQuery } from '../../../entities/sales/order/api/orderApi';
 import { CreateTicketModal } from '../../../features/returns/ui/CreateTicketModal';
+import { CreateReviewModal } from '../../../features/reviews/ui/CreateReviewModal';
 
 export function MyOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -14,6 +15,8 @@ export function MyOrderDetailPage() {
   });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [selectedProductToReview, setSelectedProductToReview] = useState<number | null>(null);
 
   if (isLoading) {
     return (
@@ -69,12 +72,35 @@ export function MyOrderDetailPage() {
                 <h3 className="font-display text-xl font-bold mb-2">Artículos</h3>
                 <div className="border border-outline-variant/30 rounded-lg p-6 flex flex-col gap-6 bg-surface">
                   {order.items?.map((item, idx) => (
-                    <div key={idx} className="flex justify-between items-center border-b border-outline-variant/10 pb-4 last:border-0 last:pb-0">
+                    <div key={idx} className="flex justify-between items-start border-b border-outline-variant/10 pb-4 last:border-0 last:pb-0">
                       <div>
                         <p className="font-semibold">{item.quantity}x Variante: {item.variantSku}</p>
-                        <p className="text-sm text-secondary">S/ {item.unitPrice.toFixed(2)} c/u</p>
+                        {item.promotionNames && item.promotionNames.length > 0 && (
+                          <span className="text-[10px] font-bold text-error uppercase mt-1 bg-error/10 px-2 py-0.5 rounded-sm inline-block mb-1">
+                            {item.promotionNames.join(', ')}
+                          </span>
+                        )}
+                        <p className="text-sm text-secondary mt-1">
+                          S/ {item.unitPrice.toFixed(2)} c/u
+                          {item.discountAmount && item.discountAmount > 0 && item.originalUnitPrice && (
+                            <span className="ml-2 line-through text-xs opacity-60">S/ {item.originalUnitPrice.toFixed(2)}</span>
+                          )}
+                        </p>
                       </div>
-                      <span className="font-bold">S/ {(item.unitPrice * item.quantity).toFixed(2)}</span>
+                      <div className="flex flex-col items-end gap-2">
+                        <span className="font-bold text-lg">S/ {(item.unitPrice * item.quantity).toFixed(2)}</span>
+                        {order.status === 'DELIVERED' && (
+                          <button 
+                            onClick={() => {
+                              setSelectedProductToReview(item.productId);
+                              setIsReviewModalOpen(true);
+                            }}
+                            className="text-[11px] font-bold text-primary underline underline-offset-2 hover:text-primary/70 transition-colors uppercase tracking-widest mt-2"
+                          >
+                            Dejar Reseña
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -142,6 +168,7 @@ export function MyOrderDetailPage() {
 
       <CreateTicketModal 
         orderId={order.id}
+        items={order.items || []}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSuccess={() => {
@@ -149,6 +176,17 @@ export function MyOrderDetailPage() {
           navigate('/profile/devoluciones');
         }}
       />
+
+      {selectedProductToReview && (
+        <CreateReviewModal
+          productId={selectedProductToReview}
+          isOpen={isReviewModalOpen}
+          onClose={() => {
+            setIsReviewModalOpen(false);
+            setSelectedProductToReview(null);
+          }}
+        />
+      )}
     </div>
   );
 }

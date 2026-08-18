@@ -102,7 +102,10 @@ export const AdminPromotionsPage = () => {
                     <p className="text-[10px] text-secondary mt-1">{promo.description}</p>
                   </td>
                   <td className="px-6 py-4 font-mono font-bold text-sm text-[#ff3523]">
-                    {promo.discountType === DiscountType.PERCENTAGE ? `${promo.discountValue}%` : `S/ ${promo.discountValue.toFixed(2)}`}
+                    {promo.discountType === DiscountType.PERCENTAGE && `${promo.discountValue}%`}
+                    {promo.discountType === DiscountType.FIXED_AMOUNT && `S/ ${promo.discountValue.toFixed(2)}`}
+                    {promo.discountType === DiscountType.BOGO && `Lleva 2 Paga 1`}
+                    {promo.discountType === DiscountType.N_X_M && promo.requiredQuantity && promo.rewardQuantity && `Lleva ${promo.requiredQuantity} Paga ${promo.requiredQuantity - promo.rewardQuantity}`}
                   </td>
                   <td className="px-6 py-4 text-xs font-bold text-secondary uppercase">
                     {promo.targetType.replace('_', ' ')}
