@@ -6,15 +6,16 @@ import {
 } from '../../../entities/marketing/coupons/api/couponsApi';
 import { CreateCouponModal } from '../../../features/admin-coupons/ui/CreateCouponModal';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
+import type { Coupon } from '../../../entities/marketing/coupons/model/types';
 
 export const AdminCouponsPage = () => {
   const { data: coupons = [], isLoading } = useGetCouponsQuery();
   const [updateStatus] = useUpdateCouponStatusMutation();
   const [deleteCoupon] = useDeleteCouponMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [couponToEdit, setCouponToEdit] = useState<any>(null);
+  const [couponToEdit, setCouponToEdit] = useState<Coupon | null>(null);
 
-  const handleOpenModal = (coupon?: any) => {
+  const handleOpenModal = (coupon?: Coupon) => {
     setCouponToEdit(coupon || null);
     setIsModalOpen(true);
   };
