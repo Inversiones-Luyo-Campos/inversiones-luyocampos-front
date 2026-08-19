@@ -2,8 +2,7 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
 import type { 
   Coupon, 
-  CreateCouponPayload, 
-  ApplyCouponPayload, 
+  CreateCouponPayload,
   ApplyCouponResponse 
 } from '../model/types';
 
@@ -85,7 +84,7 @@ export const couponsApi = createApi({
       }),
       invalidatesTags: ['Coupons'],
     }),
-    applyCoupon: builder.mutation<ApplyCouponResponse, ApplyCouponPayload>({
+    applyCoupon: builder.mutation<ApplyCouponResponse, { code: string; cartTotal: number; hasActivePromotions: boolean }>({
       query: (data) => ({
         url: '/coupons/apply',
         method: 'POST',
@@ -93,7 +92,6 @@ export const couponsApi = createApi({
           code: data.code,
           cart_total: data.cartTotal,
           has_active_promotions: data.hasActivePromotions,
-          customer_id: data.customerId,
         },
       }),
       transformResponse: (response: { data?: ApplyCouponResponse } | ApplyCouponResponse) => {

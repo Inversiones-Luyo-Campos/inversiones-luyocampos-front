@@ -31,7 +31,6 @@ export interface ApplyCouponPayload {
   code: string;
   cartTotal: number;
   hasActivePromotions: boolean;
-  customerId?: number | string;
 }
 
 export interface ApplyCouponResponse {

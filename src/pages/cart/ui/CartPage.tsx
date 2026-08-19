@@ -66,29 +66,11 @@ export const CartPage = () => {
   const handleApplyCoupon = async () => {
     try {
       setCouponError(null);
-      // Extraer ID del token
-      const token = sessionStorage.getItem('access_token');
-      let customerId: number | undefined;
-      
-      if (token) {
-        try {
-          const payload = JSON.parse(atob(token.split('.')[1]));
-          customerId = payload.sub;
-        } catch (e) {
-          console.error("Error decoding token", e);
-        }
-      }
-
-      if (!customerId) {
-        setCouponError('Debes iniciar sesión para utilizar este cupón.');
-        return;
-      }
 
       const res = await applyCoupon({
         code: couponCode,
         cartTotal: subtotal - totalDiscount,
         hasActivePromotions: totalDiscount > 0,
-        customerId,
       }).unwrap();
       setAppliedCoupon(res);
     } catch (err: unknown) {
