@@ -1,11 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../../app/store';
 import { removeItem, updateQuantity } from '../../../features/cart/model/cartSlice';
 import { usePreviewCartMutation } from '../../../entities/sales/cart/api/cartApi';
+import { useApplyCouponMutation } from '../../../entities/marketing/coupons/api/couponsApi';
+import type { ApplyCouponResponse } from '../../../entities/marketing/coupons/model/types';
 import { useNavigate, Link } from 'react-router-dom';
 import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
+import { useGetProfileQuery } from '../../../entities/profile/api/profileApi';
 
 export const CartPage = () => {
   const { items } = useSelector((state: RootState) => state.cart);
@@ -13,6 +16,12 @@ export const CartPage = () => {
   const navigate = useNavigate();
 
   const [previewCart, { data: previewData, isLoading: isPreviewLoading }] = usePreviewCartMutation();
+  const [applyCoupon, { isLoading: isApplying }] = useApplyCouponMutation();
+  const { data: profile } = useGetProfileQuery();
+  
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<ApplyCouponResponse | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -53,7 +62,49 @@ export const CartPage = () => {
 
   const subtotal = previewData ? previewData.subtotal : items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const totalDiscount = previewData ? previewData.totalDiscount : 0;
-  const finalTotal = previewData ? previewData.finalTotal : items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  
+  const handleApplyCoupon = async () => {
+    try {
+      setCouponError(null);
+      // Extraer ID del token
+      const token = sessionStorage.getItem('access_token');
+      let customerId: number | undefined;
+      
+      if (token) {
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          customerId = payload.sub;
+        } catch (e) {
+          console.error("Error decoding token", e);
+        }
+      }
+
+      if (!customerId) {
+        setCouponError('Debes iniciar sesión para utilizar este cupón.');
+        return;
+      }
+
+      const res = await applyCoupon({
+        code: couponCode,
+        cartTotal: subtotal - totalDiscount,
+        hasActivePromotions: totalDiscount > 0,
+        customerId,
+      }).unwrap();
+      setAppliedCoupon(res);
+    } catch (err: unknown) {
+      const error = err as { data?: { message?: string } };
+      setCouponError(error.data?.message || 'Código de cupón inválido');
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode('');
+    setCouponError(null);
+  };
+
+  const couponDiscount = appliedCoupon ? appliedCoupon.finalDiscount : 0;
+  const finalTotal = Math.max(0, (previewData ? previewData.finalTotal : items.reduce((acc, item) => acc + item.price * item.quantity, 0)) - couponDiscount);
   const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
@@ -161,6 +212,45 @@ export const CartPage = () => {
             <div className="bg-surface-container-low border border-outline-variant/20 p-8 md:p-10 space-y-8 shadow-[0_4px_24px_rgba(0,0,0,0.02)] rounded-lg">
               <h3 className="text-2xl font-serif text-primary">RESUMEN DEL PEDIDO</h3>
               
+              <div className="pt-2 pb-6 border-b border-outline-variant/40">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-primary mb-3">¿Tienes un código de descuento?</p>
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    placeholder="Ej. VERANO20" 
+                    className="flex-1 bg-surface-container-lowest border border-outline-variant/30 p-3 text-sm focus:outline-none focus:border-black rounded-sm uppercase placeholder:normal-case"
+                    disabled={!!appliedCoupon || isApplying}
+                  />
+                  {!appliedCoupon ? (
+                    <button 
+                      onClick={handleApplyCoupon}
+                      disabled={!couponCode || isApplying}
+                      className="bg-black text-white px-5 py-2 font-bold text-[11px] tracking-widest uppercase hover:opacity-90 disabled:opacity-50 transition-colors rounded-sm"
+                    >
+                      {isApplying ? '...' : 'APLICAR'}
+                    </button>
+                  ) : (
+                    <button 
+                      onClick={handleRemoveCoupon}
+                      className="bg-error/10 text-error px-5 py-2 font-bold text-[11px] tracking-widest uppercase hover:bg-error/20 transition-colors rounded-sm"
+                    >
+                      QUITAR
+                    </button>
+                  )}
+                </div>
+                {couponError && (
+                  <p className="text-error text-xs mt-2 font-medium">
+                    {couponError}{' '}
+                    {!profile && couponError.includes('iniciar sesión') && (
+                      <Link to="/login" className="underline hover:text-error/80 ml-1">Iniciar sesión</Link>
+                    )}
+                  </p>
+                )}
+                {appliedCoupon && <p className="text-green-600 text-xs mt-2 font-medium">Cupón {appliedCoupon.coupon.code} aplicado con éxito.</p>}
+              </div>
+
               <div className="space-y-4 text-secondary">
                 <div className="flex justify-between items-center">
                   <span className="text-sm uppercase tracking-wider">Subtotal ({totalItems} artículos)</span>
@@ -168,8 +258,14 @@ export const CartPage = () => {
                 </div>
                 {totalDiscount > 0 && (
                   <div className="flex justify-between items-center text-error">
-                    <span className="text-sm uppercase tracking-wider font-bold">Descuentos Aplicados</span>
+                    <span className="text-sm uppercase tracking-wider font-bold">Promociones</span>
                     <span className="font-bold">- S/ {totalDiscount.toFixed(2)}</span>
+                  </div>
+                )}
+                {couponDiscount > 0 && (
+                  <div className="flex justify-between items-center text-green-600">
+                    <span className="text-sm uppercase tracking-wider font-bold">Cupón Extra</span>
+                    <span className="font-bold">- S/ {couponDiscount.toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-center">
@@ -186,7 +282,7 @@ export const CartPage = () => {
               </div>
               
               <button 
-                onClick={() => navigate('/checkout')}
+                onClick={() => navigate('/checkout', { state: { couponCode: appliedCoupon?.coupon.code, couponDiscount } })}
                 className="w-full bg-on-primary-container text-white py-5 rounded-md font-bold text-sm tracking-[0.2em] uppercase hover:opacity-90 transition-all active:scale-[0.98] shadow-lg shadow-on-primary-container/20 flex justify-center items-center gap-2"
               >
                 PROCEDER AL PAGO <span className="material-symbols-outlined text-[18px]">arrow_forward</span>

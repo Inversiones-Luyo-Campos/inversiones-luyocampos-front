@@ -11,6 +11,7 @@ import { reportsApi } from '../entities/analytics/reports/api/reportsApi';
 import { inventoryApi } from '../entities/catalog/inventory/api/inventoryApi';
 import { promotionsApi } from '../entities/marketing/promotions/api/promotionsApi';
 import { cartApi } from '../entities/sales/cart/api/cartApi';
+import { couponsApi } from '../entities/marketing/coupons/api/couponsApi';
 import { auditApi } from '../entities/admin-audit/api/auditApi';
 import { brandApi } from '../entities/catalog/brand/api/brandApi';
 import { reviewApi } from '../entities/review/api/reviewApi';
@@ -33,6 +34,7 @@ export const store = configureStore({
     [inventoryApi.reducerPath]: inventoryApi.reducer,
     [promotionsApi.reducerPath]: promotionsApi.reducer,
     [cartApi.reducerPath]: cartApi.reducer,
+    [couponsApi.reducerPath]: couponsApi.reducer,
     [auditApi.reducerPath]: auditApi.reducer,
     [brandApi.reducerPath]: brandApi.reducer,
     [reviewApi.reducerPath]: reviewApi.reducer,
@@ -56,6 +58,7 @@ export const store = configureStore({
         inventoryApi.middleware,
         promotionsApi.middleware,
         cartApi.middleware,
+        couponsApi.middleware,
         auditApi.middleware,
         brandApi.middleware,
         reviewApi.middleware,

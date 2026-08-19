@@ -111,7 +111,13 @@ export const LoginForm = () => {
 
           <AuthDivider />
 
-          <Button type="button" variant="social" fullWidth icon={<FcGoogle size={20} />}>
+          <Button 
+            type="button" 
+            variant="social" 
+            fullWidth 
+            icon={<FcGoogle size={20} />}
+            onClick={() => window.location.href = `${import.meta.env.VITE_API_URL}/auth/google`}
+          >
             CONTINUAR CON GOOGLE
           </Button>
         </form>

@@ -6,7 +6,7 @@ import { loadStripe } from '@stripe/stripe-js';
 import { useCheckoutCartMutation, usePreviewCartMutation } from '../../../entities/sales/cart/api/cartApi';
 import { useGetProfileQuery } from '../../../entities/profile/api/profileApi';
 import { CheckoutForm } from './CheckoutForm';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
 
@@ -18,6 +18,8 @@ export const CheckoutPage = () => {
   const [previewCart, { data: previewData }] = usePreviewCartMutation();
   const { data: profile } = useGetProfileQuery();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { couponDiscount = 0, couponCode } = location.state || {};
 
   useEffect(() => {
     if (items.length > 0) {
@@ -32,7 +34,7 @@ export const CheckoutPage = () => {
     }
   }, [items, previewCart]);
 
-  const finalTotal = previewData ? previewData.finalTotal : items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const finalTotal = Math.max(0, (previewData ? previewData.finalTotal : items.reduce((acc, item) => acc + item.price * item.quantity, 0)) - couponDiscount);
 
   const [shippingData, setShippingData] = useState({
     name: '',
@@ -71,9 +73,9 @@ export const CheckoutPage = () => {
 
   useEffect(() => {
     if (items.length > 0) {
-      checkoutCart(sessionId);
+      checkoutCart({ sessionId, couponCode }); // Si el backend decide usarlo, lo enviamos.
     }
-  }, [sessionId, items.length, checkoutCart]);
+  }, [sessionId, items.length, checkoutCart, couponCode]);
 
   if (items.length === 0) {
     return (

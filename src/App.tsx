@@ -3,6 +3,7 @@ import { LoginPage } from './pages/auth/ui/LoginPage';
 import { RegisterPage } from './pages/auth/ui/RegisterPage';
 import { VerifyCodePage } from './pages/auth/ui/VerifyCodePage';
 import { ForgotPasswordPage } from './pages/auth/ui/ForgotPasswordPage';
+import { GoogleCallbackPage } from './pages/auth/ui/GoogleCallbackPage';
 import { HomePage } from './pages/home/ui/HomePage';
 import { FashionPage } from './pages/FashionPage';
 import { ArrivalsPage } from './pages/ArrivalsPage';
@@ -22,6 +23,7 @@ import { AdminCustomersPage } from './pages/admin/ui/AdminCustomersPage';
 import { AdminReportsPage } from './pages/admin/ui/AdminReportsPage';
 import { AdminAuditLogsPage } from './pages/admin/ui/AdminAuditLogsPage';
 import { AdminPromotionsPage } from './pages/admin/ui/AdminPromotionsPage';
+import { AdminCouponsPage } from './pages/admin/ui/AdminCouponsPage';
 import { AdminReviewsPage } from './pages/admin/ui/AdminReviewsPage';
 import { AdminTicketsPage } from './pages/admin/ui/AdminTicketsPage';
 import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
@@ -55,6 +57,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/auth/verify" element={<VerifyCodePage />} />
+          <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/" element={<HomePage />} />
           <Route 
@@ -209,6 +212,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminPromotionsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/cupones" 
+            element={
+              <ProtectedRoute>
+                <AdminCouponsPage />
               </ProtectedRoute>
             } 
           />
