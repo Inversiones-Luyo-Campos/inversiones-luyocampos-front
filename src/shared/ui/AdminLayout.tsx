@@ -103,6 +103,12 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
                 PROMOCIONES
               </Link>
             </li>
+            <li>
+              <Link to="/admin/cupones" className={`flex items-center gap-4 px-6 py-4 transition-all duration-150 font-headline font-medium text-sm ${isActive('/admin/cupones') ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white hover:bg-zinc-900'}`}>
+                <span className="material-symbols-outlined">loyalty</span>
+                CUPONES
+              </Link>
+            </li>
           </ul>
         </nav>
         <div className="px-6 mt-auto">
