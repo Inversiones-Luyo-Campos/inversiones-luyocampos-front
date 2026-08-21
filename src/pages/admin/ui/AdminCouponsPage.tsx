@@ -13,12 +13,12 @@ export const AdminCouponsPage = () => {
   const [updateStatus] = useUpdateCouponStatusMutation();
   const [deleteCoupon] = useDeleteCouponMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [couponToEdit, setCouponToEdit] = useState<Coupon | null>(null);
+  const [couponToEdit, setCouponToEdit] = useState<Coupon | undefined>(undefined);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [couponToDelete, setCouponToDelete] = useState<number | null>(null);
 
   const handleOpenModal = (coupon?: Coupon) => {
-    setCouponToEdit(coupon || null);
+    setCouponToEdit(coupon);
     setIsModalOpen(true);
   };
 

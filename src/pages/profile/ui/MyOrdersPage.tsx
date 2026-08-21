@@ -49,7 +49,7 @@ export function MyOrdersPage() {
                     </div>
                     
                     <div className="flex flex-col gap-2">
-                      {order.items.map((item, idx) => (
+                      {order.items?.map((item, idx) => (
                         <div key={idx} className="flex justify-between items-center text-sm">
                           <span className="text-secondary">{item.quantity}x Variante: {item.variantSku}</span>
                           <span className="font-semibold">S/ {(item.unitPrice * item.quantity).toFixed(2)}</span>

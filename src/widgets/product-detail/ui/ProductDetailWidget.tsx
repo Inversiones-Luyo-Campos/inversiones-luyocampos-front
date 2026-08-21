@@ -198,14 +198,14 @@ export const ProductDetailWidget = ({
                 className="w-full py-5 flex justify-between items-center text-left"
               >
                 <span className="text-xs font-bold tracking-[0.1em] text-primary uppercase">
-                  OPINIONES DE CLIENTES {product.reviewsCount ? `(${product.reviewsCount})` : ''}
+                  OPINIONES DE CLIENTES {'reviewsCount' in product && (product as Product & { reviewsCount?: number }).reviewsCount ? `(${(product as Product & { reviewsCount?: number }).reviewsCount})` : ''}
                 </span>
                 <span className="material-symbols-outlined text-sm">
                   {openAccordion === 'reviews' ? 'remove' : 'add'}
                 </span>
               </button>
               {openAccordion === 'reviews' && (
-                <ProductReviews productId={product.id} />
+                <ProductReviews productId={Number(product.id)} />
               )}
             </div>
           </div>

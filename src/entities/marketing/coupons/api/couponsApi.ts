@@ -21,7 +21,7 @@ export const couponsApi = createApi({
     }),
     getCouponById: builder.query<Coupon, number>({
       query: (id) => `/admin/coupons/${id}`,
-      providesTags: (result, error, id) => [{ type: 'Coupons', id }],
+      providesTags: (_result, _error, id) => [{ type: 'Coupons', id }],
       transformResponse: (response: { data?: Coupon } | Coupon) => {
         return ('data' in response && response.data) ? response.data : (response as Coupon);
       },

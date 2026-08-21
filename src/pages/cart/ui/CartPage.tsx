@@ -96,13 +96,13 @@ export const CartPage = () => {
       <div className="flex flex-col lg:flex-row gap-16 items-start">
         
         {/* Left Column: Items (65%) */}
-        <section className="w-full lg:w-[65%] space-y-12">
+        <section className={`w-full ${items.length === 0 ? '' : 'lg:w-[65%]'} space-y-12`}>
           <header className="border-b border-outline-variant/20 pb-8">
             <h1 className="text-4xl md:text-5xl font-serif text-primary tracking-tight">CARRITO DE COMPRAS</h1>
           </header>
           
           {items.length === 0 ? (
-            <div className="text-center py-20 bg-surface-container-lowest rounded-xl border border-outline-variant/20">
+            <div className="max-w-3xl mx-auto text-center py-20 bg-surface-container-lowest rounded-xl border border-outline-variant/20">
               <span className="material-symbols-outlined text-6xl text-secondary mb-4 opacity-50" style={{ fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>shopping_cart</span>
               <h2 className="text-xl font-medium text-primary mb-6">Tu carrito está vacío</h2>
               <button 
