@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { useGetProfileQuery } from '@/entities/profile/api/profileApi';
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -8,9 +9,16 @@ interface AdminLayoutProps {
 export const AdminLayout = ({ children }: AdminLayoutProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { data: profile } = useGetProfileQuery();
+
+  const displayName = profile
+    ? (profile.fullName || `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || profile.email).toUpperCase()
+    : 'CARGANDO...';
 
   const handleLogout = () => {
     sessionStorage.removeItem('access_token');
+    sessionStorage.removeItem('user_role');
+    sessionStorage.removeItem('refresh_token');
     navigate('/login');
   };
 
@@ -31,7 +39,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
               <span className="material-symbols-outlined text-primary">account_circle</span>
             </div>
             <div className="flex flex-col">
-              <span className="font-headline font-bold text-sm tracking-tight uppercase">HÉCTOR LUYO</span>
+              <span className="font-headline font-bold text-sm tracking-tight uppercase">{displayName}</span>
               <button onClick={handleLogout} className="text-[10px] font-label text-outline flex items-center gap-1 hover:text-primary transition-colors uppercase text-left">
                 CERRAR SESIÓN 
                 <span className="material-symbols-outlined text-xs">logout</span>
