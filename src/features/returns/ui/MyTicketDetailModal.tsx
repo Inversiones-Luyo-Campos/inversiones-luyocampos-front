@@ -1,6 +1,7 @@
 import { useGetMyTicketMessagesQuery, useSendMyTicketMessageMutation } from '../../../entities/ticket/api/ticketApi';
 import type { Ticket } from '../../../entities/ticket/model/types';
 import { TicketChat } from './TicketChat';
+import { TICKET_STATUS_MAPPER } from '../../../entities/ticket/model/constants';
 
 interface MyTicketDetailModalProps {
   ticket: Ticket | null;
@@ -42,7 +43,7 @@ export function MyTicketDetailModal({ ticket, onClose }: MyTicketDetailModalProp
                 ticket.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
                 'bg-yellow-100 text-yellow-800'
               }`}>
-                {ticket.status}
+                {TICKET_STATUS_MAPPER[ticket.status] || ticket.status}
               </span>
             </div>
 

@@ -23,8 +23,12 @@ export const customerApi = createApi({
         return `/admin/customers?${queryParams.toString()}`;
       },
       providesTags: ['Customer'],
-      transformResponse: (response: ApiResponseWrapper<PaginatedResult<Customer>>) => {
-        return response.data;
+      transformResponse: (response: unknown) => {
+        const res = response as ApiResponseWrapper<PaginatedResult<Customer>>;
+        if (res.data && typeof res.data === 'object' && 'data' in res.data) {
+          return (res.data as unknown as Record<string, unknown>).data as PaginatedResult<Customer>;
+        }
+        return res.data as PaginatedResult<Customer>;
       },
     }),
   }),

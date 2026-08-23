@@ -4,7 +4,7 @@ export interface Customer {
   firstName?: string;
   lastName?: string;
   phone?: string;
-  createdAt: string;
+  registeredAt: string;
   ordersCount: number;
   totalSpent: number;
 }
