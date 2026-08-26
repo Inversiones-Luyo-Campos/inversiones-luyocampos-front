@@ -6,6 +6,7 @@ import {
   useMarkAllAsReadMutation 
 } from '../../entities/admin/notifications/api/notificationsApi';
 import { useState, useRef, useEffect } from 'react';
+import { useGetProfileQuery } from '@/entities/profile/api/profileApi';
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -17,6 +18,11 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
+
+  const { data: profile } = useGetProfileQuery();
+  const displayName = profile
+    ? (profile.fullName || `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || profile.email).toUpperCase()
+    : 'CARGANDO...';
 
   const { data: notifications, refetch } = useGetNotificationsQuery();
   const [markAsRead] = useMarkAsReadMutation();
@@ -48,6 +54,8 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
 
   const handleLogout = () => {
     sessionStorage.removeItem('access_token');
+    sessionStorage.removeItem('user_role');
+    sessionStorage.removeItem('refresh_token');
     navigate('/login');
   };
 
@@ -77,7 +85,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
               <span className="material-symbols-outlined text-primary">account_circle</span>
             </div>
             <div className="hidden md:flex flex-col">
-              <span className="font-headline font-bold text-sm tracking-tight uppercase">HÉCTOR LUYO</span>
+              <span className="font-headline font-bold text-sm tracking-tight uppercase">{displayName}</span>
               <button onClick={handleLogout} className="text-[10px] font-label text-outline flex items-center gap-1 hover:text-primary transition-colors uppercase text-left">
                 CERRAR SESIÓN 
                 <span className="material-symbols-outlined text-xs">logout</span>

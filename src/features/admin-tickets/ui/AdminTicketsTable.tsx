@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Ticket, PaginatedResult } from '../../../entities/ticket/model/types';
+import { TICKET_STATUS_MAPPER } from '../../../entities/ticket/model/constants';
 
 interface AdminTicketsTableProps {
   data: PaginatedResult<Ticket> | undefined;
@@ -53,7 +54,7 @@ export function AdminTicketsTable({ data, isLoading, page, setPage, onViewDetail
                       ticket.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
                       'bg-yellow-100 text-yellow-800'
                     }`}>
-                      {ticket.status}
+                      {TICKET_STATUS_MAPPER[ticket.status] || ticket.status}
                     </span>
                   </td>
                   <td className="p-4 text-right">

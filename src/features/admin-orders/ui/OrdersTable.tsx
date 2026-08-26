@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGetOrdersQuery } from '../../../entities/sales/order/api/orderApi';
 import type { OrderStatus } from '../../../entities/sales/order/model/types';
+import { ORDER_STATUS_MAPPER } from '../../../entities/sales/order/model/constants';
 import { Link } from 'react-router-dom';
 
 export const OrdersTable = () => {
@@ -36,15 +37,16 @@ export const OrdersTable = () => {
   };
 
   const getStatusBadge = (status: OrderStatus) => {
+    const text = (ORDER_STATUS_MAPPER[status] || status).toUpperCase();
     switch (status) {
-      case 'PENDING': return <span className="bg-yellow-100 text-yellow-800 px-2 py-1 text-[10px] font-bold tracking-widest">PENDIENTE</span>;
-      case 'PAID': return <span className="bg-blue-100 text-blue-800 px-2 py-1 text-[10px] font-bold tracking-widest">PAGADO</span>;
-      case 'SHIPPED': return <span className="bg-purple-100 text-purple-800 px-2 py-1 text-[10px] font-bold tracking-widest">ENVIADO</span>;
-      case 'DELIVERED': return <span className="bg-green-100 text-green-800 px-2 py-1 text-[10px] font-bold tracking-widest">ENTREGADO</span>;
-      case 'CANCELLED': return <span className="bg-red-100 text-red-800 px-2 py-1 text-[10px] font-bold tracking-widest">CANCELADO</span>;
-      case 'RETURN_REQUESTED': return <span className="bg-orange-100 text-orange-800 px-2 py-1 text-[10px] font-bold tracking-widest">DEV. SOLICITADA</span>;
-      case 'REFUNDED': return <span className="bg-gray-200 text-gray-800 px-2 py-1 text-[10px] font-bold tracking-widest">REEMBOLSADO</span>;
-      default: return <span className="bg-gray-100 text-gray-800 px-2 py-1 text-[10px] font-bold tracking-widest">{status}</span>;
+      case 'PENDING': return <span className="bg-yellow-100 text-yellow-800 px-2 py-1 text-[10px] font-bold tracking-widest">{text}</span>;
+      case 'PAID': return <span className="bg-blue-100 text-blue-800 px-2 py-1 text-[10px] font-bold tracking-widest">{text}</span>;
+      case 'SHIPPED': return <span className="bg-purple-100 text-purple-800 px-2 py-1 text-[10px] font-bold tracking-widest">{text}</span>;
+      case 'DELIVERED': return <span className="bg-green-100 text-green-800 px-2 py-1 text-[10px] font-bold tracking-widest">{text}</span>;
+      case 'CANCELLED': return <span className="bg-red-100 text-red-800 px-2 py-1 text-[10px] font-bold tracking-widest">{text}</span>;
+      case 'RETURN_REQUESTED': return <span className="bg-orange-100 text-orange-800 px-2 py-1 text-[10px] font-bold tracking-widest">{text}</span>;
+      case 'REFUNDED': return <span className="bg-gray-200 text-gray-800 px-2 py-1 text-[10px] font-bold tracking-widest">{text}</span>;
+      default: return <span className="bg-gray-100 text-gray-800 px-2 py-1 text-[10px] font-bold tracking-widest">{text}</span>;
     }
   };
 

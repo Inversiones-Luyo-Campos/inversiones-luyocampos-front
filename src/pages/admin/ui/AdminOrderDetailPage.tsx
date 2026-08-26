@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { useGetOrderByIdQuery, useUpdateOrderStatusMutation, useRefundOrderMutation } from '../../../entities/sales/order/api/orderApi';
 import type { OrderStatus } from '../../../entities/sales/order/model/types';
+import { ORDER_STATUS_MAPPER } from '../../../entities/sales/order/model/constants';
 
 export const AdminOrderDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -80,16 +81,7 @@ export const AdminOrderDetailPage = () => {
   };
 
   const getStatusText = (status: OrderStatus) => {
-    switch (status) {
-      case 'PENDING': return 'PENDIENTE';
-      case 'PAID': return 'PAGADO';
-      case 'SHIPPED': return 'ENVIADO';
-      case 'DELIVERED': return 'ENTREGADO';
-      case 'CANCELLED': return 'CANCELADO';
-      case 'RETURN_REQUESTED': return 'DEV. SOLICITADA';
-      case 'REFUNDED': return 'REEMBOLSADO';
-      default: return status;
-    }
+    return (ORDER_STATUS_MAPPER[status] || status).toUpperCase();
   };
 
   const getAllowedTransitions = (currentStatus: OrderStatus): OrderStatus[] => {

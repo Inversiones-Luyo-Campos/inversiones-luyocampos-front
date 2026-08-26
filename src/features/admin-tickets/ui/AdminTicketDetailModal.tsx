@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Ticket } from '../../../entities/ticket/model/types';
 import { useUpdateTicketStatusMutation, useGetAdminTicketMessagesQuery, useSendAdminTicketMessageMutation } from '../../../entities/ticket/api/ticketApi';
 import { TicketChat } from '../../returns/ui/TicketChat';
+import { TICKET_STATUS_MAPPER } from '../../../entities/ticket/model/constants';
 
 interface AdminTicketDetailModalProps {
   ticket: Ticket | null;
@@ -151,7 +152,7 @@ export function AdminTicketDetailModal({ ticket, onClose, onSuccess }: AdminTick
                 )
               ) : (
                 <div className="bg-surface-container p-3 rounded text-center">
-                  <p className="text-sm font-semibold uppercase">Estado actual: {ticket.status}</p>
+                  <p className="text-sm font-semibold uppercase">Estado actual: {TICKET_STATUS_MAPPER[ticket.status] || ticket.status}</p>
                   {ticket.status === 'REJECTED' && (
                     <p className="text-xs text-error mt-1">{ticket.adminRejectionReason}</p>
                   )}

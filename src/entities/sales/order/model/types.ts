@@ -10,6 +10,7 @@ export interface OrderItem {
   originalUnitPrice?: number;
   discountAmount?: number;
   promotionNames?: string[];
+  productName?: string;
 }
 
 export interface Order {

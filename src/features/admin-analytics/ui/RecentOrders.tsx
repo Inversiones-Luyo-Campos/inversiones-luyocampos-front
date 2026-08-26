@@ -1,5 +1,7 @@
 import { useGetDashboardStatsQuery } from '../../../entities/analytics/dashboard/api/dashboardApi';
 import { Link } from 'react-router-dom';
+import type { OrderStatus } from '../../../entities/sales/order/model/types';
+import { ORDER_STATUS_MAPPER } from '../../../entities/sales/order/model/constants';
 
 export const RecentOrders = () => {
   const { data: stats, isLoading, isError } = useGetDashboardStatsQuery();
@@ -44,7 +46,7 @@ export const RecentOrders = () => {
                       {dateStr} <span className="text-[10px] ml-1 opacity-70">{timeStr}</span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="bg-surface-container-highest px-2 py-1 text-[10px] font-bold tracking-widest uppercase">{order.status}</span>
+                      <span className="bg-surface-container-highest px-2 py-1 text-[10px] font-bold tracking-widest uppercase">{(ORDER_STATUS_MAPPER[order.status as OrderStatus] || order.status).toUpperCase()}</span>
                     </td>
                     <td className="px-6 py-4 text-right font-headline font-bold text-xs">S/ {Number(order.totalAmount).toFixed(2)}</td>
                   </tr>

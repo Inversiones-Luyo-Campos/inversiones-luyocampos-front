@@ -6,6 +6,7 @@ import { ProfileSidebar } from '../../../widgets/profile/ui/ProfileSidebar';
 import { useGetCustomerOrderByIdQuery } from '../../../entities/sales/order/api/orderApi';
 import { CreateTicketModal } from '../../../features/returns/ui/CreateTicketModal';
 import { CreateReviewModal } from '../../../features/reviews/ui/CreateReviewModal';
+import { ORDER_STATUS_MAPPER } from '../../../entities/sales/order/model/constants';
 
 export function MyOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -59,7 +60,7 @@ export function MyOrderDetailPage() {
                   Detalle del Pedido #{order.id}
                 </h1>
                 <span className="bg-primary-container text-on-primary-container px-4 py-2 rounded-full text-sm font-semibold uppercase tracking-wider self-start">
-                  {order.status}
+                  {ORDER_STATUS_MAPPER[order.status] || order.status}
                 </span>
               </div>
               <p className="text-secondary mt-2">
@@ -82,9 +83,9 @@ export function MyOrderDetailPage() {
                         )}
                         <p className="text-sm text-secondary mt-1">
                           S/ {item.unitPrice.toFixed(2)} c/u
-                          {item.discountAmount && item.discountAmount > 0 && item.originalUnitPrice && (
+                          {(item.discountAmount ?? 0) > 0 && item.originalUnitPrice ? (
                             <span className="ml-2 line-through text-xs opacity-60">S/ {item.originalUnitPrice.toFixed(2)}</span>
-                          )}
+                          ) : null}
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-2">

@@ -6,6 +6,7 @@ import { ProfileSidebar } from '../../../widgets/profile/ui/ProfileSidebar';
 import { useGetMyTicketsQuery } from '../../../entities/ticket/api/ticketApi';
 import { MyTicketDetailModal } from '../../../features/returns/ui/MyTicketDetailModal';
 import type { Ticket } from '../../../entities/ticket/model/types';
+import { TICKET_STATUS_MAPPER } from '../../../entities/ticket/model/constants';
 
 export function MyReturnsPage() {
   const [page, setPage] = useState(1);
@@ -57,7 +58,7 @@ export function MyReturnsPage() {
                             ticket.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
                             'bg-yellow-100 text-yellow-800'
                           }`}>
-                            {ticket.status}
+                            {TICKET_STATUS_MAPPER[ticket.status] || ticket.status}
                           </span>
                         </div>
                         <p className="text-sm text-secondary">

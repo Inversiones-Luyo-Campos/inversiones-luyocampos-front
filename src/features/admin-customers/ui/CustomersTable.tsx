@@ -45,7 +45,7 @@ export const CustomersTable = () => {
               </tr>
             ) : (
               customers.map((customer) => {
-                const dateObj = new Date(customer.createdAt);
+                const dateObj = new Date(customer.registeredAt);
                 const dateStr = dateObj.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
                 const customerName = `${customer.firstName || ''} ${customer.lastName || ''}`.trim() || 'Sin Nombre';
 

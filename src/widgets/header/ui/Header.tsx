@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useGetCatalogsQuery } from '../../../entities/catalog/catalogs/api/catalogApi';
-import logoUrl from '../../../assets/logoluyo.svg';
+import logoUrl from '../../../assets/logoluyo.webp';
 
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../app/store';

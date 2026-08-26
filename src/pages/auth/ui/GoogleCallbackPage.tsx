@@ -11,20 +11,21 @@ export const GoogleCallbackPage = () => {
   useEffect(() => {
     const token = searchParams.get('token');
     const refreshToken = searchParams.get('refreshToken');
-    const role = searchParams.get('role') || 'CUSTOMER'; // Default to CUSTOMER if not provided
+    const role = searchParams.get('role') || 'CUSTOMER';
 
     if (token) {
-      // Save tokens to Redux and SessionStorage
       dispatch(setCredentials({ token, role }));
       
       if (refreshToken) {
         sessionStorage.setItem('refresh_token', refreshToken);
       }
 
-      // Clean URL and redirect to home
-      navigate('/', { replace: true });
+      if (role === 'ADMIN') {
+        navigate('/admin/productos', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
     } else {
-      // If no token is present, something went wrong, send to login
       navigate('/login', { replace: true, state: { message: 'Error al iniciar sesión con Google.' } });
     }
   }, [searchParams, navigate, dispatch]);

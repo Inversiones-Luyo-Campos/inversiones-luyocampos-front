@@ -4,6 +4,7 @@ import { Footer } from '../../../widgets/footer/ui/Footer';
 import { ProfileSidebar } from '../../../widgets/profile/ui/ProfileSidebar';
 import { useGetCustomerOrdersQuery } from '../../../entities/sales/order/api/orderApi';
 import { Link } from 'react-router-dom';
+import { ORDER_STATUS_MAPPER } from '../../../entities/sales/order/model/constants';
 
 export function MyOrdersPage() {
   const [page, setPage] = useState(1);
@@ -37,12 +38,19 @@ export function MyOrdersPage() {
                   <div key={order.id} className="border border-outline-variant/30 rounded-lg p-6 flex flex-col gap-4">
                     <div className="flex justify-between items-center border-b border-outline-variant/10 pb-4">
                       <div>
-                        <p className="text-sm text-secondary uppercase tracking-widest font-semibold mb-1">Pedido #{order.id}</p>
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className="text-sm text-secondary uppercase tracking-widest font-semibold truncate max-w-[200px] md:max-w-[400px]" title={order.items && order.items.length > 0 ? order.items[0].productName : ''}>
+                            {order.items && order.items.length > 0 
+                              ? `${order.items[0].productName || 'Producto'}${order.items.length > 1 ? ' y otros más' : ''}` 
+                              : 'Pedido'}
+                          </p>
+                          <span className="text-xs text-secondary/50 font-medium whitespace-nowrap">N° {order.id}</span>
+                        </div>
                         <p className="text-xs text-secondary/70">{new Date(order.createdAt!).toLocaleDateString()}</p>
                       </div>
                       <div className="text-right">
                         <span className="bg-primary-container text-on-primary-container px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
-                          {order.status}
+                          {ORDER_STATUS_MAPPER[order.status] || order.status}
                         </span>
                         <p className="font-display font-bold mt-2">S/ {order.totalAmount.toFixed(2)}</p>
                       </div>

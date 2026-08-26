@@ -25,7 +25,7 @@ export const CheckoutSuccessPage = () => {
         
         <div className="flex gap-4">
           <button 
-            onClick={() => navigate('/profile')}
+            onClick={() => navigate('/profile/orders')}
             className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition"
           >
             Ver mis pedidos
