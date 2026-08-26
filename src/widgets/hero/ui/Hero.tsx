@@ -1,4 +1,4 @@
-import { Button } from '../../../shared/ui/Button';
+import { Link } from 'react-router-dom';
 import heroBg from '../../../shared/assets/hero-bg.webp';
 
 export const Hero = () => {
@@ -6,13 +6,13 @@ export const Hero = () => {
     <section className="w-full min-h-[calc(100vh-100px)] lg:h-[800px] overflow-hidden bg-surface flex flex-col lg:flex-row">
       {/* Left Side: Text */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-12 md:px-24 h-[50vh] lg:h-full bg-surface-container-low">
-        <h1 className="font-headline text-5xl md:text-[5.5rem] leading-[1.1] text-on-secondary-fixed font-bold tracking-tight mb-8">
+        <h1 className="font-headline text-4xl sm:text-5xl md:text-[5.5rem] leading-[1.1] text-on-secondary-fixed font-bold tracking-tight mb-8">
           NUEVA COLECCIÓN DE INVIERNO
         </h1>
         <div>
-          <Button className="px-10 py-5 text-sm" variant="primary">
+          <Link to="/moda-y-textil" className="inline-block bg-[#ff3523] text-white px-10 py-4 font-bold tracking-[0.2em] text-xs transition-colors hover:bg-on-secondary-fixed shadow-[0_0_20px_rgba(255,53,35,0.3)]">
             EXPLORAR AHORA
-          </Button>
+          </Link>
         </div>
       </div>
       

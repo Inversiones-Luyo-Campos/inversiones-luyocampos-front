@@ -15,6 +15,7 @@ export function AdminTicketDetailModal({ ticket, onClose, onSuccess }: AdminTick
   const [rejectionReason, setRejectionReason] = useState('');
   const [showRejectInput, setShowRejectInput] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
 
   const { data: messages = [], isLoading: isLoadingMessages } = useGetAdminTicketMessagesQuery(ticket?.id || 0, {
     skip: !ticket,
@@ -70,10 +71,7 @@ export function AdminTicketDetailModal({ ticket, onClose, onSuccess }: AdminTick
           <div className="w-full md:w-1/3 flex flex-col gap-4 border-b md:border-b-0 md:border-r border-outline-variant/30 pb-6 md:pb-0 md:pr-6">
             <div>
               <p className="text-xs font-bold text-secondary uppercase mb-1">Cliente:</p>
-              <p className="text-sm font-semibold">{ticket.customerId}</p>
-              {ticket.user && (
-                <p className="text-xs text-secondary">{ticket.user.firstName} {ticket.user.lastName} ({ticket.user.email})</p>
-              )}
+              <p className="text-sm font-semibold">{ticket.customerName || ticket.customerId}</p>
             </div>
             
             <div>
@@ -91,9 +89,9 @@ export function AdminTicketDetailModal({ ticket, onClose, onSuccess }: AdminTick
             {ticket.evidenceUrl && (
               <div className="flex flex-col gap-2">
                 <span className="font-semibold text-sm">Evidencia:</span>
-                <a href={ticket.evidenceUrl} target="_blank" rel="noreferrer" className="block w-full aspect-square bg-surface-container rounded-lg border border-outline-variant/20 overflow-hidden hover:opacity-90 transition-opacity">
+                <button type="button" onClick={() => setIsImageModalOpen(true)} className="block w-full aspect-square bg-surface-container rounded-lg border border-outline-variant/20 overflow-hidden hover:opacity-90 transition-opacity cursor-pointer">
                   <img src={ticket.evidenceUrl} alt="Evidencia" className="w-full h-full object-cover" />
-                </a>
+                </button>
                 <p className="text-xs text-secondary text-center mt-1">Clic en la foto para ver en grande</p>
               </div>
             )}
@@ -163,23 +161,28 @@ export function AdminTicketDetailModal({ ticket, onClose, onSuccess }: AdminTick
             </div>
           </div>
 
-          {/* Zona de Chat */}
-          <div className="w-full md:w-2/3 flex flex-col h-[400px] md:h-auto">
-            <h3 className="text-lg font-bold mb-4">Historial de Conversación</h3>
-            {isLoadingMessages ? (
-              <div className="flex-1 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
-              </div>
-            ) : (
-              <TicketChat 
-                messages={messages} 
-                onSendMessage={handleSendMessage} 
-                isLoading={isSending} 
-              />
-            )}
+          {/* Chat Panel */}
+          <div className="w-full md:w-2/3 flex flex-col pt-6 md:pt-0 md:pl-6">
+            <h3 className="font-bold text-sm mb-4">Historial de Conversación</h3>
+            <TicketChat 
+              messages={messages} 
+              onSendMessage={handleSendMessage} 
+              isLoading={isLoadingMessages || isSending} 
+              customerName={ticket.customerName}
+              viewMode="admin"
+            />
           </div>
         </div>
       </div>
+
+      {isImageModalOpen && ticket.evidenceUrl && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4" onClick={() => setIsImageModalOpen(false)}>
+          <button className="absolute top-4 right-4 text-white hover:text-gray-300" onClick={() => setIsImageModalOpen(false)}>
+            <span className="material-symbols-outlined text-4xl">close</span>
+          </button>
+          <img src={ticket.evidenceUrl} alt="Evidencia" className="max-w-full max-h-full object-contain cursor-default" onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
     </div>
   );
 }

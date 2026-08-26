@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useCreateBrandMutation, useUpdateBrandMutation } from '../../../../entities/catalog/brand/api/brandApi';
+import { useCreateBrandMutation, useUpdateBrandMutation, useUploadBrandImageMutation } from '../../../../entities/catalog/brand/api/brandApi';
 import type { Brand } from '../../../../entities/catalog/brand/model/types';
 
 interface BrandModalProps {
@@ -10,7 +10,11 @@ interface BrandModalProps {
 export const BrandModal = ({ onClose, editingBrand }: BrandModalProps) => {
   const [createBrand, { isLoading: isCreating }] = useCreateBrandMutation();
   const [updateBrand, { isLoading: isUpdating }] = useUpdateBrandMutation();
-  const isLoading = isCreating || isUpdating;
+  const [uploadBrandImage, { isLoading: isUploading }] = useUploadBrandImageMutation();
+  const isLoading = isCreating || isUpdating || isUploading;
+  
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(editingBrand?.imageUrl || null);
   
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -33,6 +37,7 @@ export const BrandModal = ({ onClose, editingBrand }: BrandModalProps) => {
     e.preventDefault();
     setErrorMsg(null);
     try {
+      let brandId = editingBrand?.id;
       if (editingBrand) {
         await updateBrand({ 
           id: editingBrand.id, 
@@ -41,11 +46,17 @@ export const BrandModal = ({ onClose, editingBrand }: BrandModalProps) => {
           isActive: formData.isActive
         }).unwrap();
       } else {
-        await createBrand({ 
+        const res = await createBrand({ 
           name: formData.name, 
           slug: formData.slug 
         }).unwrap();
+        brandId = res.id;
       }
+      
+      if (brandId && imageFile) {
+        await uploadBrandImage({ id: brandId, file: imageFile }).unwrap();
+      }
+      
       onClose();
     } catch (error: unknown) {
       const err = error as { data?: { message?: string } };
@@ -54,8 +65,8 @@ export const BrandModal = ({ onClose, editingBrand }: BrandModalProps) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto py-10">
-      <div className="bg-white p-8 max-w-md w-full shadow-2xl border-t-4 border-black relative">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="bg-white p-6 md:p-8 max-w-md w-full shadow-2xl border-t-4 border-black relative max-h-[90vh] overflow-y-auto">
         <button onClick={onClose} className="absolute top-6 right-6 text-secondary hover:text-black transition-colors">
           <span className="material-symbols-outlined">close</span>
         </button>
@@ -75,6 +86,34 @@ export const BrandModal = ({ onClose, editingBrand }: BrandModalProps) => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="flex flex-col items-center justify-center mb-6">
+            <label className="cursor-pointer relative group">
+              <div className="w-24 h-24 rounded-full bg-surface-container-low border-2 border-dashed border-outline-variant flex items-center justify-center overflow-hidden">
+                {imagePreview ? (
+                  <img src={imagePreview} alt="Logo de la marca" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="material-symbols-outlined text-outline text-3xl">image</span>
+                )}
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="material-symbols-outlined text-white">upload</span>
+                </div>
+              </div>
+              <input 
+                type="file" 
+                className="hidden" 
+                accept="image/*" 
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setImageFile(file);
+                    setImagePreview(URL.createObjectURL(file));
+                  }
+                }} 
+              />
+            </label>
+            <span className="text-[10px] font-label font-bold text-secondary uppercase tracking-widest mt-2">LOGO DE LA MARCA (OPCIONAL)</span>
+          </div>
+
           <div>
             <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Nombre de la Marca</label>
             <input

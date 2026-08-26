@@ -58,8 +58,8 @@ export const CreateCategoryModal = ({ onClose, editingCategory }: CreateCategory
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto py-10">
-      <div className="bg-white p-8 max-w-md w-full shadow-2xl border-t-4 border-black relative">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="bg-white p-6 md:p-8 max-w-md w-full shadow-2xl border-t-4 border-black relative max-h-[90vh] overflow-y-auto">
         <button onClick={onClose} className="absolute top-6 right-6 text-secondary hover:text-black transition-colors">
           <span className="material-symbols-outlined">close</span>
         </button>

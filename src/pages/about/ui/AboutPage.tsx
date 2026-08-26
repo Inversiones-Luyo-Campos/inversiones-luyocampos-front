@@ -16,7 +16,7 @@ export const AboutPage = () => {
             <p className="font-body text-[10px] md:text-xs uppercase tracking-[0.4em] text-[#4a362d] font-bold mb-8">
               Luyo Campos
             </p>
-            <h1 className="font-serif text-5xl md:text-8xl lg:text-[130px] font-extrabold tracking-tighter text-[#160000] leading-[0.9] mb-8">
+            <h1 className="font-serif text-4xl sm:text-6xl md:text-8xl lg:text-[110px] font-extrabold tracking-tighter text-[#160000] leading-[0.9] mb-8 break-words">
               EL ATELIER <br/> DIGITAL
             </h1>
             <p className="font-body text-sm md:text-base text-[#476083] max-w-2xl mx-auto leading-relaxed mt-12">
@@ -31,9 +31,9 @@ export const AboutPage = () => {
             <div className="order-2 md:order-1 relative group">
               <div className="absolute -inset-4 bg-surface-container-low rounded-lg transform rotate-2 group-hover:rotate-1 transition-transform duration-500"></div>
               <img 
-                src="https://images.unsplash.com/photo-1558769132-cb1fac084092?auto=format&fit=crop&q=80&w=1000" 
+                src="/images/about_us.jpg" 
                 alt="Texturas y telas de alta calidad" 
-                className="relative z-10 w-full h-[600px] object-cover rounded-lg shadow-2xl grayscale hover:grayscale-0 transition-all duration-700"
+                className="relative z-10 w-full h-64 md:h-[600px] object-cover rounded-lg shadow-2xl grayscale hover:grayscale-0 transition-all duration-700"
               />
             </div>
             
@@ -60,9 +60,9 @@ export const AboutPage = () => {
         {/* Image Break (Full width parallax style) */}
         <section className="h-[500px] w-full relative overflow-hidden flex items-center justify-center">
           <img 
-            src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=2000" 
+            src="/images/about_us.jpg" 
             alt="Moda editorial" 
-            className="absolute inset-0 w-full h-full object-cover object-top opacity-90 scale-105"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-90 scale-105"
           />
           <div className="absolute inset-0 bg-[#160000]/60 mix-blend-multiply"></div>
           

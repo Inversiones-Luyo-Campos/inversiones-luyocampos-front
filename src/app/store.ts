@@ -12,11 +12,15 @@ import { inventoryApi } from '../entities/catalog/inventory/api/inventoryApi';
 import { promotionsApi } from '../entities/marketing/promotions/api/promotionsApi';
 import { cartApi } from '../entities/sales/cart/api/cartApi';
 import { couponsApi } from '../entities/marketing/coupons/api/couponsApi';
+
 import { auditApi } from '../entities/admin-audit/api/auditApi';
 import { brandApi } from '../entities/catalog/brand/api/brandApi';
 import { reviewApi } from '../entities/review/api/reviewApi';
 import { ticketApi } from '../entities/ticket/api/ticketApi';
 import { uploadApi } from '../shared/api/uploadApi';
+import { notificationsApi } from '../entities/admin/notifications/api/notificationsApi';
+import { settingsApi } from '../entities/admin/settings/api/settingsApi';
+import { contactApi } from '../entities/support/contact/api/contactApi';
 import authReducer from '../features/auth/model/authSlice';
 import cartReducer from '../features/cart/model/cartSlice';
 
@@ -40,6 +44,9 @@ export const store = configureStore({
     [reviewApi.reducerPath]: reviewApi.reducer,
     [ticketApi.reducerPath]: ticketApi.reducer,
     [uploadApi.reducerPath]: uploadApi.reducer,
+    [notificationsApi.reducerPath]: notificationsApi.reducer,
+    [settingsApi.reducerPath]: settingsApi.reducer,
+    [contactApi.reducerPath]: contactApi.reducer,
     auth: authReducer,
     cart: cartReducer,
   },
@@ -64,6 +71,9 @@ export const store = configureStore({
         reviewApi.middleware,
         ticketApi.middleware,
         uploadApi.middleware,
+        notificationsApi.middleware,
+        settingsApi.middleware,
+        contactApi.middleware
       ),
 });
 

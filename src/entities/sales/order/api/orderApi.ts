@@ -20,6 +20,7 @@ export const orderApi = createApi({
         if (params.page) queryParams.append('page', params.page.toString());
         if (params.limit) queryParams.append('limit', params.limit.toString());
         if (params.status) queryParams.append('status', params.status);
+        if (params.orderId) queryParams.append('orderId', params.orderId);
 
         return `/admin/orders?${queryParams.toString()}`;
       },

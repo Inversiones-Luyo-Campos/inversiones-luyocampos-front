@@ -74,6 +74,8 @@ export function MyTicketDetailModal({ ticket, onClose }: MyTicketDetailModalProp
                 messages={messages} 
                 onSendMessage={handleSendMessage} 
                 isLoading={isSending} 
+                customerName={ticket.customerName}
+                viewMode="customer"
               />
             )}
           </div>

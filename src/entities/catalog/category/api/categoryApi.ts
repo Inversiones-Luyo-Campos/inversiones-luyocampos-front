@@ -45,6 +45,7 @@ export const categoryApi = createApi({
           isActive: item.is_active,
           parentId: item.parent_id,
           catalogId: item.catalog_id,
+          catalog_name: item.catalog_name,
           prefix: item.prefix,
           createdAt: item.created_at,
           updatedAt: item.updated_at,

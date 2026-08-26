@@ -12,6 +12,13 @@ export const AdminOrderDetailPage = () => {
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [refundStatus, setRefundStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [refundMessage, setRefundMessage] = useState('');
+  
+  const [toastMessage, setToastMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
+
+  const showToast = (text: string, type: 'success' | 'error') => {
+    setToastMessage({ text, type });
+    setTimeout(() => setToastMessage(null), 4000);
+  };
 
   const { data: order, isLoading, isError } = useGetOrderByIdQuery(orderId, { skip: isNaN(orderId) });
   const [updateStatus, { isLoading: isUpdating }] = useUpdateOrderStatusMutation();
@@ -37,10 +44,10 @@ export const AdminOrderDetailPage = () => {
     if (newStatus === order.status) return;
     try {
       await updateStatus({ id: orderId, status: newStatus }).unwrap();
-      alert(`Estado actualizado a ${newStatus}`);
+      showToast(`Estado actualizado a ${getStatusText(newStatus)}`, 'success');
     } catch (error: unknown) {
       const errorData = (error as { data?: { message?: string } })?.data;
-      alert(`Error al actualizar estado: ${errorData?.message || 'Error desconocido'}`);
+      showToast(errorData?.message || 'Error desconocido al actualizar estado', 'error');
     }
   };
 
@@ -77,9 +84,22 @@ export const AdminOrderDetailPage = () => {
     return (ORDER_STATUS_MAPPER[status] || status).toUpperCase();
   };
 
+  const getAllowedTransitions = (currentStatus: OrderStatus): OrderStatus[] => {
+    switch (currentStatus) {
+      case 'PENDING': return ['PAID', 'CANCELLED'];
+      case 'PAID': return ['SHIPPED', 'REFUNDED'];
+      case 'SHIPPED': return ['DELIVERED', 'RETURN_REQUESTED', 'REFUNDED'];
+      case 'DELIVERED': return ['RETURN_REQUESTED'];
+      case 'RETURN_REQUESTED': return ['REFUNDED', 'DELIVERED'];
+      case 'CANCELLED': 
+      case 'REFUNDED': return [];
+      default: return [];
+    }
+  };
+
   return (
     <AdminLayout>
-      <div className="mb-8 flex justify-between items-start">
+      <div className="mb-8 flex flex-col xl:flex-row justify-between items-start gap-4">
         <div>
           <Link to="/admin/pedidos" className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary hover:text-primary mb-4 flex items-center gap-1 transition-colors">
             <span className="material-symbols-outlined text-[14px]">arrow_back</span>
@@ -97,27 +117,24 @@ export const AdminOrderDetailPage = () => {
         </div>
 
         {/* Action Panel for Status */}
-        <div className="bg-white p-4 border border-outline-variant shadow-sm flex items-center gap-4">
-          <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary">
+        <div className="bg-white p-4 border border-outline-variant shadow-sm flex flex-col md:flex-row items-start md:items-center gap-4 w-full xl:w-auto">
+          <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary whitespace-nowrap">
             ACTUALIZAR ESTADO:
           </label>
-          <div className="flex gap-2">
-            {(['PENDING', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'RETURN_REQUESTED', 'REFUNDED'] as OrderStatus[]).map((st) => (
+          <div className="flex flex-wrap gap-2">
+            {getAllowedTransitions(order.status).map((st) => (
               <button
                 key={st}
                 onClick={() => handleStatusUpdate(st)}
-                disabled={isUpdating || order.status === st}
-                className={`px-3 py-2 text-[10px] font-headline font-bold tracking-widest uppercase transition-colors border
-                  ${order.status === st 
-                    ? 'bg-black text-white border-black cursor-default' 
-                    : 'bg-white text-secondary border-outline hover:bg-surface-container disabled:opacity-50'}`}
+                disabled={isUpdating}
+                className="px-3 py-2 text-[10px] font-headline font-bold tracking-widest uppercase transition-colors border bg-white text-secondary border-outline hover:bg-surface-container disabled:opacity-50"
               >
                 {getStatusText(st)}
               </button>
             ))}
           </div>
           {order.status === 'PAID' && (
-            <div className="border-l border-outline-variant pl-4 ml-2">
+            <div className="border-t md:border-t-0 md:border-l border-outline-variant pt-4 md:pt-0 md:pl-4 mt-2 md:mt-0 md:ml-2 w-full md:w-auto">
               <button
                 onClick={() => setIsConfirmModalOpen(true)}
                 disabled={isRefunding}
@@ -212,6 +229,19 @@ export const AdminOrderDetailPage = () => {
         </div>
       )}
 
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-[200] animate-fade-in-up">
+          <div className={`px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3 font-headline font-bold uppercase tracking-widest text-[11px] ${
+            toastMessage.type === 'success' ? 'bg-black text-white' : 'bg-red-600 text-white'
+          }`}>
+            <span className="material-symbols-outlined text-[16px]">
+              {toastMessage.type === 'success' ? 'check_circle' : 'error'}
+            </span>
+            {toastMessage.text}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Customer & Shipping Info */}
         <div className="lg:col-span-1 space-y-8">
@@ -243,7 +273,17 @@ export const AdminOrderDetailPage = () => {
               DIRECCIÓN DE ENVÍO
             </h3>
             <p className="text-sm font-body leading-relaxed text-secondary uppercase">
-              {order.shippingAddress || 'No se proporcionó dirección de envío para este pedido.'}
+              {(() => {
+                if (!order.shippingAddress) return 'No se proporcionó dirección de envío para este pedido.';
+                try {
+                  const parsed = JSON.parse(order.shippingAddress);
+                  const { line1, line2, city, state, postal_code, country } = parsed;
+                  const parts = [line1, line2, city, state, postal_code, country].filter(Boolean);
+                  return parts.length > 0 ? parts.join(', ') : order.shippingAddress;
+                } catch {
+                  return order.shippingAddress;
+                }
+              })()}
             </p>
           </div>
         </div>

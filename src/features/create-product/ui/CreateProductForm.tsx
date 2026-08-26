@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useForm, useFieldArray, useWatch } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch, Controller } from 'react-hook-form';
+import Select from 'react-select';
 import {
   useCreateProductMutation,
   useUploadProductImageMutation,
@@ -33,6 +34,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
   const { register, control, handleSubmit, formState: { errors }, reset, setValue } = useForm<CreateProductPayload>({
     defaultValues: {
       name: '',
+      description: '',
       code: '',
       catalogId: 1,
       categoryId: '' as unknown as number, // Using empty string to force selection, will be casted
@@ -50,6 +52,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
     if (productToEdit) {
       reset({
           name: productToEdit.name,
+          description: productToEdit.description || '',
           code: productToEdit.code,
           catalogId: productToEdit.catalogId,
           categoryId: productToEdit.categoryId || ('' as unknown as number),
@@ -66,15 +69,17 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
     }
   }, [productToEdit, reset]);
 
-  const { data: catalogs } = useGetCatalogsQuery();
-  const { data: categories } = useGetCategoriesQuery();
-  const { data: brands } = useGetAdminBrandsQuery();
-  const [getNextCode] = useLazyGetNextProductCodeQuery();
-
   const catalogId = useWatch({
     control,
     name: "catalogId",
   });
+  const { data: catalogs } = useGetCatalogsQuery();
+  const { data: categories } = useGetCategoriesQuery(
+    catalogId ? { catalogId: Number(catalogId) } : undefined
+  );
+  const { data: brands } = useGetAdminBrandsQuery();
+  const [getNextCode] = useLazyGetNextProductCodeQuery();
+
   const isFashion = Number(catalogId) === 1;
 
   const categoryId = useWatch({ control, name: 'categoryId' });
@@ -209,15 +214,15 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-7xl">
-      <div className="mb-12">
-        <h2 className="font-headline text-4xl font-bold text-primary tracking-tighter uppercase mb-2">
+      <div className="mb-8 md:mb-12">
+        <h2 className="font-headline text-2xl md:text-4xl font-bold text-primary tracking-tighter uppercase mb-2">
           {editProductId ? 'EDITAR PRODUCTO' : 'AÑADIR NUEVO PRODUCTO'}
         </h2>
         <div className="h-[1px] w-24 bg-primary"></div>
       </div>
-      <div className="grid grid-cols-12 gap-16">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
         {/* Left Column: Media */}
-        <div className={`col-span-12 lg:col-span-5 space-y-6 ${step === 1 ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
+        <div className={`min-w-0 col-span-1 lg:col-span-5 space-y-6 ${step === 1 ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
           {step === 1 && (
             <div className="bg-primary/10 border border-primary p-4 mb-4 rounded flex items-start gap-3">
               <span className="material-symbols-outlined text-primary mt-0.5">lock</span>
@@ -266,7 +271,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
         </div>
 
         {/* Right Column: Details */}
-        <div className="col-span-12 lg:col-span-7 space-y-10">
+        <div className="min-w-0 col-span-1 lg:col-span-7 space-y-10">
           <div className="space-y-8">
             <div className="relative">
               <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">NOMBRE DEL PRODUCTO</label>
@@ -274,7 +279,16 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
               {errors.name && <span className="text-error text-xs">Requerido</span>}
             </div>
             
-            <div className="grid grid-cols-2 gap-8">
+            <div className="relative">
+              <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">DESCRIPCIÓN DEL PRODUCTO</label>
+              <textarea 
+                {...register("description")} 
+                className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline placeholder:text-outline-variant/60 min-h-[100px] resize-y" 
+                placeholder="Redacta una descripción detallada del producto..." 
+              />
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
               <div className="relative">
                 <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">CÓDIGO (CODE)</label>
                 <input {...register("code", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase" placeholder="EJ. POL-001" type="text" />
@@ -295,24 +309,73 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
             <div className="grid grid-cols-2 gap-8">
               <div className="relative">
                 <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">CATEGORÍA</label>
-                <select {...register("categoryId", { required: true })} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase appearance-none cursor-pointer">
-                  <option value="">Seleccione una categoría</option>
-                  {categories?.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-                <span className="material-symbols-outlined absolute right-2 bottom-3 text-outline pointer-events-none">expand_more</span>
+                <Controller
+                  name="categoryId"
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      isDisabled={!catalogId}
+                      options={categories?.map(c => ({ value: c.id, label: c.name })) || []}
+                      value={categories?.map(c => ({ value: c.id, label: c.name })).find(c => c.value === field.value) || null}
+                      onChange={(val) => field.onChange(val?.value)}
+                      placeholder={catalogId ? "Seleccione una categoría" : "Seleccione catálogo primero"}
+                      classNamePrefix="react-select"
+                      styles={{
+                        control: (base) => ({
+                          ...base,
+                          border: 'none',
+                          borderBottom: '1px solid #737373',
+                          borderRadius: 0,
+                          backgroundColor: 'transparent',
+                          minHeight: '44px',
+                          boxShadow: 'none',
+                          '&:hover': { borderBottom: '1px solid #737373' }
+                        }),
+                        valueContainer: (base) => ({ ...base, padding: '0 12px' }),
+                        input: (base) => ({ ...base, margin: 0, padding: 0 }),
+                        placeholder: (base) => ({ ...base, fontSize: '0.875rem', textTransform: 'uppercase', color: '#737373' }),
+                        singleValue: (base) => ({ ...base, fontSize: '0.875rem', textTransform: 'uppercase' }),
+                      }}
+                    />
+                  )}
+                />
                 {errors.categoryId && <span className="text-error text-xs">Requerido</span>}
               </div>
               <div className="relative">
                 <label className="block text-[10px] font-label font-bold text-secondary uppercase tracking-widest mb-1">MARCA</label>
-                <select {...register("brandId")} className="w-full bg-surface-container-lowest border-b border-outline p-3 text-sm font-headline uppercase appearance-none cursor-pointer">
-                  <option value="">Ninguna</option>
-                  {brands?.map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
-                </select>
-                <span className="material-symbols-outlined absolute right-2 bottom-3 text-outline pointer-events-none">expand_more</span>
+                <Controller
+                  name="brandId"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      isClearable
+                      options={brands?.map(b => ({ value: b.id, label: b.name })) || []}
+                      value={brands?.map(b => ({ value: b.id, label: b.name })).find(b => b.value === field.value) || null}
+                      onChange={(val) => field.onChange(val ? val.value : '')}
+                      placeholder="NINGUNA"
+                      classNamePrefix="react-select"
+                      styles={{
+                        control: (base) => ({
+                          ...base,
+                          border: 'none',
+                          borderBottom: '1px solid #737373',
+                          borderRadius: 0,
+                          backgroundColor: 'transparent',
+                          minHeight: '44px',
+                          boxShadow: 'none',
+                          '&:hover': { borderBottom: '1px solid #737373' }
+                        }),
+                        valueContainer: (base) => ({ ...base, padding: '0 12px' }),
+                        input: (base) => ({ ...base, margin: 0, padding: 0 }),
+                        placeholder: (base) => ({ ...base, fontSize: '0.875rem', textTransform: 'uppercase', color: '#737373' }),
+                        singleValue: (base) => ({ ...base, fontSize: '0.875rem', textTransform: 'uppercase' }),
+                      }}
+                    />
+                  )}
+                />
               </div>
             </div>
           </div>

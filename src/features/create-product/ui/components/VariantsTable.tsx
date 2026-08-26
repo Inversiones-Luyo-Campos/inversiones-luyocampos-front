@@ -10,7 +10,7 @@ interface VariantsTableProps {
   register: UseFormRegister<CreateProductPayload>;
 }
 
-export const VariantsTable: React.FC<VariantsTableProps> = ({ isFashion, fields, append, remove, register }) => {
+export const VariantsTable: React.FC<VariantsTableProps> = ({ fields, append, remove, register }) => {
   return (
     <div className="space-y-6 pt-6">
       <div className="flex justify-between items-end border-b border-primary pb-2">
@@ -28,8 +28,8 @@ export const VariantsTable: React.FC<VariantsTableProps> = ({ isFashion, fields,
           <thead>
             <tr className="bg-surface-container-low text-left">
               <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant">SKU</th>
-              {isFashion && <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant">COLOR</th>}
-              {isFashion && <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">TALLA</th>}
+              <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant">COLOR</th>
+              <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">TALLA</th>
               <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">COMPRA (S/)</th>
               <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">VENTA (S/)</th>
               <th className="p-4 text-[10px] font-label font-bold uppercase tracking-widest border-b border-outline-variant text-center">STOCK</th>
@@ -40,8 +40,8 @@ export const VariantsTable: React.FC<VariantsTableProps> = ({ isFashion, fields,
             {fields.map((field, index) => (
               <tr key={field.id} className="border-b border-outline-variant/30 hover:bg-surface-container-lowest transition-colors">
                 <td className="p-2"><input {...register(`variants.${index}.sku`, { required: true })} className="w-full bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="SKU" /></td>
-                {isFashion && <td className="p-2"><input {...register(`variants.${index}.color`, { required: isFashion })} className="w-full bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="COLOR" /></td>}
-                {isFashion && <td className="p-2"><input {...register(`variants.${index}.size`, { required: isFashion })} className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="TALLA" /></td>}
+                <td className="p-2"><input {...register(`variants.${index}.color`)} className="w-full bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="COLOR" /></td>
+                <td className="p-2"><input {...register(`variants.${index}.size`)} className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="TALLA" /></td>
                 <td className="p-2"><input {...register(`variants.${index}.purchase_price`, { required: true, valueAsNumber: true })} type="number" step="0.01" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm" placeholder="0.00" /></td>
                 <td className="p-2"><input {...register(`variants.${index}.selling_price`, { required: true, valueAsNumber: true })} type="number" step="0.01" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm" placeholder="0.00" /></td>
                 <td className="p-2"><input {...register(`variants.${index}.stock`, { required: true, valueAsNumber: true })} type="number" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm font-bold" placeholder="0" /></td>

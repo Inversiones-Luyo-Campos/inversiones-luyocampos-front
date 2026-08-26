@@ -12,4 +12,6 @@ export interface GetAuditLogsParams {
   limit?: number;
   userId?: number;
   action?: string;
+  startDate?: string;
+  endDate?: string;
 }

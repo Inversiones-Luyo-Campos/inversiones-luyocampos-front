@@ -43,4 +43,5 @@ export interface GetOrdersParams {
   page?: number;
   limit?: number;
   status?: OrderStatus;
+  orderId?: string;
 }

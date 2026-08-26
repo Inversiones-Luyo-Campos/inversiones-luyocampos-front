@@ -13,17 +13,18 @@ export const mapVariantIn = (dto: VariantDto): Variant => ({
 });
 
 export const mapProductIn = (dto: ProductDto): Product => {
-  const variants = (dto.variants || []).map(mapVariantIn);
+  if (!dto) return {} as Product;
+  const variants = (dto?.variants || []).map(mapVariantIn);
   
   return {
-    id: String(dto.id),
-    name: dto.name,
-    description: dto.description || 'Sin descripción detallada.',
-    category: dto.category || 'General',
+    id: String(dto?.id || Date.now()),
+    name: dto?.name || 'Producto Sin Nombre',
+    description: dto?.description || 'Sin descripción detallada.',
+    category: dto?.category || 'General',
     variants,
-    imageUrls: dto.image_urls && dto.image_urls.length > 0 
+    imageUrls: dto?.image_urls && dto.image_urls.length > 0 
       ? dto.image_urls 
-      : variants.length > 0 && variants[0].imageUrl 
+      : variants.length > 0 && variants[0]?.imageUrl 
         ? [variants[0].imageUrl] 
         : [],
   };

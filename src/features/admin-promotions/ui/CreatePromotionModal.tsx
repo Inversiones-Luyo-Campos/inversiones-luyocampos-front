@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import DatePicker, { registerLocale } from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { es } from 'date-fns/locale/es';
+
+registerLocale('es', es);
 import { 
   useCreatePromotionMutation, 
   useUpdatePromotionMutation,
@@ -93,7 +98,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto py-10">
-      <div className="bg-white p-8 max-w-xl w-full shadow-2xl border-t-4 border-black relative">
+      <div className="bg-white p-8 max-w-xl w-full shadow-2xl border-t-4 border-black relative max-h-[90vh] overflow-y-auto custom-scrollbar">
         <button onClick={onClose} className="absolute top-6 right-6 text-secondary hover:text-black transition-colors">
           <span className="material-symbols-outlined">close</span>
         </button>
@@ -113,8 +118,8 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="col-span-1 md:col-span-2">
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Nombre de la Campaña</label>
               <input
                 required
@@ -125,7 +130,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
               />
             </div>
-            <div className="col-span-2">
+            <div className="col-span-1 md:col-span-2">
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Descripción</label>
               <input
                 required
@@ -204,25 +209,51 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
             )}
             <div>
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Inicio</label>
-              <input
-                required
-                type="datetime-local"
-                className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
-                value={formData.startDate}
-                onChange={e => setFormData({ ...formData, startDate: e.target.value })}
-              />
+              <div className="relative">
+                <DatePicker
+                  selected={formData.startDate ? new Date(formData.startDate) : null}
+                  onChange={(date) => setFormData({ ...formData, startDate: date ? date.toISOString() : '' })}
+                  showTimeSelect
+                  timeFormat="HH:mm"
+                  timeIntervals={15}
+                  timeCaption="Hora"
+                  dateFormat="dd/MM/yyyy HH:mm"
+                  locale="es"
+                  withPortal
+                  className="w-full bg-surface-container-lowest border border-outline-variant p-3 pr-10 text-sm focus:outline-none focus:border-black"
+                  placeholderText="dd/mm/aaaa --:--"
+                  wrapperClassName="w-full block"
+                  portalId="root"
+                />
+                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">
+                  calendar_month
+                </span>
+              </div>
             </div>
             <div>
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Fin</label>
-              <input
-                required
-                type="datetime-local"
-                className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
-                value={formData.endDate}
-                onChange={e => setFormData({ ...formData, endDate: e.target.value })}
-              />
+              <div className="relative">
+                <DatePicker
+                  selected={formData.endDate ? new Date(formData.endDate) : null}
+                  onChange={(date) => setFormData({ ...formData, endDate: date ? date.toISOString() : '' })}
+                  showTimeSelect
+                  timeFormat="HH:mm"
+                  timeIntervals={15}
+                  timeCaption="Hora"
+                  dateFormat="dd/MM/yyyy HH:mm"
+                  locale="es"
+                  withPortal
+                  className="w-full bg-surface-container-lowest border border-outline-variant p-3 pr-10 text-sm focus:outline-none focus:border-black"
+                  placeholderText="dd/mm/aaaa --:--"
+                  wrapperClassName="w-full block"
+                  portalId="root"
+                />
+                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">
+                  calendar_month
+                </span>
+              </div>
             </div>
-            <div className="col-span-2">
+            <div className="col-span-1 md:col-span-2">
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Alcance (Aplicar a)</label>
               <select
                 className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
@@ -236,10 +267,10 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
               </select>
             </div>
             
-            {formData.targetType !== PromotionTargetType.ALL_PRODUCTS && formData.targetType !== PromotionTargetType.CATALOG && (
-              <div className="col-span-2">
+            {formData.targetType !== PromotionTargetType.ALL_PRODUCTS && (
+              <div className="col-span-1">
                 <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">
-                  Seleccionar {formData.targetType === PromotionTargetType.CATEGORY ? 'Categorías' : 'Productos'}
+                  Seleccionar {formData.targetType === PromotionTargetType.CATEGORY ? 'Categorías' : formData.targetType === PromotionTargetType.CATALOG ? 'Catálogos' : 'Productos'}
                 </label>
                 
                 <div className="relative mb-2 w-full">

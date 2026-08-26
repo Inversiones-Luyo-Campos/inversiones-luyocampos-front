@@ -3,7 +3,16 @@ import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
 import { useDispatch } from 'react-redux';
 import { clearCart } from '../../../features/cart/model/cartSlice';
 
-export const CheckoutForm = ({ finalTotal }: { finalTotal: number }) => {
+export const CheckoutForm = ({ finalTotal, shippingData }: { 
+  finalTotal: number;
+  shippingData: {
+    name: string;
+    phone: string;
+    email: string;
+    address: string;
+    city: string;
+  };
+}) => {
   const stripe = useStripe();
   const elements = useElements();
   const dispatch = useDispatch();
@@ -20,7 +29,18 @@ export const CheckoutForm = ({ finalTotal }: { finalTotal: number }) => {
     
     const { error: submitError } = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: `${window.location.origin}/compra-exitosa` },
+      confirmParams: { 
+        return_url: `${window.location.origin}/compra-exitosa`,
+        shipping: {
+          name: shippingData.name,
+          phone: shippingData.phone,
+          address: {
+            line1: shippingData.address,
+            city: shippingData.city,
+            country: 'PE', 
+          }
+        }
+      },
     });
     
     if (submitError) {
@@ -37,7 +57,7 @@ export const CheckoutForm = ({ finalTotal }: { finalTotal: number }) => {
   };
 
   return (
-    <div className="sticky top-32">
+    <div className="relative lg:sticky top-auto lg:top-32">
       <h2 className="text-xl md:text-2xl font-serif text-secondary mb-8 flex items-center gap-4">
         <span className="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-sm font-sans font-medium">2</span>
         MÉTODO DE PAGO

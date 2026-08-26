@@ -6,6 +6,7 @@ export interface CategoryApiResponse {
   is_active: boolean;
   parent_id: number | null;
   catalog_id?: number;
+  catalog_name?: string;
   prefix?: string;
   created_at?: string;
   updated_at?: string;
@@ -19,6 +20,7 @@ export interface Category {
   isActive: boolean;
   parentId: number | null;
   catalogId?: number;
+  catalog_name?: string;
   prefix?: string;
   createdAt?: string;
   updatedAt?: string;
