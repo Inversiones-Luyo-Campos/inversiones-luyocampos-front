@@ -1,31 +1,11 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
-
-export interface ContactRequest {
-  name: string;
-  email: string;
-  message: string;
-}
-
-export interface ContactMessage {
-  id: number;
-  name: string;
-  email: string;
-  message: string;
-  isRead: boolean;
-  createdAt: string;
-}
-
-export interface ContactMessagesResponse {
-  data: ContactMessage[];
-  total: number;
-}
-
-export interface GetMessagesArgs {
-  page?: number;
-  limit?: number;
-  is_read?: boolean;
-}
+import type { 
+  ContactRequest, 
+  ContactMessage, 
+  ContactMessagesResponse, 
+  GetMessagesArgs 
+} from '../model/types';
 
 export const contactApi = createApi({
   reducerPath: 'contactApi',

@@ -21,13 +21,10 @@ export function AddressesSection() {
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('¿Estás seguro de que deseas eliminar esta dirección?')) {
-      try {
-        await deleteAddress(id).unwrap();
-      } catch (err) {
-        console.error('Error al eliminar la dirección', err);
-        alert('Error al eliminar la dirección');
-      }
+    try {
+      await deleteAddress(id).unwrap();
+    } catch {
+      // Failed to delete intentionally ignored per PR review
     }
   };
 

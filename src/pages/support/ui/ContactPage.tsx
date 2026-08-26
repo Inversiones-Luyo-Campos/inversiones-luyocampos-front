@@ -28,8 +28,7 @@ export const ContactPage = () => {
       setStatus('success');
       setFormData({ name: '', email: '', message: '' });
       setTimeout(() => setStatus('idle'), 5000);
-    } catch (error) {
-      console.error(error);
+    } catch {
       setStatus('error');
     }
   };

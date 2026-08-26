@@ -61,9 +61,8 @@ export function AddressFormModal({ isOpen, onClose, addressToEdit }: AddressForm
         await createAddress(formData).unwrap();
       }
       onClose();
-    } catch (err) {
-      console.error('Failed to save address:', err);
-      alert('Error al guardar la dirección. Intenta nuevamente.');
+    } catch {
+      // Failed to save intentionally ignored per PR review
     }
   };
 

@@ -9,6 +9,7 @@ import { CheckoutForm } from './CheckoutForm';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
+import type { Address } from '../../../entities/profile/model/profile.types';
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY || 'pk_test_placeholder');
 
@@ -50,24 +51,19 @@ export const CheckoutPage = () => {
   });
   const [hasSyncedProfile, setHasSyncedProfile] = useState(false);
 
-  useEffect(() => {
-    if (profile && !hasSyncedProfile) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const defaultAddress = savedAddresses?.find((a: any) => a.is_default);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setShippingData({
-        name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
-        phone: profile.phone || '',
-        email: profile.email || '',
-        address: defaultAddress ? `${defaultAddress.street} ${defaultAddress.references || ''}`.trim() : '',
-        city: 'Trujillo, La Libertad',
-      });
-      setHasSyncedProfile(true);
-    }
-  }, [profile, savedAddresses, hasSyncedProfile]);
+  if (profile && !hasSyncedProfile) {
+    const defaultAddress = savedAddresses?.find((a: Address) => a.is_default);
+    setShippingData({
+      name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
+      phone: profile.phone || '',
+      email: profile.email || '',
+      address: defaultAddress ? `${defaultAddress.street} ${defaultAddress.references || ''}`.trim() : '',
+      city: 'Trujillo, La Libertad',
+    });
+    setHasSyncedProfile(true);
+  }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleSelectAddress = (address: any) => {
+  const handleSelectAddress = (address: Address) => {
     setShippingData(prev => ({
       ...prev,
       address: address.street,

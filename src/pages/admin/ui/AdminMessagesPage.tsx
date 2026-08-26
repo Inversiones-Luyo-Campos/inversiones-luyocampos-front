@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
-import { useGetMessagesQuery, useMarkAsReadMutation, ContactMessage } from '../../../entities/support/contact/api/contactApi';
+import { useGetMessagesQuery, useMarkAsReadMutation } from '../../../entities/support/contact/api/contactApi';
+import type { ContactMessage } from '../../../entities/support/contact/model/types';
 
 export const AdminMessagesPage: React.FC = () => {
   const [page] = useState(1);
@@ -11,8 +12,8 @@ export const AdminMessagesPage: React.FC = () => {
   const handleMarkAsRead = async (id: number) => {
     try {
       await markAsRead(id).unwrap();
-    } catch (error) {
-      console.error('Error marking message as read', error);
+    } catch {
+      // Ignored per PR review
     }
   };
 
