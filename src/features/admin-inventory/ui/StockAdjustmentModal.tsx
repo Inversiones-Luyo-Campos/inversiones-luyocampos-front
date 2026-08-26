@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useAdjustStockMutation } from '../../../entities/catalog/inventory/api/inventoryApi';
+import { productApi } from '../../../entities/catalog/product/api/productApi';
+import { useDispatch } from 'react-redux';
 import type { Product } from '../../../entities/catalog/product/model/types';
 
 interface StockAdjustmentModalProps {
@@ -12,6 +14,7 @@ export const StockAdjustmentModal = ({ product, onClose }: StockAdjustmentModalP
   const [quantity, setQuantity] = useState<string>('');
   const [reason, setReason] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const dispatch = useDispatch();
 
   const [adjustStock, { isLoading }] = useAdjustStockMutation();
 
@@ -41,10 +44,12 @@ export const StockAdjustmentModal = ({ product, onClose }: StockAdjustmentModalP
         }
       }).unwrap();
       
+      dispatch(productApi.util.invalidateTags(['Product']));
       onClose(); // Cerrar modal si fue exitoso
     } catch (error: unknown) {
-      const errorData = (error as { data?: { message?: string } })?.data;
-      setErrorMsg(errorData?.message || 'Error al ajustar el inventario.');
+      const errorData = (error as { data?: { message?: string, error?: { message?: string } } })?.data;
+      const message = errorData?.error?.message || errorData?.message || 'Error al ajustar el inventario.';
+      setErrorMsg(message);
     }
   };
 

@@ -74,8 +74,9 @@ export const CartPage = () => {
       }).unwrap();
       setAppliedCoupon(res);
     } catch (err: unknown) {
-      const error = err as { data?: { message?: string } };
-      setCouponError(error.data?.message || 'Código de cupón inválido');
+      const error = err as { data?: { message?: string; error?: { message?: string } } };
+      const backendMessage = error.data?.error?.message || error.data?.message;
+      setCouponError(backendMessage || 'Código de cupón inválido');
     }
   };
 
@@ -115,8 +116,8 @@ export const CartPage = () => {
           ) : (
             <div className={`space-y-10 transition-opacity duration-300 ${isPreviewLoading ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
               {mergedItems.map((item) => (
-                <div key={item.variantSku} className="flex flex-col sm:flex-row gap-8 group">
-                  <div className="w-full sm:w-48 aspect-[3/4] bg-surface-container-low overflow-hidden rounded-lg relative flex-shrink-0">
+                <div key={item.variantSku} className="flex flex-row gap-4 sm:gap-8 group">
+                  <div className="w-24 sm:w-48 aspect-[3/4] bg-surface-container-low overflow-hidden rounded-lg relative flex-shrink-0">
                     <img 
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
                       alt={item.name} 
@@ -155,8 +156,8 @@ export const CartPage = () => {
                       </p>
                     </div>
                     
-                    <div className="flex items-center justify-between mt-8">
-                      <div className="flex items-center border border-outline-variant/30 rounded-full px-4 py-2 gap-6 bg-surface-container-lowest">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-4 sm:mt-8 gap-4 sm:gap-0">
+                      <div className="flex items-center border border-outline-variant/30 rounded-full px-4 py-2 gap-4 sm:gap-6 bg-surface-container-lowest w-fit">
                         <button 
                           onClick={() => handleQuantityChange(item.variantSku, item.quantity - 1)}
                           className="text-secondary hover:text-on-primary-container transition-colors flex items-center justify-center"
@@ -190,8 +191,8 @@ export const CartPage = () => {
 
         {/* Right Column: Order Summary (35%) */}
         {items.length > 0 && (
-          <aside className="w-full lg:w-[35%] sticky top-32">
-            <div className="bg-surface-container-low border border-outline-variant/20 p-8 md:p-10 space-y-8 shadow-[0_4px_24px_rgba(0,0,0,0.02)] rounded-lg">
+          <aside className="w-full lg:w-[35%] relative lg:sticky top-auto lg:top-32">
+            <div className="bg-surface-container-low border border-outline-variant/20 p-6 md:p-10 space-y-8 shadow-[0_4px_24px_rgba(0,0,0,0.02)] rounded-lg">
               <h3 className="text-2xl font-serif text-primary">RESUMEN DEL PEDIDO</h3>
               
               <div className="pt-2 pb-6 border-b border-outline-variant/40">

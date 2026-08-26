@@ -70,14 +70,24 @@ export function CreateTicketModal({ orderId, items, isOpen, onClose, onSuccess }
       onSuccess();
     } catch (err: unknown) {
       setIsUploading(false);
-      const error = err as { data?: { message?: string }, message?: string };
-      setErrorMsg(error.data?.message || error.message || 'Error al crear la solicitud');
+      const error = err as { data?: { message?: string | string[]; error?: { message?: string } }; message?: string };
+      let finalMessage = 'Error al crear la solicitud';
+      
+      if (error?.data?.error?.message) {
+        finalMessage = error.data.error.message;
+      } else if (error?.data?.message) {
+        finalMessage = Array.isArray(error.data.message) ? error.data.message[0] : error.data.message;
+      } else if (error?.message) {
+        finalMessage = error.message;
+      }
+      
+      setErrorMsg(finalMessage);
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="bg-surface w-full max-w-lg rounded-xl shadow-2xl p-6 md:p-8 relative">
+      <div className="bg-surface w-full max-w-lg rounded-xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
         <button 
           onClick={onClose}
           className="absolute top-4 right-4 text-secondary hover:text-on-surface"

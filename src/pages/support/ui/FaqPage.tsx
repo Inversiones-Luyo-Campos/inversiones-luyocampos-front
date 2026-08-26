@@ -41,22 +41,12 @@ export const FaqPage = () => {
       <Header />
       <main className="min-h-screen pt-40 pb-32 px-6 md:px-12 max-w-5xl mx-auto">
         {/* Header Section */}
-        <section className="text-center mb-24">
-          <h1 className="font-headline text-5xl md:text-7xl text-primary mb-8 font-bold tracking-tighter">PREGUNTAS FRECUENTES</h1>
+        <section className="text-center mb-16 md:mb-24">
+          <h1 className="font-headline text-4xl md:text-7xl text-primary mb-8 font-bold tracking-tighter break-words">PREGUNTAS FRECUENTES</h1>
           <div className="h-1 w-24 bg-on-primary-container mx-auto mb-8"></div>
-          <p className="font-body text-secondary text-sm max-w-2xl mx-auto mb-12">
+          <p className="font-body text-secondary text-sm max-w-2xl mx-auto">
             Encuentra respuestas a las consultas más comunes sobre nuestros productos textiles, envíos y políticas del atelier.
           </p>
-          
-          {/* Search Bar Modern */}
-          <div className="relative max-w-xl mx-auto">
-            <span className="material-symbols-outlined absolute left-0 bottom-3 text-secondary">search</span>
-            <input 
-              className="w-full bg-transparent border-0 border-b border-outline-variant focus:border-primary focus:ring-0 pl-10 pb-3 font-body text-sm text-primary placeholder:text-outline-variant transition-colors rounded-none" 
-              placeholder="Buscar preguntas..." 
-              type="text"
-            />
-          </div>
         </section>
 
         {/* FAQ Accordion Container */}

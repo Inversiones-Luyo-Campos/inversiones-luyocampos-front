@@ -23,8 +23,10 @@ export const productApi = createApi({
       color?: string; 
       minPrice?: number; 
       maxPrice?: number;
-      categoryId?: number;
-      brandId?: number;
+      categoryId?: number | string;
+      brandId?: number | string;
+      sort?: string;
+      name?: string;
     } | void>({
       query: (params) => {
         let url = '/products';
@@ -37,6 +39,8 @@ export const productApi = createApi({
           if (params.color) queryParams.append('color', params.color);
           if (params.minPrice) queryParams.append('min_price', params.minPrice.toString());
           if (params.maxPrice) queryParams.append('max_price', params.maxPrice.toString());
+          if (params.sort) queryParams.append('sort', params.sort);
+          if (params.name) queryParams.append('name', params.name);
           
           const queryString = queryParams.toString();
           if (queryString) {

@@ -71,8 +71,19 @@ export const reviewApi = createApi({
       invalidatesTags: ['Review', 'Product'],
     }),
     // Admin
-    getAllAdminReviews: builder.query<Review[], void>({
-      query: () => `/admin/reviews`,
+    getAllAdminReviews: builder.query<Review[], { productId?: number; sort?: string } | void>({
+      query: (params) => {
+        let url = `/admin/reviews`;
+        const queryParams = new URLSearchParams();
+        if (params?.productId) queryParams.append('productId', params.productId.toString());
+        if (params?.sort) queryParams.append('sort', params.sort);
+        
+        const qs = queryParams.toString();
+        if (qs) {
+          url += `?${qs}`;
+        }
+        return url;
+      },
       providesTags: ['Review'],
       transformResponse: (response: ApiResponseWrapper<ReviewApiResponse> | ReviewApiResponse[]) => {
         let items: ReviewApiResponse[] = [];

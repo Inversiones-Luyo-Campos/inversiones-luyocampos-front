@@ -6,7 +6,7 @@ export const ArrivalsSection = () => {
 
   if (isLoading) {
     return (
-      <section className="py-24 px-12 max-w-[1920px] mx-auto bg-surface-container-low">
+      <section className="py-24 px-6 md:px-12 max-w-[1920px] mx-auto bg-surface-container-low">
         <div className="flex justify-center items-center h-64">
           <p className="text-on-surface">Cargando...</p>
         </div>
@@ -16,7 +16,7 @@ export const ArrivalsSection = () => {
 
   if (isError) {
     return (
-      <section className="py-24 px-12 max-w-[1920px] mx-auto bg-surface-container-low">
+      <section className="py-24 px-6 md:px-12 max-w-[1920px] mx-auto bg-surface-container-low">
         <div className="flex justify-center items-center h-64">
           <p className="text-error">Error al cargar las novedades</p>
         </div>
@@ -25,7 +25,7 @@ export const ArrivalsSection = () => {
   }
 
   return (
-    <section className="py-24 px-12 max-w-[1920px] mx-auto bg-surface-container-low">
+    <section className="py-24 px-6 md:px-12 max-w-[1920px] mx-auto bg-surface-container-low">
       <div className="flex flex-col mb-16 items-center text-center">
         <h2 className="font-headline text-4xl md:text-5xl text-on-secondary-fixed mb-4">NOVEDADES IMPORTADAS</h2>
         <div className="w-24 h-1 bg-on-primary-container"></div>

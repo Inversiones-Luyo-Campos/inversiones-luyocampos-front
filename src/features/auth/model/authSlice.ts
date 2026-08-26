@@ -4,6 +4,7 @@ import type { PayloadAction } from '@reduxjs/toolkit';
 interface AuthState {
   token: string | null;
   role: string | null;
+  sessionExpired: boolean;
 }
 
 const loadInitialState = (): AuthState => {
@@ -11,9 +12,9 @@ const loadInitialState = (): AuthState => {
   const role = sessionStorage.getItem('user_role');
   
   if (token) {
-    return { token, role };
+    return { token, role, sessionExpired: false };
   }
-  return { token: null, role: null };
+  return { token: null, role: null, sessionExpired: false };
 };
 
 const initialState: AuthState = loadInitialState();
@@ -38,9 +39,12 @@ export const authSlice = createSlice({
       sessionStorage.removeItem('access_token');
       sessionStorage.removeItem('user_role');
     },
+    setSessionExpired: (state, action: PayloadAction<boolean>) => {
+      state.sessionExpired = action.payload;
+    }
   },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, logout, setSessionExpired } = authSlice.actions;
 
 export default authSlice.reducer;

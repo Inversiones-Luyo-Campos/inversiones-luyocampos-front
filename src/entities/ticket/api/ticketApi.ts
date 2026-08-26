@@ -46,11 +46,12 @@ export const ticketApi = createApi({
       },
     }),
     
-    getAllAdminTickets: builder.query<PaginatedResult<Ticket>, { page?: number; limit?: number }>({
+    getAllAdminTickets: builder.query<PaginatedResult<Ticket>, { page?: number; limit?: number; orderId?: string }>({
       query: (params) => {
         const queryParams = new URLSearchParams();
         if (params.page) queryParams.append('page', params.page.toString());
         if (params.limit) queryParams.append('limit', params.limit.toString());
+        if (params.orderId) queryParams.append('orderId', params.orderId);
         return `/admin/tickets?${queryParams.toString()}`;
       },
       providesTags: ['Ticket'],

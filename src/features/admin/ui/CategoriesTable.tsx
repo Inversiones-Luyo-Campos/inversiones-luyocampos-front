@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { useGetCategoriesQuery, useDeleteCategoryMutation } from '../../../entities/catalog/category/api/categoryApi';
+import { useGetCatalogsQuery } from '../../../entities/catalog/catalogs/api/catalogApi';
 import type { Category } from '../../../entities/catalog/category/model/types';
 import { CreateCategoryModal } from './components/CreateCategoryModal';
 
 export const CategoriesTable = () => {
-  const { data: categories = [], isLoading, isError } = useGetCategoriesQuery();
+  const [selectedCatalogId, setSelectedCatalogId] = useState<number | undefined>(undefined);
+  const { data: categories = [], isLoading, isError } = useGetCategoriesQuery(
+    selectedCatalogId ? { catalogId: selectedCatalogId } : undefined
+  );
+  const { data: catalogs = [] } = useGetCatalogsQuery();
   const [deleteCategory, { isLoading: isDeleting }] = useDeleteCategoryMutation();
   
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -37,7 +42,22 @@ export const CategoriesTable = () => {
   if (isError) return <div className="p-8 text-error font-headline font-bold uppercase tracking-widest">Error al cargar las categorías.</div>;
 
   return (
-    <div className="bg-white shadow-sm border border-outline-variant">
+    <div className="bg-white shadow-sm border border-outline-variant rounded-lg overflow-hidden">
+      <div className="p-4 border-b border-outline-variant/30 flex justify-end">
+        <div className="w-64">
+          <label className="block text-xs font-headline font-bold text-primary mb-1 uppercase tracking-wider">Filtrar por Catálogo</label>
+          <select 
+            className="w-full px-3 py-2 text-sm border border-outline-variant/50 rounded focus:ring-1 focus:ring-primary focus:border-primary bg-transparent uppercase"
+            value={selectedCatalogId || ''}
+            onChange={(e) => setSelectedCatalogId(e.target.value ? Number(e.target.value) : undefined)}
+          >
+            <option value="">TODOS LOS CATÁLOGOS</option>
+            {catalogs.map(cat => (
+              <option key={cat.id} value={cat.id}>{cat.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
       {errorMsg && (
         <div className="bg-error/10 border-b border-error text-error px-6 py-4 text-sm font-bold flex justify-between items-center">
           <span>{errorMsg}</span>
@@ -49,6 +69,7 @@ export const CategoriesTable = () => {
           <thead className="bg-surface-container-lowest text-[10px] font-headline font-bold uppercase tracking-widest text-secondary border-b border-outline-variant/50">
             <tr>
               <th className="px-6 py-4">ID</th>
+              <th className="px-6 py-4">CATÁLOGO</th>
               <th className="px-6 py-4">NOMBRE</th>
               <th className="px-6 py-4">SLUG</th>
               <th className="px-6 py-4">PREFIJO</th>
@@ -66,6 +87,7 @@ export const CategoriesTable = () => {
               categories.map((category) => (
                 <tr key={category.id} className="border-b border-outline-variant/30 hover:bg-surface-container-lowest/50 transition-colors">
                   <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{category.id}</td>
+                  <td className="px-6 py-4 text-secondary text-xs uppercase font-medium">{category.catalog_name || '-'}</td>
                   <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{category.name}</td>
                   <td className="px-6 py-4 text-secondary text-xs uppercase">{category.slug}</td>
                   <td className="px-6 py-4 font-bold text-xs">{category.prefix || '-'}</td>

@@ -4,7 +4,21 @@ import { useGetAuditLogsQuery } from '../../../entities/admin-audit/api/auditApi
 
 export const AdminAuditLogsPage = () => {
   const [limit, setLimit] = useState(50);
-  const { data: logs, isLoading, isError } = useGetAuditLogsQuery({ limit });
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [selectedPayload, setSelectedPayload] = useState<string | null>(null);
+  
+  // Format local datetime-local value to ISO string for backend
+  const formatForBackend = (dateStr: string) => {
+    if (!dateStr) return undefined;
+    return new Date(dateStr).toISOString();
+  };
+
+  const { data: logs, isLoading, isError } = useGetAuditLogsQuery({ 
+    limit,
+    startDate: formatForBackend(startDate),
+    endDate: formatForBackend(endDate)
+  });
 
   const getMethodColor = (action: string) => {
     switch (action.toUpperCase()) {
@@ -18,9 +32,9 @@ export const AdminAuditLogsPage = () => {
 
   return (
     <AdminLayout>
-      <div className="mb-8 flex justify-between items-end">
+      <div className="mb-8 flex flex-col xl:flex-row justify-between items-start xl:items-end gap-6">
         <div>
-          <h2 className="text-3xl font-headline font-bold text-black uppercase tracking-tighter mb-2 flex items-center gap-3">
+          <h2 className="text-2xl md:text-3xl font-headline font-bold text-black uppercase tracking-tighter mb-2 flex items-center gap-3">
             <span className="material-symbols-outlined text-3xl">admin_panel_settings</span>
             CAJA NEGRA (AUDITORÍA)
           </h2>
@@ -28,16 +42,39 @@ export const AdminAuditLogsPage = () => {
             HISTORIAL DE ACCIONES Y MODIFICACIONES
           </p>
         </div>
-        <div>
-          <select 
-            value={limit} 
-            onChange={(e) => setLimit(Number(e.target.value))}
-            className="border border-outline-variant px-4 py-2 text-xs font-bold tracking-widest uppercase outline-none focus:border-primary"
-          >
-            <option value={50}>ÚLTIMOS 50</option>
-            <option value={100}>ÚLTIMOS 100</option>
-            <option value={500}>ÚLTIMOS 500</option>
-          </select>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full xl:w-auto">
+          <div className="flex items-center gap-2">
+            <div className="flex flex-col">
+              <label className="text-[9px] font-bold tracking-widest text-secondary uppercase mb-1">Desde</label>
+              <input 
+                type="datetime-local" 
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="border border-outline-variant px-3 py-2 text-xs outline-none focus:border-primary"
+              />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-[9px] font-bold tracking-widest text-secondary uppercase mb-1">Hasta</label>
+              <input 
+                type="datetime-local" 
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="border border-outline-variant px-3 py-2 text-xs outline-none focus:border-primary"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col">
+            <label className="text-[9px] font-bold tracking-widest text-secondary uppercase mb-1">Límite</label>
+            <select 
+              value={limit} 
+              onChange={(e) => setLimit(Number(e.target.value))}
+              className="border border-outline-variant pl-4 pr-8 py-2 text-xs font-bold tracking-widest uppercase outline-none focus:border-primary h-[34px]"
+            >
+              <option value={50}>ÚLTIMOS 50</option>
+              <option value={100}>ÚLTIMOS 100</option>
+              <option value={500}>ÚLTIMOS 500</option>
+            </select>
+          </div>
         </div>
       </div>
       
@@ -98,18 +135,13 @@ export const AdminAuditLogsPage = () => {
                   </td>
                   <td className="px-6 py-4 text-xs">
                     {log.payload ? (
-                      <details className="cursor-pointer group">
-                        <summary className="font-bold tracking-widest text-[10px] uppercase text-primary outline-none">
-                          VER DATOS
-                        </summary>
-                        <div className="mt-2 bg-gray-50 p-2 border border-gray-200 rounded max-w-[300px] max-h-[150px] overflow-auto">
-                          <pre className="text-[10px] font-mono text-gray-700 whitespace-pre-wrap">
-                            {typeof log.payload === 'string' && log.payload.startsWith('{') 
-                              ? JSON.stringify(JSON.parse(log.payload), null, 2) 
-                              : log.payload}
-                          </pre>
-                        </div>
-                      </details>
+                      <button 
+                        onClick={() => setSelectedPayload(log.payload)}
+                        className="font-bold tracking-widest text-[10px] uppercase text-primary outline-none hover:underline flex items-center gap-1"
+                      >
+                        <span className="material-symbols-outlined text-xs">visibility</span>
+                        VER DATOS
+                      </button>
                     ) : (
                       <span className="text-[10px] text-secondary uppercase tracking-widest">Vacío</span>
                     )}
@@ -120,6 +152,27 @@ export const AdminAuditLogsPage = () => {
           </tbody>
         </table>
       </div>
+
+      {selectedPayload && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white p-6 max-w-2xl w-full shadow-2xl border-t-4 border-black relative max-h-[90vh] flex flex-col">
+            <button onClick={() => setSelectedPayload(null)} className="absolute top-4 right-4 text-secondary hover:text-black transition-colors">
+              <span className="material-symbols-outlined">close</span>
+            </button>
+            <h3 className="text-lg font-headline font-bold text-[#160000] mb-4 uppercase tracking-tighter flex items-center gap-2">
+              <span className="material-symbols-outlined">data_object</span>
+              DATOS ENVIADOS (PAYLOAD)
+            </h3>
+            <div className="bg-surface-container-lowest p-4 border border-outline-variant overflow-auto flex-1">
+              <pre className="text-xs font-mono text-black whitespace-pre-wrap">
+                {typeof selectedPayload === 'string' && selectedPayload.startsWith('{') 
+                  ? JSON.stringify(JSON.parse(selectedPayload), null, 2) 
+                  : selectedPayload}
+              </pre>
+            </div>
+          </div>
+        </div>
+      )}
     </AdminLayout>
   );
 };

@@ -7,15 +7,35 @@ import { AdminTicketDetailModal } from '../../../features/admin-tickets/ui/Admin
 
 export function AdminTicketsPage() {
   const [page, setPage] = useState(1);
+  const [orderIdSearch, setOrderIdSearch] = useState('');
   const limit = 10;
   
-  const { data, isLoading, refetch } = useGetAllAdminTicketsQuery({ page, limit });
+  const { data, isLoading, refetch } = useGetAllAdminTicketsQuery({ 
+    page, 
+    limit,
+    ...(orderIdSearch ? { orderId: orderIdSearch } : {})
+  });
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
 
   return (
     <AdminLayout>
       <div className="flex justify-between items-end mb-8">
         <h1 className="text-2xl font-bold font-display uppercase">Gestión de Devoluciones</h1>
+        <div className="flex items-center gap-2">
+          <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary">
+            BUSCAR PEDIDO:
+          </label>
+          <input 
+            type="text"
+            placeholder="Ej. 15"
+            value={orderIdSearch}
+            onChange={(e) => {
+              setOrderIdSearch(e.target.value);
+              setPage(1);
+            }}
+            className="border border-outline-variant bg-white text-xs px-3 py-2 outline-none w-32 focus:border-primary"
+          />
+        </div>
       </div>
       
       <div className="bg-surface rounded-lg shadow-sm border border-outline-variant/20 overflow-hidden">

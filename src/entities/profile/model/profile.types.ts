@@ -18,6 +18,29 @@ export interface ProfileResponse {
   }>;
 }
 
+export interface Address {
+  id: number;
+  street: string;
+  district?: string;
+  city: string;
+  state: string;
+  country?: string;
+  zip_code?: string;
+  references?: string;
+  is_default?: boolean;
+}
+
+export interface AddressRequest {
+  street: string;
+  district: string;
+  city: string;
+  state: string;
+  country?: string;
+  zip_code?: string;
+  references?: string;
+  is_default?: boolean;
+}
+
 export interface UpdateProfileRequest {
   first_name: string;
   last_name: string;

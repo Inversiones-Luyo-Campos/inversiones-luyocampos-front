@@ -149,7 +149,7 @@ export const RegisterForm = () => {
           />
           <div>
             <label htmlFor="terms" className="text-xs font-light leading-relaxed text-[#476083]">
-              Acepto los <Link to={authConfig.legal.terms.path} className="underline underline-offset-2">{authConfig.legal.terms.text}</Link> y la <Link to={authConfig.legal.privacy.path} className="underline underline-offset-2">{authConfig.legal.privacy.text}</Link>
+              Acepto los <Link to={authConfig.legal.terms.path} target="_blank" className="underline underline-offset-2">{authConfig.legal.terms.text}</Link> y la <Link to={authConfig.legal.privacy.path} target="_blank" className="underline underline-offset-2">{authConfig.legal.privacy.text}</Link>
             </label>
             {errors.terms && (
               <p className="mt-1 text-xs font-medium tracking-wide text-error">

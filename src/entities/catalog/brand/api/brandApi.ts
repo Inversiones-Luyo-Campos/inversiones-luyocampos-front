@@ -74,6 +74,18 @@ export const brandApi = createApi({
       }),
       invalidatesTags: ['Brand'],
     }),
+    uploadBrandImage: builder.mutation<void, { id: number; file: File }>({
+      query: ({ id, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/admin/brands/${id}/image`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['Brand'],
+    }),
   }),
 });
 
@@ -83,4 +95,5 @@ export const {
   useCreateBrandMutation,
   useUpdateBrandMutation,
   useDeleteBrandMutation,
+  useUploadBrandImageMutation,
 } = brandApi;

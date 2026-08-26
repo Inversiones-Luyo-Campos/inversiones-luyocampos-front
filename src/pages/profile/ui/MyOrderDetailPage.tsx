@@ -154,7 +154,16 @@ export function MyOrderDetailPage() {
                   <div>
                     <h3 className="font-display text-xl font-bold mb-4">Dirección de Envío</h3>
                     <div className="border border-outline-variant/30 rounded-lg p-6 bg-surface text-sm text-secondary">
-                      {order.shippingAddress}
+                      {(() => {
+                        try {
+                          const parsed = JSON.parse(order.shippingAddress!);
+                          const { line1, line2, city, state, postal_code, country } = parsed;
+                          const parts = [line1, line2, city, state, postal_code, country].filter(Boolean);
+                          return parts.length > 0 ? parts.join(', ') : order.shippingAddress;
+                        } catch {
+                          return order.shippingAddress;
+                        }
+                      })()}
                     </div>
                   </div>
                 )}

@@ -20,7 +20,7 @@ export const ArrivalsSidebarFilters = ({
   const { data: categories = [] } = useGetCategoriesQuery({ catalogId: 2 });
 
   return (
-    <aside className="w-72 bg-surface-container-low p-8 border-r border-outline-variant/20">
+    <aside className="w-full md:w-72 bg-surface-container-low p-6 md:p-8 border-b md:border-b-0 md:border-r border-outline-variant/20">
       <h2 className="text-[#001F3F] font-bold text-sm tracking-widest uppercase mb-8">FILTROS</h2>
       
       <div className="space-y-6">

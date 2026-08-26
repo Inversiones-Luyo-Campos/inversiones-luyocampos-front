@@ -1,10 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { SessionExpiredModal } from './features/auth/ui/SessionExpiredModal';
 import { LoginPage } from './pages/auth/ui/LoginPage';
 import { RegisterPage } from './pages/auth/ui/RegisterPage';
 import { VerifyCodePage } from './pages/auth/ui/VerifyCodePage';
 import { ForgotPasswordPage } from './pages/auth/ui/ForgotPasswordPage';
 import { GoogleCallbackPage } from './pages/auth/ui/GoogleCallbackPage';
 import { HomePage } from './pages/home/ui/HomePage';
+import { SearchPage } from './pages/SearchPage';
 import { FashionPage } from './pages/FashionPage';
 import { ArrivalsPage } from './pages/ArrivalsPage';
 import { OffersPage } from './pages/OffersPage';
@@ -20,10 +22,12 @@ import { AdminOrdersPage } from './pages/admin/ui/AdminOrdersPage';
 import { AdminOrderDetailPage } from './pages/admin/ui/AdminOrderDetailPage';
 import { AdminDashboardPage } from './pages/admin/ui/AdminDashboardPage';
 import { AdminCustomersPage } from './pages/admin/ui/AdminCustomersPage';
+import { AdminMessagesPage } from './pages/admin/ui/AdminMessagesPage';
 import { AdminReportsPage } from './pages/admin/ui/AdminReportsPage';
 import { AdminAuditLogsPage } from './pages/admin/ui/AdminAuditLogsPage';
 import { AdminPromotionsPage } from './pages/admin/ui/AdminPromotionsPage';
 import { AdminCouponsPage } from './pages/admin/ui/AdminCouponsPage';
+import { AdminSettingsPage } from './pages/admin/ui/AdminSettingsPage';
 import { AdminReviewsPage } from './pages/admin/ui/AdminReviewsPage';
 import { AdminTicketsPage } from './pages/admin/ui/AdminTicketsPage';
 import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
@@ -117,6 +121,8 @@ function App() {
             } 
           />
           <Route path="/nosotros" element={<AboutPage />} />
+
+          <Route path="/buscar" element={<SearchPage />} />
           <Route path="/moda-y-textil" element={<FashionPage />} />
           <Route path="/novedades-e-importaciones" element={<ArrivalsPage />} />
           <Route path="/ofertas" element={<OffersPage />} />
@@ -192,6 +198,14 @@ function App() {
             } 
           />
           <Route 
+            path="/admin/mensajes" 
+            element={
+              <ProtectedRoute>
+                <AdminMessagesPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
             path="/admin/reportes" 
             element={
               <ProtectedRoute>
@@ -216,6 +230,14 @@ function App() {
             } 
           />
           <Route 
+            path="/admin/configuracion" 
+            element={
+              <ProtectedRoute>
+                <AdminSettingsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
             path="/admin/cupones" 
             element={
               <ProtectedRoute>
@@ -232,6 +254,7 @@ function App() {
             } 
           />
         </Routes>
+        <SessionExpiredModal />
       </BrowserRouter>
     </Provider>
   );

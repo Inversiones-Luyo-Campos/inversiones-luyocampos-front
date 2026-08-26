@@ -85,6 +85,7 @@ export const ProductsTable = () => {
         </div>
       </div>
 
+      {/* Contenedor de la Tabla */}
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="bg-surface-container-lowest text-[10px] font-headline font-bold uppercase tracking-widest text-secondary border-b border-outline-variant/50">

@@ -6,9 +6,11 @@ interface TicketChatProps {
   messages: TicketMessage[];
   onSendMessage: (message: string) => Promise<void>;
   isLoading: boolean;
+  customerName?: string;
+  viewMode?: 'admin' | 'customer';
 }
 
-export function TicketChat({ messages, onSendMessage, isLoading }: TicketChatProps) {
+export function TicketChat({ messages, onSendMessage, isLoading, customerName, viewMode = 'customer' }: TicketChatProps) {
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -39,11 +41,22 @@ export function TicketChat({ messages, onSendMessage, isLoading }: TicketChatPro
         ) : (
           messages.map((msg) => {
             const isAdminMessage = msg.isAdmin;
+            const isViewerAdmin = viewMode === 'admin';
             
-            const avatarLetter = isAdminMessage ? 'S' : 'C';
-            const authorName = isAdminMessage ? 'Support Team' : 'Cliente';
-            const authorRole = isAdminMessage ? 'Staff' : '';
-            const leftBorderColor = isAdminMessage ? 'border-primary' : 'border-outline-variant/30';
+            let avatarLetter, authorName, authorRole, leftBorderColor;
+
+            if (isAdminMessage) {
+              avatarLetter = isViewerAdmin ? 'T' : 'S';
+              authorName = isViewerAdmin ? 'Tú' : 'Staff';
+              authorRole = isViewerAdmin ? 'Staff' : '';
+              leftBorderColor = isViewerAdmin ? 'border-primary' : 'border-outline-variant/30';
+            } else {
+              const cName = customerName || 'Cliente';
+              avatarLetter = isViewerAdmin ? cName[0].toUpperCase() : 'T';
+              authorName = isViewerAdmin ? cName : `Tú (${cName})`;
+              authorRole = isViewerAdmin ? 'Cliente' : '';
+              leftBorderColor = !isViewerAdmin ? 'border-primary' : 'border-outline-variant/30';
+            }
 
             return (
               <div 

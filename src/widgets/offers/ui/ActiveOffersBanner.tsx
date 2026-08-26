@@ -1,7 +1,16 @@
 import { useGetActivePromotionsQuery } from '../../../entities/marketing/promotions/api/promotionsApi';
+import { useNavigate } from 'react-router-dom';
+
+const targetTypeMap: Record<string, string> = {
+  ALL_PRODUCTS: 'Toda la Tienda',
+  CATALOG: 'Catálogo',
+  CATEGORY: 'Categoría',
+  PRODUCT: 'Producto'
+};
 
 export const ActiveOffersBanner = () => {
   const { data: promotions = [], isLoading } = useGetActivePromotionsQuery();
+  const navigate = useNavigate();
 
   if (isLoading || promotions.length === 0) return null;
 
@@ -12,12 +21,13 @@ export const ActiveOffersBanner = () => {
           {promotions.map((promo) => (
             <div 
               key={promo.id} 
+              onClick={() => navigate('/ofertas')}
               className="flex-none w-[350px] border border-white/20 p-8 snap-center hover:bg-white/5 transition-colors cursor-pointer group"
             >
               <div className="flex items-center gap-3 mb-4">
                 <span className="material-symbols-outlined text-[#ff3523]">local_fire_department</span>
                 <span className="text-[10px] font-headline font-bold uppercase tracking-[0.2em] text-[#ff3523]">
-                  {promo.targetType.replace('_', ' ')}
+                  {targetTypeMap[promo.targetType] || promo.targetType.replace('_', ' ')}
                 </span>
               </div>
               

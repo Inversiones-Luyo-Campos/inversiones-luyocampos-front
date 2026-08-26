@@ -1,7 +1,17 @@
+import { useState } from 'react';
 import { useGetAllAdminReviewsQuery, useDeleteAdminReviewMutation } from '@/entities/review/api/reviewApi';
+import { useGetProductsQuery } from '@/entities/catalog/product/api/productApi';
 
 export const ReviewsTable = () => {
-  const { data: reviews = [], isLoading } = useGetAllAdminReviewsQuery();
+  const [selectedProductId, setSelectedProductId] = useState<number | undefined>(undefined);
+  const [sortOrder, setSortOrder] = useState<string | undefined>(undefined);
+  const { data: products = [] } = useGetProductsQuery();
+  const { data: reviews = [], isLoading } = useGetAllAdminReviewsQuery(
+    { 
+      productId: selectedProductId,
+      sort: sortOrder 
+    }
+  );
   const [deleteReview] = useDeleteAdminReviewMutation();
 
   const handleDelete = async (id: number) => {
@@ -20,8 +30,31 @@ export const ReviewsTable = () => {
   }
 
   return (
-    <div className="bg-white border border-outline-variant/30 overflow-hidden shadow-sm">
-      <div className="overflow-x-auto">
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row justify-end gap-4">
+        <select 
+          className="bg-white border border-outline-variant p-2 text-sm text-black font-headline uppercase tracking-widest min-w-[200px]"
+          value={sortOrder || ''}
+          onChange={(e) => setSortOrder(e.target.value || undefined)}
+        >
+          <option value="">MÁS RECIENTES</option>
+          <option value="rating_desc">MEJORES CALIFICADAS</option>
+          <option value="rating_asc">PEORES CALIFICADAS</option>
+        </select>
+        
+        <select 
+          className="bg-white border border-outline-variant p-2 text-sm text-black font-headline uppercase tracking-widest min-w-[250px]"
+          value={selectedProductId || ''}
+          onChange={(e) => setSelectedProductId(e.target.value ? Number(e.target.value) : undefined)}
+        >
+          <option value="">TODOS LOS PRODUCTOS</option>
+          {products.map(p => (
+            <option key={p.id} value={p.id}>{p.name} (ID: {p.id})</option>
+          ))}
+        </select>
+      </div>
+      <div className="bg-white border border-outline-variant/30 overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-surface-container-lowest border-b border-outline-variant/30">
@@ -108,6 +141,7 @@ export const ReviewsTable = () => {
             )}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );

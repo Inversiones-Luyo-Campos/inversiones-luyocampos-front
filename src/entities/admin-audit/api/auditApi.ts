@@ -24,6 +24,8 @@ export const auditApi = createApi({
           if (params.limit) queryParams.append('limit', params.limit.toString());
           if (params.userId) queryParams.append('userId', params.userId.toString());
           if (params.action) queryParams.append('action', params.action);
+          if (params.startDate) queryParams.append('startDate', params.startDate);
+          if (params.endDate) queryParams.append('endDate', params.endDate);
         }
         return `/admin/audit-logs?${queryParams.toString()}`;
       },

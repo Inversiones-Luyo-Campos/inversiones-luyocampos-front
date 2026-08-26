@@ -2,7 +2,7 @@ import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
 import { ProfileSidebar } from '../../../widgets/profile/ui/ProfileSidebar';
 import { PersonalDataSection } from '../../../features/profile/ui/PersonalDataSection';
-import { PaymentMethodsSection } from '../../../features/profile/ui/PaymentMethodsSection';
+
 import { AddressesSection } from '../../../features/profile/ui/AddressesSection';
 import { useGetProfileQuery } from '../../../entities/profile/api/profileApi';
 
@@ -31,7 +31,6 @@ export function ProfilePage() {
                 {/* Perfil & Pagos */}
                 <div className="flex flex-col gap-12">
                   <PersonalDataSection />
-                  <PaymentMethodsSection />
                 </div>
                 
                 {/* Direcciones */}

@@ -4,7 +4,7 @@ import { RootState } from '../../../app/store';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { useCheckoutCartMutation, usePreviewCartMutation } from '../../../entities/sales/cart/api/cartApi';
-import { useGetProfileQuery } from '../../../entities/profile/api/profileApi';
+import { useGetProfileQuery, useGetAddressesQuery } from '../../../entities/profile/api/profileApi';
 import { CheckoutForm } from './CheckoutForm';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Header } from '../../../widgets/header/ui/Header';
@@ -16,7 +16,12 @@ export const CheckoutPage = () => {
   const { items, sessionId } = useSelector((state: RootState) => state.cart);
   const [checkoutCart, { data, isLoading, error }] = useCheckoutCartMutation();
   const [previewCart, { data: previewData }] = usePreviewCartMutation();
-  const { data: profile } = useGetProfileQuery();
+  const { data: profile } = useGetProfileQuery(undefined, {
+    skip: !sessionStorage.getItem('access_token')
+  });
+  const { data: savedAddresses } = useGetAddressesQuery(undefined, {
+    skip: !sessionStorage.getItem('access_token')
+  });
   const navigate = useNavigate();
   const location = useLocation();
   const { couponDiscount = 0, couponCode } = location.state || {};
@@ -45,17 +50,30 @@ export const CheckoutPage = () => {
   });
   const [hasSyncedProfile, setHasSyncedProfile] = useState(false);
 
-  if (profile && !hasSyncedProfile) {
-    const defaultAddress = profile.addresses?.find((a: { isDefault: boolean; addressLine1: string; addressLine2?: string }) => a.isDefault);
-    setShippingData({
-      name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
-      phone: profile.phone || '',
-      email: profile.email || '',
-      address: defaultAddress ? `${defaultAddress.addressLine1} ${defaultAddress.addressLine2 || ''}`.trim() : '',
+  useEffect(() => {
+    if (profile && !hasSyncedProfile) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const defaultAddress = savedAddresses?.find((a: any) => a.is_default);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShippingData({
+        name: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
+        phone: profile.phone || '',
+        email: profile.email || '',
+        address: defaultAddress ? `${defaultAddress.street} ${defaultAddress.references || ''}`.trim() : '',
+        city: 'Trujillo, La Libertad',
+      });
+      setHasSyncedProfile(true);
+    }
+  }, [profile, savedAddresses, hasSyncedProfile]);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleSelectAddress = (address: any) => {
+    setShippingData(prev => ({
+      ...prev,
+      address: address.street,
       city: 'Trujillo, La Libertad',
-    });
-    setHasSyncedProfile(true);
-  }
+    }));
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -110,6 +128,27 @@ export const CheckoutPage = () => {
               <span className="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-sm font-sans font-medium">1</span>
               DATOS DE ENVÍO
             </h2>
+            
+            {savedAddresses && savedAddresses.length > 0 && (
+              <div className="mb-10 bg-surface-container-low p-6 rounded-lg border border-outline-variant/30">
+                <h3 className="text-sm font-bold text-primary tracking-widest uppercase mb-4">Direcciones Guardadas</h3>
+                <div className="flex gap-4 overflow-x-auto pb-2 snap-x">
+                  {savedAddresses.map((addr) => (
+                    <button
+                      key={addr.id}
+                      type="button"
+                      onClick={() => handleSelectAddress(addr)}
+                      className="snap-start flex-shrink-0 w-64 text-left p-4 border border-outline-variant rounded hover:border-primary transition-colors bg-white dark:bg-slate-900"
+                    >
+                      <p className="font-medium text-sm text-on-surface mb-1 truncate">{addr.street}</p>
+                      <p className="text-xs text-secondary truncate">{addr.references || addr.district}</p>
+                      <p className="text-[10px] text-secondary mt-2 uppercase text-primary font-bold">Usar esta dirección</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <form className="space-y-10">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
                 <div className="relative">
@@ -166,7 +205,7 @@ export const CheckoutPage = () => {
                 }
               }}
             >
-              <CheckoutForm finalTotal={finalTotal} />
+              <CheckoutForm finalTotal={finalTotal} shippingData={shippingData} />
             </Elements>
           )}
         </div>

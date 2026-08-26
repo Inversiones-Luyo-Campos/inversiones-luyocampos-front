@@ -20,6 +20,7 @@ export interface ProductApiResponse {
   brand_id?: number | null;
   code: string;
   name: string;
+  description?: string;
   variants: VariantApiResponse[];
   image_urls?: string[];
   created_at?: string;
@@ -50,6 +51,7 @@ export interface Product {
   brandId?: number | null;
   code: string;
   name: string;
+  description?: string;
   variants: Variant[];
   imageUrls: string[];
   createdAt?: string;

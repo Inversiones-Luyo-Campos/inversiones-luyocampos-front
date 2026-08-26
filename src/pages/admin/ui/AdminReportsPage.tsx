@@ -26,7 +26,7 @@ export const AdminReportsPage = () => {
 
   return (
     <AdminLayout>
-      <div className="mb-8 flex justify-between items-end">
+      <div className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
           <h2 className="text-3xl font-headline font-bold text-black uppercase tracking-tighter mb-2">REPORTES FINANCIEROS</h2>
           <p className="text-sm font-headline text-secondary uppercase tracking-widest">

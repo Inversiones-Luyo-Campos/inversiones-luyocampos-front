@@ -30,7 +30,25 @@ export const SalesChart = () => {
   if (isLoading) return <div className="p-8 font-headline font-bold uppercase tracking-widest text-center mt-20">Cargando datos de analítica...</div>;
   if (isError) return <div className="p-8 text-error font-headline font-bold uppercase tracking-widest text-center mt-20">Error al cargar reportes.</div>;
 
-  const chartData = Array.isArray(data) ? data : [];
+  const chartData = (Array.isArray(data) ? data : []).map(item => {
+    let formattedDate = item.date;
+    try {
+      const d = new Date(item.date);
+      // Backend nos puede enviar la fecha iso.
+      if (!isNaN(d.getTime())) {
+        if (groupBy === 'day') {
+          formattedDate = d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+        } else {
+          formattedDate = d.toLocaleDateString('es-PE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        }
+      }
+    } catch {}
+    
+    return {
+      ...item,
+      formattedDate
+    };
+  });
 
   return (
     <div className="bg-white border border-outline-variant shadow-sm">
@@ -66,7 +84,7 @@ export const SalesChart = () => {
             <ComposedChart data={chartData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
               <XAxis 
-                dataKey="date" 
+                dataKey="formattedDate" 
                 tick={{ fontSize: 10, fontFamily: 'Space Grotesk' }}
                 tickMargin={10}
                 axisLine={false}

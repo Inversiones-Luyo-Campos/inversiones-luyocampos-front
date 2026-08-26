@@ -26,6 +26,7 @@ export interface Ticket {
     lastName?: string;
     email?: string;
   };
+  customerName?: string;
 }
 
 export interface TicketMessage {

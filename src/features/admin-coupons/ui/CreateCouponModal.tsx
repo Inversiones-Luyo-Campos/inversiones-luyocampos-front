@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import DatePicker, { registerLocale } from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { es } from 'date-fns/locale/es';
+
+registerLocale('es', es);
 import { useCreateCouponMutation, useUpdateCouponMutation } from '../../../entities/marketing/coupons/api/couponsApi';
 import type { DiscountType, Coupon } from '../../../entities/marketing/coupons/model/types';
 
@@ -53,7 +58,7 @@ export const CreateCouponModal = ({ onClose, couponToEdit }: CreateCouponModalPr
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto py-10">
-      <div className="bg-white p-8 max-w-xl w-full shadow-2xl border-t-4 border-black relative">
+      <div className="bg-white p-8 max-w-xl w-full shadow-2xl border-t-4 border-black relative max-h-[90vh] overflow-y-auto custom-scrollbar">
         <button onClick={onClose} className="absolute top-6 right-6 text-secondary hover:text-black transition-colors">
           <span className="material-symbols-outlined">close</span>
         </button>
@@ -71,8 +76,8 @@ export const CreateCouponModal = ({ onClose, couponToEdit }: CreateCouponModalPr
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 md:col-span-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
               <label className="block text-[10px] font-headline font-bold uppercase tracking-widest mb-2">Código (Ej. VERANO20)</label>
               <input
                 required
@@ -82,7 +87,7 @@ export const CreateCouponModal = ({ onClose, couponToEdit }: CreateCouponModalPr
                 onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
               />
             </div>
-            <div className="col-span-2 md:col-span-1">
+            <div>
               <label className="block text-[10px] font-headline font-bold uppercase tracking-widest mb-2">Descripción (Opcional)</label>
               <input
                 type="text"
@@ -116,23 +121,49 @@ export const CreateCouponModal = ({ onClose, couponToEdit }: CreateCouponModalPr
             </div>
             <div>
               <label className="block text-[10px] font-headline font-bold uppercase tracking-widest mb-2">Inicio</label>
-              <input
-                required
-                type="datetime-local"
-                className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
-                value={formData.start_date}
-                onChange={e => setFormData({ ...formData, start_date: e.target.value })}
-              />
+              <div className="relative">
+                <DatePicker
+                  selected={formData.start_date ? new Date(formData.start_date) : null}
+                  onChange={(date) => setFormData({ ...formData, start_date: date ? date.toISOString() : '' })}
+                  showTimeSelect
+                  timeFormat="HH:mm"
+                  timeIntervals={15}
+                  timeCaption="Hora"
+                  dateFormat="dd/MM/yyyy HH:mm"
+                  locale="es"
+                  withPortal
+                  className="w-full bg-surface-container-lowest border border-outline-variant p-3 pr-10 text-sm focus:outline-none focus:border-black"
+                  placeholderText="dd/mm/aaaa --:--"
+                  wrapperClassName="w-full block"
+                  portalId="root"
+                />
+                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">
+                  calendar_month
+                </span>
+              </div>
             </div>
             <div>
               <label className="block text-[10px] font-headline font-bold uppercase tracking-widest mb-2">Fin</label>
-              <input
-                required
-                type="datetime-local"
-                className="w-full bg-surface-container-lowest border border-outline-variant p-3 text-sm focus:outline-none focus:border-black"
-                value={formData.end_date}
-                onChange={e => setFormData({ ...formData, end_date: e.target.value })}
-              />
+              <div className="relative">
+                <DatePicker
+                  selected={formData.end_date ? new Date(formData.end_date) : null}
+                  onChange={(date) => setFormData({ ...formData, end_date: date ? date.toISOString() : '' })}
+                  showTimeSelect
+                  timeFormat="HH:mm"
+                  timeIntervals={15}
+                  timeCaption="Hora"
+                  dateFormat="dd/MM/yyyy HH:mm"
+                  locale="es"
+                  withPortal
+                  className="w-full bg-surface-container-lowest border border-outline-variant p-3 pr-10 text-sm focus:outline-none focus:border-black"
+                  placeholderText="dd/mm/aaaa --:--"
+                  wrapperClassName="w-full block"
+                  portalId="root"
+                />
+                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">
+                  calendar_month
+                </span>
+              </div>
             </div>
             <div>
               <label className="block text-[10px] font-headline font-bold uppercase tracking-widest mb-2">Límite de Usos (Opcional)</label>

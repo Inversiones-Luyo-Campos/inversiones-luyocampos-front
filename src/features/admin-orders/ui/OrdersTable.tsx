@@ -6,11 +6,13 @@ import { Link } from 'react-router-dom';
 export const OrdersTable = () => {
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('');
+  const [orderIdSearch, setOrderIdSearch] = useState('');
   
   const { data, isLoading, isError } = useGetOrdersQuery({ 
     page, 
     limit: 10,
-    ...(statusFilter ? { status: statusFilter } : {})
+    ...(statusFilter ? { status: statusFilter } : {}),
+    ...(orderIdSearch ? { orderId: orderIdSearch } : {})
   });
 
   const orders = data?.items || [];
@@ -52,8 +54,8 @@ export const OrdersTable = () => {
   return (
     <div className="bg-white shadow-sm border border-outline-variant">
       {/* Table Header Controls */}
-      <div className="flex justify-between items-center p-4 border-b border-outline-variant/50 bg-surface-container-lowest">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center p-4 border-b border-outline-variant/50 bg-surface-container-lowest gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full md:w-auto">
           <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary">
             FILTRAR POR ESTADO:
           </label>
@@ -71,6 +73,21 @@ export const OrdersTable = () => {
             <option value="RETURN_REQUESTED">DEV. SOLICITADAS</option>
             <option value="REFUNDED">REEMBOLSADOS</option>
           </select>
+        </div>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full md:w-auto">
+          <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary">
+            BUSCAR PEDIDO:
+          </label>
+          <input 
+            type="text"
+            placeholder="Ej. 15"
+            value={orderIdSearch}
+            onChange={(e) => {
+              setOrderIdSearch(e.target.value);
+              setPage(1);
+            }}
+            className="border border-outline-variant bg-white text-xs px-3 py-2 outline-none w-32 focus:border-primary"
+          />
         </div>
       </div>
 
@@ -114,7 +131,7 @@ export const OrdersTable = () => {
                     <td className="px-6 py-4 text-right">
                       <Link 
                         to={`/admin/pedidos/${order.id}`}
-                        className="text-[10px] font-headline font-bold tracking-widest uppercase border border-outline px-4 py-2 hover:bg-black hover:text-white transition-colors"
+                        className="whitespace-nowrap text-[10px] font-headline font-bold tracking-widest uppercase border border-outline px-4 py-2 hover:bg-black hover:text-white transition-colors"
                       >
                         VER DETALLE
                       </Link>

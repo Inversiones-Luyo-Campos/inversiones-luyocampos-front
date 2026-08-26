@@ -48,7 +48,7 @@ export const AdminPromotionsPage = () => {
 
   return (
     <AdminLayout>
-      <div className="flex justify-between items-end mb-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
         <div>
           <h1 className="font-serif text-3xl font-bold tracking-tight text-[#160000] uppercase">
             Promociones
@@ -84,8 +84,9 @@ export const AdminPromotionsPage = () => {
             <p className="text-xs text-secondary/70">Crea una nueva campaña para impulsar tus ventas.</p>
           </div>
         ) : (
-          <table className="w-full text-left border-collapse">
-            <thead>
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-max">
+              <thead>
               <tr className="border-b border-outline-variant bg-surface-container-lowest">
                 <th className="px-6 py-4 text-[10px] font-headline font-bold text-secondary uppercase tracking-widest">NOMBRE</th>
                 <th className="px-6 py-4 text-[10px] font-headline font-bold text-secondary uppercase tracking-widest">DESCUENTO</th>
@@ -137,6 +138,7 @@ export const AdminPromotionsPage = () => {
               ))}
             </tbody>
           </table>
+        </div>
         )}
       </div>
 

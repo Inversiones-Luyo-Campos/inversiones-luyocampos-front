@@ -8,8 +8,8 @@ export const ShippingPolicyPage = () => {
       <Header />
       <main className="pt-40 pb-24 px-12 max-w-7xl mx-auto">
         {/* Header Section */}
-        <header className="mb-24">
-          <h1 className="text-5xl md:text-7xl font-serif tracking-tighter text-primary font-bold mb-4">POLÍTICAS DE ENVÍO Y DEVOLUCIÓN</h1>
+        <header className="mb-16 md:mb-24">
+          <h1 className="text-4xl md:text-7xl font-serif tracking-tighter text-primary font-bold mb-4 break-words">POLÍTICAS DE ENVÍO Y DEVOLUCIÓN</h1>
           <div className="h-1 w-24 bg-on-primary-container"></div>
           <p className="mt-8 text-secondary max-w-2xl font-body text-sm leading-relaxed">
             Nuestra promesa de calidad se extiende hasta la entrega en su puerta. Revise nuestras directrices detalladas para asegurar una experiencia de adquisición excepcional.
@@ -18,7 +18,7 @@ export const ShippingPolicyPage = () => {
         
         <div className="flex flex-col md:flex-row gap-16 items-start">
           {/* Sticky Sidebar Index */}
-          <aside className="w-full md:w-1/4 sticky top-40">
+          <aside className="w-full md:w-1/4 relative md:sticky top-auto md:top-40 bg-surface/90 md:bg-transparent z-10 py-4 md:py-0">
             <nav className="flex flex-col space-y-6">
               <div className="group cursor-pointer">
                 <a className="flex items-center gap-4 text-primary group-hover:text-on-primary-container transition-colors" href="#envios">

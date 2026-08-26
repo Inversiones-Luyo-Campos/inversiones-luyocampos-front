@@ -8,6 +8,7 @@ import { ProductGallery } from '@/entities/product/ui/ProductGallery';
 import { ProductInfo } from '@/entities/product/ui/ProductInfo';
 import { ProductVariantSelector } from '@/features/product-variants/ui/ProductVariantSelector';
 import { ProductReviews } from './ProductReviews';
+import { ProductCard } from '@/entities/catalog/product/ui/ProductCard';
 import { useNavigate } from 'react-router-dom';
 
 interface ProductDetailWidgetProps {
@@ -177,20 +178,37 @@ export const ProductDetailWidget = ({
 
           <div className="border-t border-outline-variant/20">
             <div className="group border-b border-outline-variant/10">
-              <button className="w-full py-5 flex justify-between items-center text-left">
+              <button 
+                onClick={() => setOpenAccordion(openAccordion === 'description' ? null : 'description')}
+                className="w-full py-5 flex justify-between items-center text-left"
+              >
                 <span className="text-xs font-bold tracking-[0.1em] text-primary uppercase">
                   DESCRIPCIÓN
                 </span>
-                <span className="material-symbols-outlined text-sm">add</span>
+                <span className="material-symbols-outlined text-sm">{openAccordion === 'description' ? 'remove' : 'add'}</span>
               </button>
+              {openAccordion === 'description' && (
+                <div className="pb-5 text-sm text-secondary font-body leading-relaxed">
+                  {product.description || 'Sin descripción detallada.'}
+                </div>
+              )}
             </div>
             <div className="group border-b border-outline-variant/10">
-              <button className="w-full py-5 flex justify-between items-center text-left">
+              <button 
+                onClick={() => setOpenAccordion(openAccordion === 'shipping' ? null : 'shipping')}
+                className="w-full py-5 flex justify-between items-center text-left"
+              >
                 <span className="text-xs font-bold tracking-[0.1em] text-primary uppercase">
                   INFORMACIÓN DE ENVÍO
                 </span>
-                <span className="material-symbols-outlined text-sm">add</span>
+                <span className="material-symbols-outlined text-sm">{openAccordion === 'shipping' ? 'remove' : 'add'}</span>
               </button>
+              {openAccordion === 'shipping' && (
+                <div className="pb-5 text-sm text-secondary font-body leading-relaxed space-y-2">
+                  <p><strong>Envío Estándar:</strong> 2 a 4 días hábiles (Trujillo y alrededores).</p>
+                  <p>Consulte las políticas de envío para más información.</p>
+                </div>
+              )}
             </div>
             <div className="group border-b border-outline-variant/10">
               <button 
@@ -219,35 +237,7 @@ export const ProductDetailWidget = ({
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {relatedProducts.map((related) => (
-              <div key={related.id} className="group space-y-4">
-                <div className="aspect-[3/4] overflow-hidden bg-surface-container-low rounded-lg relative">
-                  {related.imageUrls[0] ? (
-                    <img
-                      src={related.imageUrls[0]}
-                      alt={related.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-outline-variant/50">
-                      <span className="material-symbols-outlined text-4xl mb-2">image_not_supported</span>
-                      <span className="text-[10px] uppercase tracking-widest font-bold">Sin foto</span>
-                    </div>
-                  )}
-                  <button className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300 rounded-full">
-                    <span className="material-symbols-outlined text-primary">
-                      shopping_bag
-                    </span>
-                  </button>
-                </div>
-                <div>
-                  <h3 className="text-xs font-bold tracking-wider uppercase truncate" title={related.name}>
-                    {related.name || 'Sin Nombre'}
-                  </h3>
-                  <p className="text-secondary font-bold mt-1">
-                    S/ {related.variants?.length > 0 ? Math.min(...related.variants.map((v) => v.sellingPrice)).toFixed(2) : '0.00'}
-                  </p>
-                </div>
-              </div>
+              <ProductCard key={related.id} product={related} />
             ))}
           </div>
         </section>

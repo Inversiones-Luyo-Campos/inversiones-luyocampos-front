@@ -15,12 +15,12 @@ export const AdminProductsPage = () => {
   return (
     <AdminLayout>
       <div className="max-w-7xl mx-auto">
-        <div className="flex justify-between items-end mb-12">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
           <div>
-            <h2 className="font-headline text-4xl font-bold text-primary tracking-tighter uppercase mb-2">INVENTARIO GENERAL</h2>
+            <h2 className="font-headline text-2xl md:text-4xl font-bold text-primary tracking-tighter uppercase mb-2">INVENTARIO GENERAL</h2>
             <div className="h-[1px] w-24 bg-primary"></div>
           </div>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-2 md:gap-4 w-full md:w-auto">
             <button 
               onClick={() => setShowBrandModal(true)}
               className="px-6 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container transition-colors shadow-sm"
@@ -45,7 +45,7 @@ export const AdminProductsPage = () => {
           </div>
         </div>
 
-        <div className="flex gap-8 mb-8 border-b border-outline-variant">
+        <div className="flex gap-4 md:gap-8 mb-8 border-b border-outline-variant overflow-x-auto whitespace-nowrap admin-sidebar-scroll">
           <button 
             onClick={() => setActiveTab('products')}
             className={`pb-4 text-xs font-headline font-bold uppercase tracking-widest transition-colors ${
