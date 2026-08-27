@@ -10,6 +10,7 @@ import { useGetProfileQuery } from '@/entities/profile/api/profileApi';
 
 interface AdminLayoutProps {
   children: ReactNode;
+  title?: string;
 }
 
 export const AdminLayout = ({ children }: AdminLayoutProps) => {

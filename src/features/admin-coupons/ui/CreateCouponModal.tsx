@@ -124,7 +124,7 @@ export const CreateCouponModal = ({ onClose, couponToEdit }: CreateCouponModalPr
               <div className="relative">
                 <DatePicker
                   selected={formData.start_date ? new Date(formData.start_date) : null}
-                  onChange={(date) => setFormData({ ...formData, start_date: date ? date.toISOString() : '' })}
+                  onChange={(date: Date | null) => setFormData({ ...formData, start_date: date ? date.toISOString() : '' })}
                   showTimeSelect
                   timeFormat="HH:mm"
                   timeIntervals={15}
@@ -147,7 +147,7 @@ export const CreateCouponModal = ({ onClose, couponToEdit }: CreateCouponModalPr
               <div className="relative">
                 <DatePicker
                   selected={formData.end_date ? new Date(formData.end_date) : null}
-                  onChange={(date) => setFormData({ ...formData, end_date: date ? date.toISOString() : '' })}
+                  onChange={(date: Date | null) => setFormData({ ...formData, end_date: date ? date.toISOString() : '' })}
                   showTimeSelect
                   timeFormat="HH:mm"
                   timeIntervals={15}

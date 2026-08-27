@@ -212,7 +212,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
               <div className="relative">
                 <DatePicker
                   selected={formData.startDate ? new Date(formData.startDate) : null}
-                  onChange={(date) => setFormData({ ...formData, startDate: date ? date.toISOString() : '' })}
+                  onChange={(date: Date | null) => setFormData({ ...formData, startDate: date ? date.toISOString() : '' })}
                   showTimeSelect
                   timeFormat="HH:mm"
                   timeIntervals={15}
@@ -235,7 +235,7 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
               <div className="relative">
                 <DatePicker
                   selected={formData.endDate ? new Date(formData.endDate) : null}
-                  onChange={(date) => setFormData({ ...formData, endDate: date ? date.toISOString() : '' })}
+                  onChange={(date: Date | null) => setFormData({ ...formData, endDate: date ? date.toISOString() : '' })}
                   showTimeSelect
                   timeFormat="HH:mm"
                   timeIntervals={15}

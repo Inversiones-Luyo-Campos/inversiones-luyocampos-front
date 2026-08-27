@@ -4,6 +4,7 @@ import { Header } from '../widgets/header/ui/Header';
 import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
 import { useState } from 'react';
+import type { Product, Variant } from '../entities/catalog/product/model/types';
 
 export const FashionPage = () => {
   const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
@@ -23,7 +24,7 @@ export const FashionPage = () => {
   const products = [...rawProducts].sort((a, b) => {
     const getPrice = (p: Product) => {
       if (!p.variants || p.variants.length === 0) return 0;
-      return Math.min(...p.variants.map((v) => Number(v.sellingPrice) || 0));
+      return Math.min(...p.variants.map((v: Variant) => Number(v.sellingPrice) || 0));
     };
 
     if (selectedSort === 'price_asc') {

@@ -3,7 +3,7 @@ import { ProductCard } from '../entities/catalog/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
 import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
-import type { Product, ProductVariant } from '../entities/catalog/product/model/types';
+import type { Product, Variant } from '../entities/catalog/product/model/types';
 import { useState } from 'react';
 
 export const ArrivalsPage = () => {
@@ -22,7 +22,7 @@ export const ArrivalsPage = () => {
   const products = [...rawProducts].sort((a, b) => {
     const getPrice = (p: Product) => {
       if (!p.variants || p.variants.length === 0) return 0;
-      return Math.min(...p.variants.map((v: ProductVariant) => Number(v.sellingPrice) || 0));
+      return Math.min(...p.variants.map((v: Variant) => Number(v.sellingPrice) || 0));
     };
 
     if (selectedSort === 'price_asc') {

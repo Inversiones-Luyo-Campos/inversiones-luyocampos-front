@@ -75,6 +75,7 @@ export interface CreateProductPayload {
   brandId?: number;
   code: string;
   name: string;
+  description?: string;
   variants: CreateProductVariantPayload[];
 }
 

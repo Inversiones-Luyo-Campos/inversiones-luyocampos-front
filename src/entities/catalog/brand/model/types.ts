@@ -3,6 +3,7 @@ export interface Brand {
   name: string;
   slug: string;
   isActive: boolean;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
 }

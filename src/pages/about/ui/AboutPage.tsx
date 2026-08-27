@@ -31,7 +31,7 @@ export const AboutPage = () => {
             <div className="order-2 md:order-1 relative group">
               <div className="absolute -inset-4 bg-surface-container-low rounded-lg transform rotate-2 group-hover:rotate-1 transition-transform duration-500"></div>
               <img 
-                src="/images/about_us.jpg" 
+                src="/images/about_us.webp" 
                 alt="Texturas y telas de alta calidad" 
                 className="relative z-10 w-full h-64 md:h-[600px] object-cover rounded-lg shadow-2xl grayscale hover:grayscale-0 transition-all duration-700"
               />
@@ -60,7 +60,7 @@ export const AboutPage = () => {
         {/* Image Break (Full width parallax style) */}
         <section className="h-[500px] w-full relative overflow-hidden flex items-center justify-center">
           <img 
-            src="/images/about_us.jpg" 
+            src="/images/about_us.webp" 
             alt="Moda editorial" 
             className="absolute inset-0 w-full h-full object-cover object-center opacity-90 scale-105"
           />
