@@ -25,18 +25,22 @@ export const authSlice = createSlice({
   reducers: {
     setCredentials: (
       state,
-      action: PayloadAction<{ token: string; role: string }>
+      action: PayloadAction<{ token: string; refreshToken?: string; role: string }>
     ) => {
-      const { token, role } = action.payload;
+      const { token, refreshToken, role } = action.payload;
       state.token = token;
       state.role = role;
       sessionStorage.setItem('access_token', token);
       sessionStorage.setItem('user_role', role);
+      if (refreshToken) {
+        sessionStorage.setItem('refresh_token', refreshToken);
+      }
     },
     logout: (state) => {
       state.token = null;
       state.role = null;
       sessionStorage.removeItem('access_token');
+      sessionStorage.removeItem('refresh_token');
       sessionStorage.removeItem('user_role');
     },
     setSessionExpired: (state, action: PayloadAction<boolean>) => {

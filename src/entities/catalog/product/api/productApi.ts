@@ -71,6 +71,13 @@ export const productApi = createApi({
           id: item.id,
           catalogId: item.catalog_id,
           categoryId: item.category_id,
+          brandId: item.brand_id,
+          brand: item.brand ? {
+            id: item.brand.id,
+            name: item.brand.name,
+            imageUrl: item.brand.image_url,
+            slug: item.brand.slug
+          } : null,
           code: item.code,
           name: item.name,
           variants: item.variants ? item.variants.map((v) => ({

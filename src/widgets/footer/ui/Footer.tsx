@@ -6,10 +6,9 @@ import { InstagramIcon } from '../../../shared/ui/icons/InstagramIcon';
 export const Footer = () => {
   const { data: settings = {} } = useGetSettingsQuery();
   
-  const address = settings.CONTACT_ADDRESS || 'Av. España 1642, Trujillo, La Libertad, Perú.';
-  const email = settings.CONTACT_EMAIL || 'contacto@luyocampos.com';
-  const facebook = settings.SOCIAL_FACEBOOK || 'https://facebook.com';
-  const instagram = settings.SOCIAL_INSTAGRAM || 'https://instagram.com';
+  const address = settings.CONTACT_ADDRESS?.value || 'Av. España 1642, Trujillo, La Libertad, Perú.';
+  const facebook = settings.SOCIAL_FACEBOOK?.value || 'https://facebook.com';
+  const instagram = settings.SOCIAL_INSTAGRAM?.value || 'https://instagram.com';
   
   // Extract just the city/region part for the short display in footer if possible,
   // or just show the full address or a split version. For now we use the full.
@@ -32,7 +31,7 @@ export const Footer = () => {
           <ul className="space-y-6">
             <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/moda-y-textil">Moda y Textil</Link></li>
             <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/novedades-e-importaciones">Novedades e Importaciones</Link></li>
-            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="#">Ofertas</Link></li>
+            <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/ofertas">Ofertas</Link></li>
             <li><Link className="text-[#7a90a8] hover:text-[#4a362d] transition-colors text-[15px]" to="/nosotros">Nosotros</Link></li>
           </ul>
         </div>
@@ -66,9 +65,6 @@ export const Footer = () => {
           </a>
           <a className="hover:text-[#4a362d] transition-colors" href={instagram} target="_blank" rel="noopener noreferrer">
             <InstagramIcon />
-          </a>
-          <a className="hover:text-[#4a362d] transition-colors" href={`mailto:${email}`}>
-            <span className="material-symbols-outlined text-xl">mail</span>
           </a>
         </div>
       </div>

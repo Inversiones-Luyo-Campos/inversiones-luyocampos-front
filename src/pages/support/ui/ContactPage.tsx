@@ -11,9 +11,9 @@ export const ContactPage = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   
-  const address = settings.CONTACT_ADDRESS || 'Av. España 1642, Trujillo, La Libertad, Perú.';
-  const mapUrl = settings.CONTACT_MAP_URL || 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3949.4294084534724!2d-79.03099!3d-8.11181!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91ad3d902d1f7375%3A0xc3b53f65e4ff8dd5!2sAv.%20Espa%C3%B1a%201642%2C%20Trujillo%2013008!5e0!3m2!1ses!2spe!4v1700000000000!5m2!1ses!2spe';
-  const whatsapp = settings.CONTACT_WHATSAPP || '+51 963 912 175';
+  const address = settings.CONTACT_ADDRESS?.value || 'Av. España 1642, Trujillo, La Libertad, Perú.';
+  const mapUrl = settings.CONTACT_MAP_URL?.value || 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3949.4294084534724!2d-79.03099!3d-8.11181!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91ad3d902d1f7375%3A0xc3b53f65e4ff8dd5!2sAv.%20Espa%C3%B1a%201642%2C%20Trujillo%2013008!5e0!3m2!1ses!2spe!4v1700000000000!5m2!1ses!2spe';
+  const whatsapp = settings.CONTACT_WHATSAPP?.value || '+51 963 912 175';
   
   // Format whatsapp for wa.me link (remove spaces, plus sign)
   const whatsappNumber = whatsapp.replace(/[^0-9]/g, '');
@@ -36,11 +36,11 @@ export const ContactPage = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen flex flex-col md:flex-row pt-[88px]">
+      <main className="min-h-screen flex flex-col md:flex-row pt-[88px] overflow-hidden">
         {/* Left Side: Form */}
         <section className="w-full md:w-1/2 bg-white px-8 md:px-24 py-24 flex flex-col justify-center">
           <div className="max-w-xl w-full mx-auto">
-            <h1 className="text-[3.5rem] leading-tight font-bold text-on-secondary-fixed-variant tracking-[-0.02em] mb-12 uppercase font-serif">
+            <h1 className="text-4xl md:text-[3.5rem] leading-tight font-bold text-on-secondary-fixed-variant tracking-[-0.02em] mb-12 uppercase font-serif">
               CONTACTO
             </h1>
             <form className="space-y-10" onSubmit={handleSubmit}>

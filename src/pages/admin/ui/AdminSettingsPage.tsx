@@ -23,7 +23,11 @@ export const AdminSettingsPage: React.FC = () => {
   }>({ isOpen: false, type: 'success', title: '', message: '' });
 
   if (settings && Object.keys(settings).length > 0 && !hasSyncedSettings) {
-    setFormData(settings);
+    const flatSettings: Record<string, string> = {};
+    Object.entries(settings).forEach(([key, item]) => {
+      flatSettings[key] = item.value;
+    });
+    setFormData(flatSettings);
     setHasSyncedSettings(true);
   }
 

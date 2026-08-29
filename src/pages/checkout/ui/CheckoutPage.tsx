@@ -95,7 +95,7 @@ export const CheckoutPage = () => {
     return (
       <>
       <Header />
-      <main className="pt-40 pb-24 px-8 max-w-[1440px] mx-auto min-h-screen flex items-center justify-center">
+      <main className="pt-40 pb-24 px-8 max-w-[1440px] mx-auto min-h-screen flex items-center justify-center overflow-hidden">
         <div className="text-center py-20 bg-surface-container-lowest rounded-xl border border-outline-variant/20 px-12">
           <span className="material-symbols-outlined text-6xl text-secondary mb-4 opacity-50" style={{ fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>shopping_cart</span>
           <h2 className="text-2xl font-bold mb-4 text-primary">No hay productos para pagar</h2>
@@ -112,7 +112,7 @@ export const CheckoutPage = () => {
   return (
     <>
     <Header />
-    <main className="pt-40 pb-24 px-8 max-w-[1440px] mx-auto min-h-screen">
+    <main className="pt-40 pb-24 px-8 max-w-[1440px] mx-auto min-h-screen overflow-hidden">
       <h1 className="text-4xl md:text-5xl font-serif text-primary mb-12 tracking-tight">FINALIZAR COMPRA</h1>
       
       <div className="flex flex-col lg:flex-row gap-16">

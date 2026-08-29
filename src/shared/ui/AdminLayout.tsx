@@ -220,6 +220,12 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
               </Link>
             </li>
             <li>
+              <Link to="/admin/reclamos" className={`flex items-center gap-4 px-6 py-4 transition-all duration-150 font-headline font-medium text-sm ${isActive('/admin/reclamos') ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white hover:bg-zinc-900'}`}>
+                <span className="material-symbols-outlined">menu_book</span>
+                RECLAMOS
+              </Link>
+            </li>
+            <li>
               <Link to="/admin/reportes" className={`flex items-center gap-4 px-6 py-4 transition-all duration-150 font-headline font-medium text-sm ${isActive('/admin/reportes') ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white hover:bg-zinc-900'}`}>
                 <span className="material-symbols-outlined">monitoring</span>
                 REPORTES

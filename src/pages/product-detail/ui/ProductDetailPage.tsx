@@ -12,7 +12,7 @@ export const ProductDetailPage = () => {
     return (
       <>
         <Header />
-        <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-12">
+        <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-4 md:px-12 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
           <div className="space-y-6">
             <div className="aspect-[4/5] bg-surface-container-high animate-pulse rounded-lg w-full"></div>
@@ -45,7 +45,7 @@ export const ProductDetailPage = () => {
     return (
       <>
         <Header />
-        <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-12 flex flex-col items-center justify-center text-center">
+        <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-4 md:px-12 flex flex-col items-center justify-center text-center overflow-hidden">
         <span className="material-symbols-outlined text-6xl text-error mb-4">
           error
         </span>
@@ -67,7 +67,7 @@ export const ProductDetailPage = () => {
   return (
     <>
       <Header />
-      <main className="pt-32 pb-24">
+      <main className="pt-32 pb-24 overflow-hidden">
         <ProductDetailWidget product={product} relatedProducts={relatedProducts} />
       </main>
       <Footer />

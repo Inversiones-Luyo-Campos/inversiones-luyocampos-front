@@ -12,7 +12,7 @@ export const CheckoutSuccessPage = () => {
   }, [dispatch]);
 
   return (
-    <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
+    <div className="container mx-auto px-4 py-16 max-w-2xl text-center overflow-hidden">
       <div className="bg-white p-8 rounded-2xl shadow-sm border border-green-100 flex flex-col items-center">
         <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6">
           <span className="material-symbols-outlined text-4xl">check_circle</span>

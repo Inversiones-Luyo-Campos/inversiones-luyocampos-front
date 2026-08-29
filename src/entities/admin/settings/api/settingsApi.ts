@@ -1,7 +1,13 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../../../../shared/api/baseApi';
 
-export type SettingsMap = Record<string, string>;
+export type SettingItem = {
+  value: string;
+  updatedAt: string;
+};
+
+export type SettingsMap = Record<string, SettingItem>;
+export type UpdateSettingsPayload = Record<string, string>;
 
 export const settingsApi = createApi({
   reducerPath: 'settingsApi',
@@ -16,7 +22,7 @@ export const settingsApi = createApi({
         return (response as SettingsMap) || {};
       }
     }),
-    updateSettings: builder.mutation<void, SettingsMap>({
+    updateSettings: builder.mutation<void, UpdateSettingsPayload>({
       query: (payload) => ({
         url: '/admin/settings',
         method: 'PUT',

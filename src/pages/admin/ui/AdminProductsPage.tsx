@@ -20,24 +20,24 @@ export const AdminProductsPage = () => {
             <h2 className="font-headline text-2xl md:text-4xl font-bold text-primary tracking-tighter uppercase mb-2">INVENTARIO GENERAL</h2>
             <div className="h-[1px] w-24 bg-primary"></div>
           </div>
-          <div className="flex flex-wrap gap-2 md:gap-4 w-full md:w-auto">
+          <div className="flex flex-col md:flex-row flex-wrap gap-2 md:gap-4 w-full md:w-auto mt-4 md:mt-0">
             <button 
               onClick={() => setShowBrandModal(true)}
-              className="px-6 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container transition-colors shadow-sm"
+              className="px-6 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-surface-container transition-colors shadow-sm w-full md:w-auto"
             >
               <span className="material-symbols-outlined text-sm">stars</span>
               NUEVA MARCA
             </button>
             <button 
               onClick={() => setShowCategoryModal(true)}
-              className="px-6 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-surface-container transition-colors shadow-sm"
+              className="px-6 py-4 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-surface-container transition-colors shadow-sm w-full md:w-auto"
             >
               <span className="material-symbols-outlined text-sm">category</span>
               NUEVA CATEGORÍA
             </button>
             <Link 
               to="/admin/productos/nuevo"
-              className="px-8 py-4 bg-black text-white text-[11px] font-headline font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-black/80 transition-colors shadow-md"
+              className="px-8 py-4 bg-black text-white text-[11px] font-headline font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black/80 transition-colors shadow-md w-full md:w-auto"
             >
               <span className="material-symbols-outlined text-sm">add</span>
               NUEVO PRODUCTO

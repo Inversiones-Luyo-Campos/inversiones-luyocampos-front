@@ -35,9 +35,10 @@ export const LoginForm = () => {
         password: data.password || '',
       }).unwrap();
       const token = response.data.access_token;
+      const refreshToken = response.data.refresh_token;
       const role = response.data.role;
       
-      dispatch(setCredentials({ token, role }));
+      dispatch(setCredentials({ token, refreshToken, role }));
       
       if (role === 'ADMIN') {
         navigate('/admin/productos');
@@ -51,7 +52,7 @@ export const LoginForm = () => {
   return (
     <div className="w-full max-w-md">
       <div className="mb-12 text-center">
-        <h1 className="mb-4 text-4xl font-bold tracking-tight lg:text-5xl font-serif text-[#160000]">INICIAR SESIÓN</h1>
+        <h1 className="mb-4 text-3xl lg:text-5xl font-bold tracking-tight font-serif text-[#160000] break-words">INICIAR SESIÓN</h1>
         <p className="text-[#476083] text-sm">
           ¿No tienes cuenta? <Link to="/register" className="text-[#ff3523] font-medium hover:underline underline-offset-4">Regístrate aquí</Link>
         </p>

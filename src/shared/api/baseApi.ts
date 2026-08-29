@@ -34,14 +34,22 @@ export const baseQuery: BaseQueryFn<
       );
 
       if (refreshResult.data) {
-        interface RefreshResponse { access_token: string; refresh_token?: string; }
-        const data = refreshResult.data as RefreshResponse;
-        sessionStorage.setItem('access_token', data.access_token);
-        if (data.refresh_token) {
-          sessionStorage.setItem('refresh_token', data.refresh_token);
+        // We assume response format is either { access_token } or { data: { access_token } }
+        const resultData = refreshResult.data as { access_token?: string, refresh_token?: string, data?: { access_token?: string, refresh_token?: string } };
+        const accessToken = resultData.access_token || resultData.data?.access_token;
+        const newRefreshToken = resultData.refresh_token || resultData.data?.refresh_token;
+        
+        if (accessToken) {
+          sessionStorage.setItem('access_token', accessToken);
+          if (newRefreshToken) {
+            sessionStorage.setItem('refresh_token', newRefreshToken);
+          }
+          // Reintentar la consulta original
+          result = await baseQueryFn(args, api, extraOptions);
+        } else {
+          api.dispatch(logout());
+          api.dispatch(setSessionExpired(true));
         }
-        // Reintentar la consulta original
-        result = await baseQueryFn(args, api, extraOptions);
       } else {
         api.dispatch(logout());
         api.dispatch(setSessionExpired(true));

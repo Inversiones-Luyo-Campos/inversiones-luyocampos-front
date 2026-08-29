@@ -95,7 +95,7 @@ export const ProductDetailWidget = ({
 
   return (
     <>
-      <section className="max-w-[1440px] mx-auto px-12 mb-8">
+      <section className="max-w-[1440px] mx-auto px-4 md:px-12 mb-8">
         <nav className="flex items-center text-[10px] font-headline font-bold uppercase tracking-widest text-secondary mb-4">
           <button 
             onClick={() => window.history.back()} 
@@ -107,7 +107,7 @@ export const ProductDetailWidget = ({
         </nav>
       </section>
 
-      <section className="max-w-[1440px] mx-auto px-12 grid grid-cols-1 lg:grid-cols-2 gap-20">
+      <section className="max-w-[1440px] mx-auto px-4 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-20">
         <ProductGallery imageUrls={product.imageUrls || []} />
 
         <div className="flex flex-col space-y-8 sticky top-32 h-fit">
@@ -118,6 +118,7 @@ export const ProductDetailWidget = ({
             basePrice={displayPrice}
             discountedPrice={displayDiscountedPrice}
             activePromotionName={activePromotionName}
+            brand={product.brand}
           />
 
           <div className="space-y-4 pt-6 border-t border-outline-variant/20">
@@ -231,7 +232,7 @@ export const ProductDetailWidget = ({
       </section>
 
       {relatedProducts.length > 0 && (
-        <section className="mt-32 max-w-[1440px] mx-auto px-12">
+        <section className="mt-32 max-w-[1440px] mx-auto px-4 md:px-12">
           <h2 className="text-3xl font-serif font-bold tracking-tight text-primary mb-12">
             TAMBIÉN TE PUEDE INTERESAR
           </h2>

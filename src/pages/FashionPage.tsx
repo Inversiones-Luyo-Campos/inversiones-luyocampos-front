@@ -3,10 +3,22 @@ import { ProductCard } from '../entities/catalog/product/ui/ProductCard';
 import { Header } from '../widgets/header/ui/Header';
 import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
+import { useGetCatalogsQuery } from '../entities/catalog/catalogs/api/catalogApi';
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import type { Product, Variant } from '../entities/catalog/product/model/types';
 
 export const FashionPage = () => {
+  const { slug } = useParams();
+  const { data: catalogs = [] } = useGetCatalogsQuery();
+  
+  // Si no hay slug, asume que es la página estática o el primer catálogo
+  const currentCatalog = slug 
+    ? catalogs.find(c => c.slug === slug) 
+    : catalogs[0];
+  
+  const catalogId = currentCatalog?.id || 1;
+
   const [selectedBrands, setSelectedBrands] = useState<number[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [selectedSize, setSelectedSize] = useState<string>('');
@@ -14,7 +26,7 @@ export const FashionPage = () => {
   const [selectedSort, setSelectedSort] = useState<string>('Destacados');
 
   const { data: rawProducts = [], isLoading } = useGetProductsQuery({ 
-    catalogId: 1,
+    catalogId,
     size: selectedSize || undefined,
     color: selectedColor || undefined,
     categoryId: selectedCategories.length > 0 ? selectedCategories.join(',') : undefined,
@@ -65,7 +77,9 @@ export const FashionPage = () => {
 
           <div className="w-full md:w-3/4">
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-baseline gap-4 mb-12">
-              <h1 className="font-serif text-3xl lg:text-5xl tracking-tight text-primary">CATÁLOGO DE ROPA</h1>
+              <h1 className="font-serif text-3xl lg:text-5xl tracking-tight text-primary uppercase">
+                {currentCatalog?.name || 'CATÁLOGO DE ROPA'}
+              </h1>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-on-surface-variant uppercase tracking-tighter">Ordenar por:</span>
                 <select 

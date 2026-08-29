@@ -6,7 +6,7 @@ export const AboutPage = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-[#f9f9f9]">
+      <main className="min-h-screen bg-[#f9f9f9] overflow-hidden">
         {/* Hero Section Editorial */}
         <section className="relative pt-40 pb-32 px-6 md:px-12 overflow-hidden flex flex-col items-center justify-center min-h-[70vh]">
           {/* Subtle Background Accent */}
