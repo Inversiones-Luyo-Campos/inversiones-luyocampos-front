@@ -1,12 +1,36 @@
 import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
 import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 
 export const ShippingPolicyPage = () => {
+  const [activeSection, setActiveSection] = useState('envios');
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-20% 0px -70% 0px' }
+    );
+
+    const sections = ['envios', 'devoluciones', 'garantia'];
+    sections.forEach((id) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <Header />
-      <main className="pt-40 pb-24 px-12 max-w-7xl mx-auto">
+      <main className="pt-40 pb-24 px-6 md:px-12 max-w-7xl mx-auto overflow-hidden md:overflow-visible">
         {/* Header Section */}
         <header className="mb-16 md:mb-24">
           <h1 className="text-4xl md:text-7xl font-serif tracking-tighter text-primary font-bold mb-4 break-words">POLÍTICAS DE ENVÍO Y DEVOLUCIÓN</h1>
@@ -21,25 +45,25 @@ export const ShippingPolicyPage = () => {
           <aside className="w-full md:w-1/4 relative md:sticky top-auto md:top-40 bg-surface/90 md:bg-transparent z-10 py-4 md:py-0">
             <nav className="flex flex-col space-y-6">
               <div className="group cursor-pointer">
-                <a className="flex items-center gap-4 text-primary group-hover:text-on-primary-container transition-colors" href="#envios">
-                  <span className="text-xs font-bold tracking-widest font-body">01</span>
-                  <span className="text-sm font-bold uppercase tracking-widest font-body">Envíos</span>
+                <a className={`flex items-center gap-4 transition-colors ${activeSection === 'envios' ? 'text-primary' : 'text-secondary group-hover:text-primary'}`} href="#envios">
+                  <span className={`text-xs tracking-widest font-body ${activeSection === 'envios' ? 'font-bold' : 'font-medium'}`}>01</span>
+                  <span className={`text-sm uppercase tracking-widest font-body font-bold`}>Envíos</span>
                 </a>
-                <div className="mt-2 h-[1px] w-0 bg-on-primary-container group-hover:w-full transition-all duration-300"></div>
+                <div className={`mt-2 h-[1px] transition-all duration-300 ${activeSection === 'envios' ? 'w-full bg-on-primary-container' : 'w-0 bg-secondary group-hover:w-full'}`}></div>
               </div>
               <div className="group cursor-pointer">
-                <a className="flex items-center gap-4 text-secondary group-hover:text-primary transition-colors" href="#devoluciones">
-                  <span className="text-xs font-medium tracking-widest font-body">02</span>
-                  <span className="text-sm font-bold uppercase tracking-widest font-body">Devoluciones</span>
+                <a className={`flex items-center gap-4 transition-colors ${activeSection === 'devoluciones' ? 'text-primary' : 'text-secondary group-hover:text-primary'}`} href="#devoluciones">
+                  <span className={`text-xs tracking-widest font-body ${activeSection === 'devoluciones' ? 'font-bold' : 'font-medium'}`}>02</span>
+                  <span className={`text-sm uppercase tracking-widest font-body font-bold`}>Devoluciones</span>
                 </a>
-                <div className="mt-2 h-[1px] w-0 bg-secondary group-hover:w-full transition-all duration-300"></div>
+                <div className={`mt-2 h-[1px] transition-all duration-300 ${activeSection === 'devoluciones' ? 'w-full bg-on-primary-container' : 'w-0 bg-secondary group-hover:w-full'}`}></div>
               </div>
               <div className="group cursor-pointer">
-                <a className="flex items-center gap-4 text-secondary group-hover:text-primary transition-colors" href="#garantia">
-                  <span className="text-xs font-medium tracking-widest font-body">03</span>
-                  <span className="text-sm font-bold uppercase tracking-widest font-body">Garantía</span>
+                <a className={`flex items-center gap-4 transition-colors ${activeSection === 'garantia' ? 'text-primary' : 'text-secondary group-hover:text-primary'}`} href="#garantia">
+                  <span className={`text-xs tracking-widest font-body ${activeSection === 'garantia' ? 'font-bold' : 'font-medium'}`}>03</span>
+                  <span className={`text-sm uppercase tracking-widest font-body font-bold`}>Garantía</span>
                 </a>
-                <div className="mt-2 h-[1px] w-0 bg-secondary group-hover:w-full transition-all duration-300"></div>
+                <div className={`mt-2 h-[1px] transition-all duration-300 ${activeSection === 'garantia' ? 'w-full bg-on-primary-container' : 'w-0 bg-secondary group-hover:w-full'}`}></div>
               </div>
               <div className="mt-12 pt-12 border-t border-outline-variant/10">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-secondary/60 mb-4">¿Necesita asistencia?</p>
@@ -109,8 +133,8 @@ export const ShippingPolicyPage = () => {
                 <div className="bg-primary text-white p-12 mt-12 relative overflow-hidden">
                   <div className="relative z-10">
                     <h3 className="text-xl font-serif mb-4">Proceso de Retorno</h3>
-                    <p className="text-sm text-surface-variant mb-6">Para iniciar una devolución, envíe un correo a soporte@luyocampos.com con su número de orden y evidencia fotográfica si aplica.</p>
-                    <button className="bg-on-primary-container text-white px-8 py-4 text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all rounded-md">Iniciar Proceso</button>
+                    <p className="text-sm text-surface-variant mb-6">Para iniciar una devolución, inicie sesión en su cuenta, diríjase a su historial de pedidos y genere un ticket de retorno anexando la evidencia fotográfica si aplica.</p>
+                    <Link to="/profile/orders" className="inline-block bg-on-primary-container text-white px-8 py-4 text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all rounded-md">Iniciar Proceso</Link>
                   </div>
                   {/* Aesthetic Gradient */}
                   <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-on-primary-container/20 rounded-full blur-3xl"></div>

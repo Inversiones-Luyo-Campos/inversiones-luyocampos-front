@@ -5,6 +5,7 @@ interface ProductInfoProps {
   basePrice: number;
   discountedPrice?: number | null;
   activePromotionName?: string | null;
+  brand?: { id: number; name: string; imageUrl?: string; slug: string } | null;
 }
 
 export const ProductInfo = ({ 
@@ -13,14 +14,20 @@ export const ProductInfo = ({
   sourceSheet, 
   basePrice,
   discountedPrice,
-  activePromotionName
+  activePromotionName,
+  brand
 }: ProductInfoProps) => {
   return (
     <div>
       <span className="text-xs tracking-[0.3em] font-medium text-secondary/60 uppercase">
         {sourceSheet} / {code}
       </span>
-      <h1 className="text-5xl font-serif font-bold tracking-tight text-primary mt-4 uppercase">
+      {brand && brand.imageUrl && (
+        <div className="mt-4 mb-2">
+          <img src={brand.imageUrl} alt={`Logo de ${brand.name}`} className="h-10 object-contain" />
+        </div>
+      )}
+      <h1 className="text-3xl md:text-5xl font-serif font-bold tracking-tight text-primary mt-4 uppercase break-words">
         {name}
       </h1>
       

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { useGetAuditLogsQuery } from '../../../entities/admin-audit/api/auditApi';
+import { DateTimePicker } from '../../../shared/ui/DateTimePicker';
 
 export const AdminAuditLogsPage = () => {
   const [limit, setLimit] = useState(50);
@@ -46,21 +47,23 @@ export const AdminAuditLogsPage = () => {
           <div className="flex items-center gap-2">
             <div className="flex flex-col">
               <label className="text-[9px] font-bold tracking-widest text-secondary uppercase mb-1">Desde</label>
-              <input 
-                type="datetime-local" 
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="border border-outline-variant px-3 py-2 text-xs outline-none focus:border-primary"
-              />
+              <div className="w-[180px]">
+                <DateTimePicker 
+                  selected={startDate} 
+                  onChange={(date) => setStartDate(date)} 
+                  className="!p-2 !py-2 !text-xs !pr-8" 
+                />
+              </div>
             </div>
             <div className="flex flex-col">
               <label className="text-[9px] font-bold tracking-widest text-secondary uppercase mb-1">Hasta</label>
-              <input 
-                type="datetime-local" 
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="border border-outline-variant px-3 py-2 text-xs outline-none focus:border-primary"
-              />
+              <div className="w-[180px]">
+                <DateTimePicker 
+                  selected={endDate} 
+                  onChange={(date) => setEndDate(date)} 
+                  className="!p-2 !py-2 !text-xs !pr-8" 
+                />
+              </div>
             </div>
           </div>
           <div className="flex flex-col">

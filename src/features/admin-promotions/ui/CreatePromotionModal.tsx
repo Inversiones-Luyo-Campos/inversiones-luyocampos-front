@@ -1,9 +1,5 @@
 import { useState } from 'react';
-import DatePicker, { registerLocale } from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import { es } from 'date-fns/locale/es';
-
-registerLocale('es', es);
+import { DateTimePicker } from '../../../shared/ui/DateTimePicker';
 import { 
   useCreatePromotionMutation, 
   useUpdatePromotionMutation,
@@ -209,49 +205,17 @@ export const CreatePromotionModal = ({ onClose, editingPromotion }: CreatePromot
             )}
             <div>
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Inicio</label>
-              <div className="relative">
-                <DatePicker
-                  selected={formData.startDate ? new Date(formData.startDate) : null}
-                  onChange={(date: Date | null) => setFormData({ ...formData, startDate: date ? date.toISOString() : '' })}
-                  showTimeSelect
-                  timeFormat="HH:mm"
-                  timeIntervals={15}
-                  timeCaption="Hora"
-                  dateFormat="dd/MM/yyyy HH:mm"
-                  locale="es"
-                  withPortal
-                  className="w-full bg-surface-container-lowest border border-outline-variant p-3 pr-10 text-sm focus:outline-none focus:border-black"
-                  placeholderText="dd/mm/aaaa --:--"
-                  wrapperClassName="w-full block"
-                  portalId="root"
-                />
-                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">
-                  calendar_month
-                </span>
-              </div>
+              <DateTimePicker
+                selected={formData.startDate}
+                onChange={(date) => setFormData({ ...formData, startDate: date })}
+              />
             </div>
             <div>
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Fin</label>
-              <div className="relative">
-                <DatePicker
-                  selected={formData.endDate ? new Date(formData.endDate) : null}
-                  onChange={(date: Date | null) => setFormData({ ...formData, endDate: date ? date.toISOString() : '' })}
-                  showTimeSelect
-                  timeFormat="HH:mm"
-                  timeIntervals={15}
-                  timeCaption="Hora"
-                  dateFormat="dd/MM/yyyy HH:mm"
-                  locale="es"
-                  withPortal
-                  className="w-full bg-surface-container-lowest border border-outline-variant p-3 pr-10 text-sm focus:outline-none focus:border-black"
-                  placeholderText="dd/mm/aaaa --:--"
-                  wrapperClassName="w-full block"
-                  portalId="root"
-                />
-                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">
-                  calendar_month
-                </span>
-              </div>
+              <DateTimePicker
+                selected={formData.endDate}
+                onChange={(date) => setFormData({ ...formData, endDate: date })}
+              />
             </div>
             <div className="col-span-1 md:col-span-2">
               <label className="block text-[10px] font-headline font-bold text-[#160000] uppercase tracking-widest mb-2">Alcance (Aplicar a)</label>

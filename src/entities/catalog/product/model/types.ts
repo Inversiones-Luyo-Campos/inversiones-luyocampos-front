@@ -18,6 +18,7 @@ export interface ProductApiResponse {
   catalog_id: number;
   category_id?: number | null;
   brand_id?: number | null;
+  brand?: { id: number; name: string; image_url?: string; slug: string } | null;
   code: string;
   name: string;
   description?: string;
@@ -49,6 +50,7 @@ export interface Product {
   catalogId: number;
   categoryId?: number | null;
   brandId?: number | null;
+  brand?: { id: number; name: string; imageUrl?: string; slug: string } | null;
   code: string;
   name: string;
   description?: string;

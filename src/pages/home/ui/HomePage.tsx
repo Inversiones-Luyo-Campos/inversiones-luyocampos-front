@@ -6,6 +6,7 @@ import { NewsletterSection } from '../../../widgets/newsletter/ui/NewsletterSect
 import { Footer } from '../../../widgets/footer/ui/Footer';
 import { WhatsAppButton } from '../../../widgets/whatsapp/ui/WhatsAppButton';
 import { ActiveOffersBanner } from '../../../widgets/offers/ui/ActiveOffersBanner';
+import { BrandsCarousel } from '../../../widgets/brands/ui/BrandsCarousel';
 
 export const HomePage = () => {
   return (
@@ -15,6 +16,7 @@ export const HomePage = () => {
         <Hero />
         <ActiveOffersBanner />
         <FashionSection />
+        <BrandsCarousel />
         <ArrivalsSection />
         <NewsletterSection />
       </main>

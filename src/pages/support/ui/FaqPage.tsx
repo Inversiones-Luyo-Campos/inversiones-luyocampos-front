@@ -39,7 +39,7 @@ export const FaqPage = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen pt-40 pb-32 px-6 md:px-12 max-w-5xl mx-auto">
+      <main className="min-h-screen pt-40 pb-32 px-6 md:px-12 max-w-5xl mx-auto overflow-hidden md:overflow-visible">
         {/* Header Section */}
         <section className="text-center mb-16 md:mb-24">
           <h1 className="font-headline text-4xl md:text-7xl text-primary mb-8 font-bold tracking-tighter break-words">PREGUNTAS FRECUENTES</h1>

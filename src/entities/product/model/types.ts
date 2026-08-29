@@ -15,6 +15,7 @@ export interface ProductDto {
   name: string;
   description: string;
   category: string;
+  brand?: { id: number; name: string; image_url?: string; slug: string } | null;
   variants: VariantDto[];
   image_urls: string[];
 }
@@ -36,6 +37,7 @@ export interface Product {
   name: string;
   description: string;
   category: string;
+  brand?: { id: number; name: string; imageUrl?: string; slug: string } | null;
   variants: Variant[];
   imageUrls: string[];
 }

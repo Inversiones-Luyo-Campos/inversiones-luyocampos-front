@@ -93,7 +93,7 @@ export const CartPage = () => {
   return (
     <>
     <Header />
-    <main className="max-w-[1440px] mx-auto px-8 pt-40 pb-24 min-h-screen">
+    <main className="max-w-[1440px] mx-auto px-8 pt-40 pb-24 min-h-screen overflow-hidden">
       <div className="flex flex-col lg:flex-row gap-16 items-start">
         
         {/* Left Column: Items (65%) */}

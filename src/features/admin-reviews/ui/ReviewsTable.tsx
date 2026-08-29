@@ -5,6 +5,13 @@ import { useGetProductsQuery } from '@/entities/catalog/product/api/productApi';
 export const ReviewsTable = () => {
   const [selectedProductId, setSelectedProductId] = useState<number | undefined>(undefined);
   const [sortOrder, setSortOrder] = useState<string | undefined>(undefined);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const [reviewToDelete, setReviewToDelete] = useState<number | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  
   const { data: products = [] } = useGetProductsQuery();
   const { data: reviews = [], isLoading } = useGetAllAdminReviewsQuery(
     { 
@@ -14,16 +21,30 @@ export const ReviewsTable = () => {
   );
   const [deleteReview] = useDeleteAdminReviewMutation();
 
-  const handleDelete = async (id: number) => {
-    if (window.confirm('¿Estás seguro de eliminar esta reseña? Esta acción no se puede deshacer.')) {
-      try {
-        await deleteReview(id).unwrap();
-        // The RTK Query slice handles invalidation, so the list updates automatically
-      } catch {
-        alert('Error al eliminar la reseña');
-      }
+  const handleDeleteClick = (id: number) => {
+    setDeleteError('');
+    setReviewToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!reviewToDelete) return;
+    setDeleteError('');
+    try {
+      await deleteReview(reviewToDelete).unwrap();
+      setShowDeleteModal(false);
+      setReviewToDelete(null);
+    } catch {
+      setDeleteError('Error al eliminar la reseña. Por favor, inténtelo de nuevo.');
     }
   };
+
+  const filteredProducts = products.filter(p => 
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    p.id.toString().includes(searchTerm)
+  );
+
+  const selectedProduct = products.find(p => p.id === selectedProductId);
 
   if (isLoading) {
     return <div className="text-center py-12 text-outline font-headline tracking-widest text-sm uppercase">Cargando reseñas...</div>;
@@ -42,16 +63,68 @@ export const ReviewsTable = () => {
           <option value="rating_asc">PEORES CALIFICADAS</option>
         </select>
         
-        <select 
-          className="bg-white border border-outline-variant p-2 text-sm text-black font-headline uppercase tracking-widest min-w-[250px]"
-          value={selectedProductId || ''}
-          onChange={(e) => setSelectedProductId(e.target.value ? Number(e.target.value) : undefined)}
-        >
-          <option value="">TODOS LOS PRODUCTOS</option>
-          {products.map(p => (
-            <option key={p.id} value={p.id}>{p.name} (ID: {p.id})</option>
-          ))}
-        </select>
+        <div className="relative min-w-[250px]">
+          <div 
+            className="bg-white border border-outline-variant p-2 text-sm text-black font-headline uppercase tracking-widest cursor-pointer flex justify-between items-center"
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          >
+            <span className="truncate pr-2">
+              {selectedProductId && selectedProduct 
+                ? `${selectedProduct.name} (ID: ${selectedProduct.id})` 
+                : 'TODOS LOS PRODUCTOS'}
+            </span>
+            <span className="material-symbols-outlined text-[18px]">
+              {isDropdownOpen ? 'expand_less' : 'expand_more'}
+            </span>
+          </div>
+          
+          {isDropdownOpen && (
+            <div className="absolute top-full left-0 right-0 z-50 bg-white border border-outline-variant mt-1 shadow-lg max-h-60 flex flex-col">
+              <div className="p-2 border-b border-outline-variant sticky top-0 bg-white">
+                <div className="relative">
+                  <span className="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-[16px] text-secondary">search</span>
+                  <input
+                    type="text"
+                    placeholder="Buscar producto..."
+                    className="w-full pl-8 pr-2 py-1.5 text-xs border border-outline-variant outline-none focus:border-black"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+              </div>
+              <div className="overflow-y-auto">
+                <div 
+                  className={`p-2 text-xs cursor-pointer hover:bg-surface-container-lowest font-headline uppercase tracking-widest ${!selectedProductId ? 'bg-surface-container-low font-bold' : ''}`}
+                  onClick={() => {
+                    setSelectedProductId(undefined);
+                    setIsDropdownOpen(false);
+                    setSearchTerm('');
+                  }}
+                >
+                  TODOS LOS PRODUCTOS
+                </div>
+                {filteredProducts.length === 0 ? (
+                  <div className="p-3 text-xs text-secondary text-center italic">No se encontraron productos</div>
+                ) : (
+                  filteredProducts.map(p => (
+                    <div 
+                      key={p.id}
+                      className={`p-2 text-xs cursor-pointer hover:bg-surface-container-lowest font-headline uppercase tracking-widest border-t border-outline-variant/30 ${selectedProductId === p.id ? 'bg-surface-container-low font-bold' : ''}`}
+                      onClick={() => {
+                        setSelectedProductId(Number(p.id));
+                        setIsDropdownOpen(false);
+                        setSearchTerm('');
+                      }}
+                    >
+                      {p.name} <span className="text-secondary normal-case">(ID: {p.id})</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
       <div className="bg-white border border-outline-variant/30 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
@@ -129,7 +202,7 @@ export const ReviewsTable = () => {
                   </td>
                   <td className="p-4 text-center">
                     <button 
-                      onClick={() => handleDelete(review.id)}
+                      onClick={() => handleDeleteClick(review.id)}
                       className="text-red-500 hover:text-red-700 hover:bg-red-50 w-8 h-8 flex items-center justify-center rounded transition-colors"
                       title="Eliminar reseña"
                     >
@@ -143,6 +216,39 @@ export const ReviewsTable = () => {
         </table>
       </div>
       </div>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white p-8 max-w-md w-full shadow-2xl border-t-4 border-error">
+            <h3 className="text-xl font-headline font-bold text-[#160000] mb-4 uppercase tracking-tighter">¿ELIMINAR RESEÑA?</h3>
+            <p className="text-sm text-secondary mb-8 leading-relaxed">
+              ¿Estás seguro de que deseas eliminar permanentemente esta reseña? Esta acción no se puede deshacer.
+            </p>
+            {deleteError && (
+              <div className="mb-6 p-4 bg-error/10 border-l-4 border-error text-error text-xs font-bold">
+                {deleteError}
+              </div>
+            )}
+            <div className="flex gap-4 justify-end">
+              <button 
+                type="button" 
+                onClick={() => setShowDeleteModal(false)}
+                className="px-6 py-3 border border-outline text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-surface-container transition-colors"
+              >
+                CANCELAR
+              </button>
+              <button 
+                type="button" 
+                onClick={confirmDelete}
+                className="px-6 py-3 bg-error text-white text-[11px] font-headline font-bold uppercase tracking-widest hover:bg-error/90 transition-colors flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-sm">delete_forever</span>
+                SÍ, ELIMINAR
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

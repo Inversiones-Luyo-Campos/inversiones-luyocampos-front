@@ -28,11 +28,11 @@ export const SearchPage = () => {
   return (
     <>
       <Header />
-      <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-6 md:px-12 min-h-screen">
+      <main className="pt-32 pb-24 max-w-[1440px] mx-auto px-6 md:px-12 min-h-screen overflow-hidden">
         <div className="flex flex-col mb-12">
           {products.length > 0 && !isLoading ? (
             <div className="flex justify-between items-end mb-8 border-b border-outline-variant/30 pb-4">
-              <h1 className="serif-display text-4xl text-on-surface uppercase">
+              <h1 className="serif-display text-3xl md:text-4xl text-on-surface uppercase break-words w-full">
                 RESULTADOS PARA: "{searchQuery}"
               </h1>
             </div>
@@ -52,9 +52,9 @@ export const SearchPage = () => {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <h2 className="font-serif text-3xl md:text-4xl text-on-surface uppercase mb-4">
+              <h2 className="font-serif text-2xl md:text-4xl text-on-surface uppercase mb-4 break-words">
                 NO ENCONTRAMOS RESULTADOS PARA: <br />
-                <span className="text-primary italic">{searchQuery || 'TU BÚSQUEDA'}</span>
+                <span className="text-primary italic break-words">{searchQuery || 'TU BÚSQUEDA'}</span>
               </h2>
               <p className="text-secondary text-sm md:text-base mb-16">
                 Intenta con otras palabras.

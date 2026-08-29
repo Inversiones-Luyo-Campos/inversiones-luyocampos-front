@@ -30,6 +30,8 @@ import { AdminCouponsPage } from './pages/admin/ui/AdminCouponsPage';
 import { AdminSettingsPage } from './pages/admin/ui/AdminSettingsPage';
 import { AdminReviewsPage } from './pages/admin/ui/AdminReviewsPage';
 import { AdminTicketsPage } from './pages/admin/ui/AdminTicketsPage';
+import { AdminComplaintsPage } from './pages/admin/ui/AdminComplaintsPage';
+import { AdminComplaintDetailPage } from './pages/admin/ui/AdminComplaintDetailPage';
 import { ShippingPolicyPage } from './pages/support/ui/ShippingPolicyPage';
 import { FaqPage } from './pages/support/ui/FaqPage';
 import { ContactPage } from './pages/support/ui/ContactPage';
@@ -133,6 +135,7 @@ function App() {
           <Route path="/terminos-y-condiciones" element={<TermsPage />} />
           <Route path="/privacidad" element={<PrivacyPage />} />
           <Route path="/libro-de-reclamaciones" element={<ComplaintsBookPage />} />
+          <Route path="/:slug" element={<FashionPage />} />
           <Route 
             path="/admin/productos" 
             element={
@@ -250,6 +253,22 @@ function App() {
             element={
               <ProtectedRoute>
                 <AdminReviewsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/reclamos" 
+            element={
+              <ProtectedRoute>
+                <AdminComplaintsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/reclamos/:id" 
+            element={
+              <ProtectedRoute>
+                <AdminComplaintDetailPage />
               </ProtectedRoute>
             } 
           />

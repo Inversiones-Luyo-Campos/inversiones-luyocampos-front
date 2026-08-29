@@ -21,6 +21,7 @@ import { uploadApi } from '../shared/api/uploadApi';
 import { notificationsApi } from '../entities/admin/notifications/api/notificationsApi';
 import { settingsApi } from '../entities/admin/settings/api/settingsApi';
 import { contactApi } from '../entities/support/contact/api/contactApi';
+import { complaintsApi } from '../entities/support/complaints/api/complaintsApi';
 import authReducer from '../features/auth/model/authSlice';
 import cartReducer from '../features/cart/model/cartSlice';
 
@@ -47,6 +48,7 @@ export const store = configureStore({
     [notificationsApi.reducerPath]: notificationsApi.reducer,
     [settingsApi.reducerPath]: settingsApi.reducer,
     [contactApi.reducerPath]: contactApi.reducer,
+    [complaintsApi.reducerPath]: complaintsApi.reducer,
     auth: authReducer,
     cart: cartReducer,
   },
@@ -73,7 +75,8 @@ export const store = configureStore({
         uploadApi.middleware,
         notificationsApi.middleware,
         settingsApi.middleware,
-        contactApi.middleware
+        contactApi.middleware,
+        complaintsApi.middleware
       ),
 });
 
