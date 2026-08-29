@@ -33,16 +33,16 @@ export const complaintsApi = createApi({
       },
       providesTags: ['Complaint'],
     }),
-    getAdminComplaintById: builder.query<Complaint, number>({
-      query: (id) => `/admin/complaints/${id}`,
+    getAdminComplaintById: builder.query<Complaint, string>({
+      query: (trackingCode) => `/admin/complaints/${trackingCode}`,
       transformResponse: (response: { data?: Complaint }) => {
         return response?.data as Complaint;
       },
-      providesTags: (result, error, id) => [{ type: 'Complaint', id }],
+      providesTags: (result, error, trackingCode) => [{ type: 'Complaint', id: trackingCode }],
     }),
-    resolveComplaint: builder.mutation<void, { id: number; adminResponse: string }>({
-      query: ({ id, adminResponse }) => ({
-        url: `/admin/complaints/${id}/resolve`,
+    resolveComplaint: builder.mutation<void, { trackingCode: string; adminResponse: string }>({
+      query: ({ trackingCode, adminResponse }) => ({
+        url: `/admin/complaints/${trackingCode}/resolve`,
         method: 'PATCH',
         body: { adminResponse },
       }),

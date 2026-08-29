@@ -4,20 +4,24 @@ import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { useGetAdminComplaintByIdQuery, useResolveComplaintMutation } from '../../../entities/support/complaints/api/complaintsApi';
 
 export const AdminComplaintDetailPage = () => {
-  const { id } = useParams<{ id: string }>();
-  const complaintId = Number(id);
-  const { data: complaint, isLoading, isError } = useGetAdminComplaintByIdQuery(complaintId);
+  const { id: trackingCode } = useParams<{ id: string }>();
+  const { data: complaint, isLoading, isError } = useGetAdminComplaintByIdQuery(trackingCode!);
   const [resolveComplaint, { isLoading: isResolving }] = useResolveComplaintMutation();
   const [response, setResponse] = useState('');
   const [successMsg, setSuccessMsg] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleResolve = async () => {
-    if (!response.trim()) return alert('Debe ingresar una respuesta oficial.');
+    setErrorMsg('');
+    if (!response.trim()) {
+      setErrorMsg('Debe ingresar una respuesta oficial.');
+      return;
+    }
     try {
-      await resolveComplaint({ id: complaintId, adminResponse: response }).unwrap();
+      await resolveComplaint({ trackingCode: trackingCode!, adminResponse: response }).unwrap();
       setSuccessMsg(true);
     } catch {
-      alert('Error al resolver el reclamo.');
+      setErrorMsg('Error al resolver el reclamo.');
     }
   };
 
@@ -35,7 +39,7 @@ export const AdminComplaintDetailPage = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start gap-4 sm:gap-0 mb-8">
           <div className="w-full sm:w-auto">
             <h1 className="text-2xl sm:text-3xl font-headline font-bold text-primary mb-2 uppercase tracking-widest flex flex-wrap items-center gap-2 sm:gap-3">
-              Reclamo #{complaint.id.toString().padStart(5, '0')}
+              Reclamo #{complaint.trackingCode}
               <span className={`text-[10px] px-2 py-1 rounded whitespace-nowrap ${complaint.type === 'RECLAMO' ? 'bg-orange-100 text-orange-800' : 'bg-blue-100 text-blue-800'}`}>
                 {complaint.type}
               </span>
@@ -107,6 +111,11 @@ export const AdminComplaintDetailPage = () => {
               {successMsg && (
                 <div className="bg-green-900/50 text-green-400 border border-green-800 p-4 rounded text-sm">
                   Reclamo resuelto correctamente. El cliente será notificado por los medios de contacto proporcionados.
+                </div>
+              )}
+              {errorMsg && (
+                <div className="bg-red-900/50 text-red-400 border border-red-800 p-4 rounded text-sm font-bold">
+                  {errorMsg}
                 </div>
               )}
               <p className="text-sm text-zinc-400 mb-2">Ingresa la respuesta oficial que dará solución a este caso. Esta respuesta quedará registrada en el sistema.</p>

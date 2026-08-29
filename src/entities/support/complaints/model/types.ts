@@ -14,7 +14,7 @@ export interface ComplaintPayload {
 }
 
 export interface Complaint extends ComplaintPayload {
-  id: number;
+  trackingCode: string;
   status: 'PENDING' | 'RESOLVED';
   adminResponse?: string;
   resolvedAt?: string;

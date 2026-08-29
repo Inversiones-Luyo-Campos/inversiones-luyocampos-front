@@ -10,6 +10,7 @@ export const ReviewsTable = () => {
   
   const [reviewToDelete, setReviewToDelete] = useState<number | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   
   const { data: products = [] } = useGetProductsQuery();
   const { data: reviews = [], isLoading } = useGetAllAdminReviewsQuery(
@@ -21,18 +22,20 @@ export const ReviewsTable = () => {
   const [deleteReview] = useDeleteAdminReviewMutation();
 
   const handleDeleteClick = (id: number) => {
+    setDeleteError('');
     setReviewToDelete(id);
     setShowDeleteModal(true);
   };
 
   const confirmDelete = async () => {
     if (!reviewToDelete) return;
+    setDeleteError('');
     try {
       await deleteReview(reviewToDelete).unwrap();
       setShowDeleteModal(false);
       setReviewToDelete(null);
     } catch {
-      alert('Error al eliminar la reseña');
+      setDeleteError('Error al eliminar la reseña. Por favor, inténtelo de nuevo.');
     }
   };
 
@@ -221,6 +224,11 @@ export const ReviewsTable = () => {
             <p className="text-sm text-secondary mb-8 leading-relaxed">
               ¿Estás seguro de que deseas eliminar permanentemente esta reseña? Esta acción no se puede deshacer.
             </p>
+            {deleteError && (
+              <div className="mb-6 p-4 bg-error/10 border-l-4 border-error text-error text-xs font-bold">
+                {deleteError}
+              </div>
+            )}
             <div className="flex gap-4 justify-end">
               <button 
                 type="button" 

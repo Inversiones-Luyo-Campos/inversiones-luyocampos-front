@@ -5,19 +5,25 @@ import { useGetAdminComplaintsQuery } from '../../../entities/support/complaints
 
 export const AdminComplaintsPage = () => {
   const [page, setPage] = useState(1);
+  const [exportError, setExportError] = useState('');
   const { data, isLoading, isFetching } = useGetAdminComplaintsQuery({ page, limit: 10 });
 
   const handleExport = async () => {
     try {
+      setExportError('');
       const token = sessionStorage.getItem('access_token');
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000/api'}/admin/complaints/export`, {
+        method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`
-        }
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ data: data?.data || [] })
       });
       if (!response.ok) throw new Error('Error al exportar');
       
-      const blob = await response.blob();
+      const csvText = await response.text();
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -26,12 +32,17 @@ export const AdminComplaintsPage = () => {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert('Hubo un error al descargar el archivo.');
+      setExportError('Hubo un error al generar o descargar el archivo CSV.');
     }
   };
 
   return (
     <AdminLayout>
+      {exportError && (
+        <div className="mb-6 p-4 bg-error/10 border-l-4 border-error rounded-md text-error text-sm font-bold">
+          {exportError}
+        </div>
+      )}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-headline font-bold text-primary mb-2 uppercase tracking-widest">
@@ -73,9 +84,9 @@ export const AdminComplaintsPage = () => {
                 </tr>
               ) : (
                 data?.data.map((complaint) => (
-                  <tr key={complaint.id} className={`border-b border-outline-variant/10 hover:bg-surface-container-lowest transition-colors ${isFetching ? 'opacity-50' : ''}`}>
+                  <tr key={complaint.trackingCode} className={`border-b border-outline-variant/10 hover:bg-surface-container-lowest transition-colors ${isFetching ? 'opacity-50' : ''}`}>
                     <td className="p-4">
-                      <span className="block font-bold text-primary">#{complaint.id.toString().padStart(5, '0')}</span>
+                      <span className="block font-bold text-primary">#{complaint.trackingCode}</span>
                       <span className="text-xs text-secondary">{new Date(complaint.createdAt).toLocaleDateString()}</span>
                     </td>
                     <td className="p-4">
@@ -97,7 +108,7 @@ export const AdminComplaintsPage = () => {
                     </td>
                     <td className="p-4 text-right">
                       <Link 
-                        to={`/admin/reclamos/${complaint.id}`}
+                        to={`/admin/reclamos/${complaint.trackingCode}`}
                         className="text-primary hover:text-black font-bold text-xs tracking-widest uppercase transition-colors"
                       >
                         Ver Detalle
