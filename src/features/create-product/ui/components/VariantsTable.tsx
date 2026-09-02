@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { UseFieldArrayReturn, UseFormRegister } from 'react-hook-form';
 import type { CreateProductPayload } from '../../../../entities/catalog/product/model/types';
 import { useUploadVariantImageMutation } from '../../../../entities/catalog/product/api/productApi';
+import { AdminAlertModal } from '../../../admin/ui/components/AdminAlertModal';
 
 interface VariantsTableProps {
   isFashion: boolean;
@@ -15,16 +16,32 @@ interface VariantsTableProps {
 export const VariantsTable: React.FC<VariantsTableProps> = ({ fields, append, remove, register, createdProductId }) => {
   const [uploadVariantImage] = useUploadVariantImageMutation();
   const [uploadingSku, setUploadingSku] = useState<string | null>(null);
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    type: 'success' | 'error';
+    title: string;
+    message: string;
+  }>({ isOpen: false, type: 'success', title: '', message: '' });
 
   const handleUpload = async (sku: string, file: File) => {
     if (!createdProductId || !sku) return;
     setUploadingSku(sku);
     try {
       await uploadVariantImage({ id: createdProductId, sku, file }).unwrap();
-      alert(`Foto subida exitosamente para la variante ${sku}`);
-    } catch (err) {
-      console.error(err);
-      alert('Error al subir la imagen de la variante.');
+      setModalConfig({
+        isOpen: true,
+        type: 'success',
+        title: '¡Foto Subida!',
+        message: `La foto para la variante ${sku} se subió exitosamente.`
+      });
+    } catch {
+      // Intentionally ignoring console.error per PR review
+      setModalConfig({
+        isOpen: true,
+        type: 'error',
+        title: 'Error de Subida',
+        message: 'Ocurrió un error al subir la imagen de la variante. Inténtalo de nuevo.'
+      });
     } finally {
       setUploadingSku(null);
     }
@@ -99,6 +116,13 @@ export const VariantsTable: React.FC<VariantsTableProps> = ({ fields, append, re
           </tbody>
         </table>
       </div>
+      <AdminAlertModal 
+        isOpen={modalConfig.isOpen}
+        type={modalConfig.type}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 };
