@@ -64,6 +64,9 @@ export const FashionSidebarFilters = ({
                   onChange={() => onBrandChange && onBrandChange(marca.id)}
                   className="w-4 h-4 rounded border-outline-variant text-secondary focus:ring-secondary transition-all" 
                 />
+                {marca.imageUrl && (
+                  <img src={marca.imageUrl} alt={marca.name} className="h-5 w-auto object-contain" />
+                )}
                 <span className="text-sm font-medium text-on-surface-variant group-hover:text-secondary">{marca.name}</span>
               </label>
             ))}

@@ -4,7 +4,7 @@ import { CreateProductForm } from '../../../features/create-product/ui/CreatePro
 export const AdminCreateProductPage = () => {
   return (
     <AdminLayout>
-      <CreateProductForm />
+      <CreateProductForm key="create-product" />
     </AdminLayout>
   );
 };

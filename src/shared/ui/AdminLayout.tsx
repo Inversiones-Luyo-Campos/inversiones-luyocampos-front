@@ -42,7 +42,40 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleNotificationClick = async (id: number) => {
+  const getNotificationLink = (n: AdminNotification) => {
+    const match = n.message.match(/#([a-zA-Z0-9-]+)/);
+    const id = match ? match[1] : null;
+    
+    const typeStr = n.type.toUpperCase();
+    const msgLower = n.message.toLowerCase();
+
+    if (typeStr.includes('ORDER') || msgLower.includes('pedido')) {
+      return id ? `/admin/pedidos/${id}` : '/admin/pedidos';
+    }
+    if (typeStr.includes('COMPLAINT') || msgLower.includes('reclamo')) {
+      return id ? `/admin/reclamos/${id}` : '/admin/reclamos';
+    }
+    if (typeStr.includes('TICKET') || typeStr.includes('RETURN') || msgLower.includes('devoluci')) {
+      return '/admin/devoluciones';
+    }
+    
+    return null;
+  };
+
+  const handleNotificationClick = async (n: AdminNotification) => {
+    if (!n.is_read) {
+      await markAsRead(n.id);
+      refetch();
+    }
+    const link = getNotificationLink(n);
+    if (link) {
+      navigate(link);
+      setIsNotificationsOpen(false);
+    }
+  };
+
+  const handleMarkAsReadClick = async (e: React.MouseEvent, id: number) => {
+    e.stopPropagation();
     await markAsRead(id);
     refetch();
   };
@@ -117,25 +150,41 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
                     {safeNotifications.length === 0 ? (
                       <p className="p-4 text-center text-sm text-secondary">No hay notificaciones</p>
                     ) : (
-                      safeNotifications.map(n => (
-                        <div 
-                          key={n.id} 
-                          onClick={() => handleNotificationClick(n.id)}
-                          className={`p-4 border-b border-outline-variant/10 cursor-pointer transition-colors ${n.is_read ? 'opacity-60' : 'bg-primary/5 hover:bg-primary/10'}`}
-                        >
-                          <div className="flex gap-3">
-                            <span className="material-symbols-outlined text-primary mt-0.5 text-lg">
-                              {n.type === 'ORDER' ? 'local_shipping' : 'info'}
-                            </span>
-                            <div>
-                              <p className={`text-sm ${n.is_read ? 'text-secondary' : 'text-on-surface font-medium'}`}>{n.message}</p>
-                              <span className="text-[10px] text-secondary/70 mt-1 block">
-                                {new Date(n.created_at).toLocaleString()}
-                              </span>
+                      safeNotifications.map(n => {
+                        const link = getNotificationLink(n);
+                        return (
+                          <div 
+                            key={n.id} 
+                            className={`p-4 border-b border-outline-variant/10 transition-colors ${n.is_read ? 'opacity-60' : 'bg-primary/5 hover:bg-primary/10'}`}
+                          >
+                            <div className="flex gap-3 items-start justify-between">
+                              <div 
+                                className={`flex gap-3 flex-1 ${link ? 'cursor-pointer' : ''}`}
+                                onClick={() => handleNotificationClick(n)}
+                              >
+                                <span className="material-symbols-outlined text-primary mt-0.5 text-lg">
+                                  {(n.type.toUpperCase().includes('ORDER') || n.message.toLowerCase().includes('pedido')) ? 'local_shipping' : 'info'}
+                                </span>
+                                <div>
+                                  <p className={`text-sm ${n.is_read ? 'text-secondary' : 'text-on-surface font-medium'} hover:underline`}>{n.message}</p>
+                                  <span className="text-[10px] text-secondary/70 mt-1 block">
+                                    {new Date(n.created_at).toLocaleString()}
+                                  </span>
+                                </div>
+                              </div>
+                              {!n.is_read && (
+                                <button 
+                                  onClick={(e) => handleMarkAsReadClick(e, n.id)}
+                                  className="text-primary hover:bg-primary/10 p-1 rounded-full transition-colors flex items-center justify-center shrink-0 ml-2"
+                                  title="Marcar como leída"
+                                >
+                                  <span className="material-symbols-outlined text-sm">check</span>
+                                </button>
+                              )}
                             </div>
                           </div>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
                   {unreadCount > 0 && (

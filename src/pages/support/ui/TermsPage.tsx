@@ -28,7 +28,10 @@ export const TermsPage = () => {
             {isLoading ? (
               <p className="text-center py-20 uppercase tracking-widest text-xs">Cargando términos...</p>
             ) : settings.POLICY_TERMS?.value ? (
-              <div dangerouslySetInnerHTML={{ __html: settings.POLICY_TERMS.value }} />
+              <div 
+                className="break-words whitespace-pre-wrap [&_p]:mb-4 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:mb-4 [&_h1]:text-[#001c3a] [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mb-3 [&_h2]:text-[#001c3a] [&_h3]:text-xl [&_h3]:font-bold [&_h3]:mb-2 [&_h3]:text-[#001c3a] [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_strong]:font-bold [&_em]:italic [&_a]:underline [&_a]:text-primary"
+                dangerouslySetInnerHTML={{ __html: settings.POLICY_TERMS.value }} 
+              />
             ) : (
               <p className="text-center py-20 text-error">Los términos y condiciones aún no han sido configurados.</p>
             )}

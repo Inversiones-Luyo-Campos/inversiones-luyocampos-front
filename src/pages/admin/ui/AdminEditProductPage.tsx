@@ -7,7 +7,7 @@ export const AdminEditProductPage = () => {
   
   return (
     <AdminLayout>
-      <CreateProductForm editProductId={id} />
+      <CreateProductForm key={`edit-product-${id}`} editProductId={id} />
     </AdminLayout>
   );
 };
