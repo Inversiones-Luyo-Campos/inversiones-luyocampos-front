@@ -197,27 +197,27 @@ export const CartPage = () => {
               
               <div className="pt-2 pb-6 border-b border-outline-variant/40">
                 <p className="text-[11px] font-bold uppercase tracking-widest text-primary mb-3">¿Tienes un código de descuento?</p>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input 
                     type="text" 
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                     placeholder="Ej. VERANO20" 
-                    className="flex-1 bg-surface-container-lowest border border-outline-variant/30 p-3 text-sm focus:outline-none focus:border-black rounded-sm uppercase placeholder:normal-case"
+                    className="w-full bg-surface-container-lowest border border-outline-variant/30 p-3 text-sm focus:outline-none focus:border-black rounded-sm uppercase placeholder:normal-case"
                     disabled={!!appliedCoupon || isApplying}
                   />
                   {!appliedCoupon ? (
                     <button 
                       onClick={handleApplyCoupon}
                       disabled={!couponCode || isApplying}
-                      className="bg-black text-white px-5 py-2 font-bold text-[11px] tracking-widest uppercase hover:opacity-90 disabled:opacity-50 transition-colors rounded-sm"
+                      className="w-full sm:w-auto shrink-0 bg-black text-white px-5 py-3 font-bold text-[11px] tracking-widest uppercase hover:opacity-90 disabled:opacity-50 transition-colors rounded-sm"
                     >
                       {isApplying ? '...' : 'APLICAR'}
                     </button>
                   ) : (
                     <button 
                       onClick={handleRemoveCoupon}
-                      className="bg-error/10 text-error px-5 py-2 font-bold text-[11px] tracking-widest uppercase hover:bg-error/20 transition-colors rounded-sm"
+                      className="w-full sm:w-auto shrink-0 bg-error/10 text-error px-5 py-3 font-bold text-[11px] tracking-widest uppercase hover:bg-error/20 transition-colors rounded-sm"
                     >
                       QUITAR
                     </button>

@@ -36,7 +36,10 @@ export const CheckoutForm = ({ finalTotal, shippingData }: {
           phone: shippingData.phone,
           address: {
             line1: shippingData.address,
+            line2: '',
             city: shippingData.city,
+            state: '',
+            postal_code: '',
             country: 'PE', 
           }
         }

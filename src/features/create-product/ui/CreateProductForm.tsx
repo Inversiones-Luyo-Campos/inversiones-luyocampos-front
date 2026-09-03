@@ -387,6 +387,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
             append={append}
             remove={remove}
             register={register}
+            createdProductId={createdProductId}
           />
 
           {/* Feedback Messages */}
