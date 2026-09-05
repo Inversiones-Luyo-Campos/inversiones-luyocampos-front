@@ -4,11 +4,11 @@ import { Footer } from '../widgets/footer/ui/Footer';
 import { useGetProductsQuery } from '../entities/catalog/product/api/productApi';
 
 export const OffersPage = () => {
-  const { data: products = [], isLoading } = useGetProductsQuery();
+  const { data: products = [], isLoading } = useGetProductsQuery({ hasPromotion: true });
 
-  // Filtramos solo los productos que tengan alguna variante con descuento
+  // Fallback visual por si el backend aún no filtra, aseguramos mostrar solo los que tienen promoción
   const discountedProducts = products.filter((product) => 
-    product.variants.some((v) => v.discountedPrice)
+    product.variants.some((v) => v.discountedPrice || v.activePromotionName)
   );
 
   return (

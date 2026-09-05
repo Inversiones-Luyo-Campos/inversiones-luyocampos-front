@@ -7,6 +7,7 @@ import { useGetSettingsQuery, useUpdateSettingsMutation } from '../../../entitie
 import { ContactInfoSection } from './components/ContactInfoSection';
 import { SocialMediaSection } from './components/SocialMediaSection';
 import { LegalTextsSection } from './components/LegalTextsSection';
+import { GeneralSettingsSection } from './components/GeneralSettingsSection';
 
 export const AdminSettingsPage: React.FC = () => {
   const { data: settings = {}, isLoading } = useGetSettingsQuery();
@@ -70,6 +71,7 @@ export const AdminSettingsPage: React.FC = () => {
           <p className="text-secondary">Administra los textos, enlaces y políticas públicas de la plataforma.</p>
         </div>
 
+        <GeneralSettingsSection formData={formData} handleChange={handleChange} />
         <ContactInfoSection formData={formData} handleChange={handleChange} />
         <SocialMediaSection formData={formData} handleChange={handleChange} />
         <LegalTextsSection formData={formData} handleChange={handleChange} />

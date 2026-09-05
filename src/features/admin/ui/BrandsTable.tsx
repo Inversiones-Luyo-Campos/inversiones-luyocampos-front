@@ -49,6 +49,7 @@ export const BrandsTable = () => {
           <thead className="bg-surface-container-lowest text-[10px] font-headline font-bold uppercase tracking-widest text-secondary border-b border-outline-variant/50">
             <tr>
               <th className="px-6 py-4">ID</th>
+              <th className="px-6 py-4">FOTO</th>
               <th className="px-6 py-4">NOMBRE</th>
               <th className="px-6 py-4">SLUG</th>
               <th className="px-6 py-4">ESTADO</th>
@@ -58,7 +59,7 @@ export const BrandsTable = () => {
           <tbody>
             {brands.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-secondary font-headline font-medium uppercase text-sm">
+                <td colSpan={6} className="px-6 py-8 text-center text-secondary font-headline font-medium uppercase text-sm">
                   No hay marcas registradas.
                 </td>
               </tr>
@@ -66,6 +67,15 @@ export const BrandsTable = () => {
               brands.map((brand) => (
                 <tr key={brand.id} className="border-b border-outline-variant/30 hover:bg-surface-container-lowest/50 transition-colors">
                   <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{brand.id}</td>
+                  <td className="px-6 py-4">
+                    {brand.imageUrl ? (
+                      <img src={brand.imageUrl} alt={brand.name} className="w-10 h-10 object-cover rounded shadow-sm border border-outline-variant" />
+                    ) : (
+                      <div className="w-10 h-10 bg-surface-container flex items-center justify-center rounded border border-outline-variant/50">
+                        <span className="material-symbols-outlined text-secondary/50 text-sm">image</span>
+                      </div>
+                    )}
+                  </td>
                   <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{brand.name}</td>
                   <td className="px-6 py-4 text-secondary text-xs uppercase">{brand.slug}</td>
                   <td className="px-6 py-4">

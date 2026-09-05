@@ -27,6 +27,7 @@ export const productApi = createApi({
       brandId?: number | string;
       sort?: string;
       name?: string;
+      hasPromotion?: boolean;
     } | void>({
       query: (params) => {
         let url = '/products';
@@ -41,6 +42,7 @@ export const productApi = createApi({
           if (params.maxPrice) queryParams.append('max_price', params.maxPrice.toString());
           if (params.sort) queryParams.append('sort', params.sort);
           if (params.name) queryParams.append('name', params.name);
+          if (params.hasPromotion !== undefined) queryParams.append('hasPromotion', params.hasPromotion.toString());
           
           const queryString = queryParams.toString();
           if (queryString) {
