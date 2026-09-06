@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { useGetLowStockAlertsQuery } from '../../../entities/catalog/inventory/api/inventoryApi';
+import { useGetSettingsQuery } from '../../../entities/admin/settings/api/settingsApi';
 import { Link } from 'react-router-dom';
 
 export const LowStockAlerts = () => {
-  const [threshold, setThreshold] = useState<number>(5);
-  const { data: alerts = [], isLoading, isError } = useGetLowStockAlertsQuery({ threshold });
+  const { data: settings } = useGetSettingsQuery();
+  const globalThreshold = settings?.LOW_STOCK_THRESHOLD?.value ? Number(settings.LOW_STOCK_THRESHOLD.value) : 3;
+  
+  const [localThreshold, setLocalThreshold] = useState<number | null>(null);
+  const activeThreshold = localThreshold !== null ? localThreshold : globalThreshold;
+
+  const { data: alerts = [], isLoading, isError } = useGetLowStockAlertsQuery({ threshold: activeThreshold });
 
   if (isLoading) {
     return (
@@ -37,18 +43,25 @@ export const LowStockAlerts = () => {
             </h2>
             <div className="flex items-center gap-2 mt-1">
               <label className="text-[10px] font-headline font-bold text-secondary uppercase tracking-widest">
-                Límite:
+                Filtro Vista:
               </label>
-              <select 
-                value={threshold}
-                onChange={(e) => setThreshold(Number(e.target.value))}
-                className="text-[10px] bg-transparent border-b border-outline-variant text-[#160000] focus:outline-none focus:border-primary font-bold cursor-pointer"
-              >
-                <option value={3}>3 o menos</option>
-                <option value={5}>5 o menos</option>
-                <option value={10}>10 o menos</option>
-                <option value={20}>20 o menos</option>
-              </select>
+              <div className="flex flex-col">
+                <select 
+                  value={activeThreshold}
+                  onChange={(e) => setLocalThreshold(Number(e.target.value))}
+                  className="text-[10px] bg-transparent border-b border-outline-variant text-[#160000] focus:outline-none focus:border-primary font-bold cursor-pointer"
+                >
+                  <option value={3}>3 o menos</option>
+                  <option value={5}>5 o menos</option>
+                  <option value={10}>10 o menos</option>
+                  <option value={20}>20 o menos</option>
+                </select>
+                {localThreshold !== null && localThreshold !== globalThreshold && (
+                  <span className="text-[8px] text-secondary mt-0.5 leading-tight italic">
+                    Vista temporal. <Link to="/admin/configuracion" className="underline hover:text-primary">Cambiar global</Link>
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
