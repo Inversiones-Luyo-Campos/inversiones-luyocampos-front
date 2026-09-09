@@ -47,7 +47,7 @@ export const VariantAttributes = ({
 }: VariantAttributesProps) => {
   return (
     <div className="space-y-5">
-      {availableSizes.length > 0 && (
+      {availableSizes.length > 0 && !(availableSizes.length === 1 && availableSizes[0] === 'ÚNICA') && (
         <div className="space-y-3">
           <label className="text-[10px] tracking-[0.2em] font-bold text-secondary uppercase">
             Talla
@@ -73,7 +73,7 @@ export const VariantAttributes = ({
         </div>
       )}
 
-      {availableColors.length > 0 && (
+      {availableColors.length > 0 && !(availableColors.length === 1 && availableColors[0] === 'N/A') && (
         <div className="space-y-3 pt-2">
           <label className="text-[10px] tracking-[0.2em] font-bold text-secondary uppercase">
             Color

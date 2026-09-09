@@ -5,7 +5,6 @@ export interface VariantDto {
   purchase_price: number;
   selling_price: number;
   stock: number;
-  image_url?: string;
   discounted_price?: number | null;
   active_promotion_name?: string | null;
 }
@@ -17,7 +16,7 @@ export interface ProductDto {
   category: string;
   brand?: { id: number; name: string; image_url?: string; slug: string } | null;
   variants: VariantDto[];
-  image_urls: string[];
+  images?: { id: number; url: string; color: string | null }[];
 }
 
 export interface Variant {
@@ -27,7 +26,6 @@ export interface Variant {
   purchasePrice: number;
   sellingPrice: number;
   stock: number;
-  imageUrl?: string;
   discountedPrice?: number | null;
   activePromotionName?: string | null;
 }
@@ -39,5 +37,5 @@ export interface Product {
   category: string;
   brand?: { id: number; name: string; imageUrl?: string; slug: string } | null;
   variants: Variant[];
-  imageUrls: string[];
+  images: { id: number; url: string; color: string | null }[];
 }

@@ -6,7 +6,6 @@ export interface VariantApiResponse {
   purchase_price: number;
   selling_price: number;
   stock: number;
-  image_url?: string;
   created_at?: string;
   updated_at?: string;
   discounted_price?: number;
@@ -23,7 +22,7 @@ export interface ProductApiResponse {
   name: string;
   description?: string;
   variants: VariantApiResponse[];
-  image_urls?: string[];
+  images?: { id: number; url: string; color: string | null }[];
   created_at?: string;
   updated_at?: string;
   average_rating?: number;
@@ -38,7 +37,6 @@ export interface Variant {
   purchasePrice: number;
   sellingPrice: number;
   stock: number;
-  imageUrl?: string;
   createdAt?: string;
   updatedAt?: string;
   discountedPrice?: number;
@@ -55,7 +53,7 @@ export interface Product {
   name: string;
   description?: string;
   variants: Variant[];
-  imageUrls: string[];
+  images: { id: number; url: string; color: string | null }[];
   createdAt?: string;
   updatedAt?: string;
   averageRating?: number;

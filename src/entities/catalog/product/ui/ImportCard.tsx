@@ -20,11 +20,9 @@ export const ImportCard = ({ product, name, price, imageUrl, imageAlt }: ImportC
     displayPrice = `Desde S/ ${minPrice.toFixed(2)}`;
   }
 
-  const rawImageUrl = (product?.imageUrls && product.imageUrls.length > 0) 
-    ? product.imageUrls[0] 
-    : (variants.length > 0 && variants[0].imageUrl) 
-      ? variants[0].imageUrl 
-      : imageUrl;
+  const rawImageUrl = product?.images?.find(img => img.color === null)?.url 
+    || product?.images?.[0]?.url 
+    || imageUrl;
   
   const finalImageUrl = (rawImageUrl && (rawImageUrl.startsWith('http://') || rawImageUrl.startsWith('https://')))
     ? rawImageUrl

@@ -10,7 +10,7 @@ export interface Review {
   product?: {
     id: number;
     name: string;
-    imageUrls?: string[];
+    images?: { id: number; url: string; color: string | null }[];
   };
   customer?: {
     id: number;
@@ -32,7 +32,7 @@ export interface ReviewApiResponse {
   product?: {
     id: number;
     name: string;
-    imageUrls?: string[];
+    images?: { id: number; url: string; color: string | null }[];
   };
   customer?: {
     id: number;

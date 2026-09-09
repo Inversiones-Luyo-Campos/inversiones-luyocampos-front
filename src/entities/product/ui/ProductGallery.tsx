@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface ProductGalleryProps {
   imageUrls: string[];
@@ -14,7 +14,15 @@ const optimizeCloudinaryUrl = (url: string): string => {
 
 export const ProductGallery = ({ imageUrls }: ProductGalleryProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const mainImage = imageUrls.length > 0 ? imageUrls[activeIndex] : '';
+
+  // Reiniciar la galería a la foto #1 cuando cambia la variante (cuando cambia la foto principal)
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [imageUrls[0]]);
+
+  // Prevenir que la galería se rompa si la memoria se queda en un índice mayor a las fotos disponibles
+  const safeActiveIndex = activeIndex >= imageUrls.length ? 0 : activeIndex;
+  const mainImage = imageUrls.length > 0 ? imageUrls[safeActiveIndex] : '';
 
   return (
     <div className="space-y-6">
