@@ -90,18 +90,113 @@ export const productApi = createApi({
             purchasePrice: v.purchase_price,
             sellingPrice: v.selling_price,
             stock: v.stock,
-            imageUrl: v.image_url,
             createdAt: v.created_at,
             updatedAt: v.updated_at,
             discountedPrice: v.discounted_price,
             activePromotionName: v.active_promotion_name,
           })) : [],
-          imageUrls: item.image_urls || [],
+          images: item.images || [],
           createdAt: item.created_at,
           updatedAt: item.updated_at,
           averageRating: item.average_rating ? Number(item.average_rating) : 0,
           reviewsCount: item.reviews_count ? Number(item.reviews_count) : 0,
         }));
+      },
+    }),
+    getProductsPaginated: builder.query<{ products: Product[]; meta?: Record<string, unknown> }, { 
+      catalogId?: number; 
+      size?: string; 
+      color?: string; 
+      minPrice?: number; 
+      maxPrice?: number;
+      categoryId?: number | string;
+      brandId?: number | string;
+      sort?: string;
+      name?: string;
+      hasPromotion?: boolean;
+      page?: number;
+      limit?: number;
+    } | void>({
+      query: (params) => {
+        let url = '/products';
+        if (params) {
+          const queryParams = new URLSearchParams();
+          if (params.catalogId) queryParams.append('catalog_id', params.catalogId.toString());
+          if (params.categoryId) queryParams.append('category_id', params.categoryId.toString());
+          if (params.brandId) queryParams.append('brand_id', params.brandId.toString());
+          if (params.size) queryParams.append('size', params.size);
+          if (params.color) queryParams.append('color', params.color);
+          if (params.minPrice) queryParams.append('min_price', params.minPrice.toString());
+          if (params.maxPrice) queryParams.append('max_price', params.maxPrice.toString());
+          if (params.sort) queryParams.append('sort', params.sort);
+          if (params.name) queryParams.append('name', params.name);
+          if (params.hasPromotion !== undefined) queryParams.append('hasPromotion', params.hasPromotion.toString());
+          if (params.page !== undefined) queryParams.append('page', params.page.toString());
+          if (params.limit !== undefined) queryParams.append('limit', params.limit.toString());
+          
+          const queryString = queryParams.toString();
+          if (queryString) {
+            url += `?${queryString}`;
+          }
+        }
+        return url;
+      },
+      providesTags: ['Product'],
+      transformResponse: (response: ApiResponseWrapper<ProductApiResponse> | ProductApiResponse[]) => {
+        let items: ProductApiResponse[] = [];
+        let meta: Record<string, unknown> | undefined = undefined;
+        
+        if (Array.isArray(response)) {
+          items = response;
+        } else if (response?.data) {
+          if (Array.isArray(response.data)) {
+            items = response.data;
+          } else if ('data' in response.data && Array.isArray(response.data.data)) {
+            items = response.data.data;
+            meta = (response.data as any).meta;
+          } else if ('meta' in response) {
+            meta = response.meta as any;
+          }
+        }
+
+        if (items.length === 0) {
+          return { products: [] as Product[], meta };
+        }
+
+        const products = items.map((item: ProductApiResponse) => ({
+          id: item.id,
+          catalogId: item.catalog_id,
+          categoryId: item.category_id,
+          brandId: item.brand_id,
+          brand: item.brand ? {
+            id: item.brand.id,
+            name: item.brand.name,
+            imageUrl: item.brand.image_url,
+            slug: item.brand.slug
+          } : null,
+          code: item.code,
+          name: item.name,
+          variants: item.variants ? item.variants.map((v) => ({
+            id: v.id,
+            sku: v.sku,
+            color: v.color,
+            size: v.size,
+            purchasePrice: v.purchase_price,
+            sellingPrice: v.selling_price,
+            stock: v.stock,
+            createdAt: v.created_at,
+            updatedAt: v.updated_at,
+            discountedPrice: v.discounted_price,
+            activePromotionName: v.active_promotion_name,
+          })) : [],
+          images: item.images || [],
+          createdAt: item.created_at,
+          updatedAt: item.updated_at,
+          averageRating: item.average_rating ? Number(item.average_rating) : 0,
+          reviewsCount: item.reviews_count ? Number(item.reviews_count) : 0,
+        }));
+        
+        return { products, meta };
       },
     }),
     createProduct: builder.mutation<CreateProductResponse, CreateProductPayload>({
@@ -112,10 +207,11 @@ export const productApi = createApi({
       }),
       invalidatesTags: ['Product'],
     }),
-    uploadProductImage: builder.mutation<unknown, { id: number; file: File }>({
-      query: ({ id, file }) => {
+    uploadProductImage: builder.mutation<unknown, { id: number; file: File; color?: string | null }>({
+      query: ({ id, file, color }) => {
         const formData = new FormData();
         formData.append('file', file);
+        if (color) formData.append('color', color);
         return {
           url: `/admin/products/${id}/images`,
           method: 'POST',
@@ -124,16 +220,11 @@ export const productApi = createApi({
       },
       invalidatesTags: ['Product'],
     }),
-    uploadVariantImage: builder.mutation<unknown, { id: number; sku: string; file: File }>({
-      query: ({ id, sku, file }) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        return {
-          url: `/admin/products/${id}/variants/${sku}/image`,
-          method: 'POST',
-          body: formData,
-        };
-      },
+    deleteProductImage: builder.mutation<unknown, { productId: number; imageId: number }>({
+      query: ({ productId, imageId }) => ({
+        url: `/admin/products/${productId}/images/${imageId}`,
+        method: 'DELETE',
+      }),
       invalidatesTags: ['Product'],
     }),
     updateProduct: builder.mutation<unknown, { id: number; data: CreateProductPayload }>({
@@ -158,10 +249,11 @@ export const productApi = createApi({
 });
 
 export const { 
-  useGetProductsQuery, 
+  useGetProductsQuery,
+  useGetProductsPaginatedQuery, 
   useCreateProductMutation, 
   useUploadProductImageMutation, 
-  useUploadVariantImageMutation, 
+  useDeleteProductImageMutation,
   useUpdateProductMutation, 
   useDeleteProductMutation,
   useLazyGetNextProductCodeQuery

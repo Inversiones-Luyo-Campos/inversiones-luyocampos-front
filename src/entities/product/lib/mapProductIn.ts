@@ -7,7 +7,6 @@ export const mapVariantIn = (dto: VariantDto): Variant => ({
   purchasePrice: dto.purchase_price,
   sellingPrice: dto.selling_price,
   stock: dto.stock,
-  imageUrl: dto.image_url,
   discountedPrice: dto.discounted_price,
   activePromotionName: dto.active_promotion_name,
 });
@@ -28,10 +27,6 @@ export const mapProductIn = (dto: ProductDto): Product => {
       slug: dto.brand.slug
     } : null,
     variants,
-    imageUrls: dto?.image_urls && dto.image_urls.length > 0 
-      ? dto.image_urls 
-      : variants.length > 0 && variants[0]?.imageUrl 
-        ? [variants[0].imageUrl] 
-        : [],
+    images: dto?.images || [],
   };
 };

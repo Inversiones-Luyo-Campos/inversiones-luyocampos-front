@@ -5,11 +5,13 @@ import { VariantAttributes } from '@/entities/product/ui/VariantAttributes';
 interface ProductVariantSelectorProps {
   variants: Variant[];
   onVariantChange: (variant: Variant | null) => void;
+  onColorChangePreview?: (color: string | null) => void;
 }
 
 export const ProductVariantSelector = ({
   variants,
   onVariantChange,
+  onColorChangePreview,
 }: ProductVariantSelectorProps) => {
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
@@ -17,7 +19,9 @@ export const ProductVariantSelector = ({
   const isSpecialCase = useMemo(() => {
     if (variants.length === 1) {
       const v = variants[0];
-      return !v.color && !v.size;
+      if ((!v.color || v.color === 'N/A') && (!v.size || v.size === 'ÚNICA')) {
+        return true;
+      }
     }
     return false;
   }, [variants]);
@@ -52,16 +56,20 @@ export const ProductVariantSelector = ({
     if (color === selectedColor) {
       setSelectedColor(null);
       setSelectedSize(null);
+      onColorChangePreview?.(null);
       return;
     }
     
     setSelectedColor(color);
+    onColorChangePreview?.(color);
     const newSizes = variants
       .filter((v) => v.color === color)
       .map((v) => v.size)
       .filter((s): s is string => !!s);
 
-    if (selectedSize && !newSizes.includes(selectedSize)) {
+    if (newSizes.length === 1 && newSizes[0] === 'ÚNICA') {
+      setSelectedSize('ÚNICA');
+    } else if (selectedSize && !newSizes.includes(selectedSize)) {
       setSelectedSize(null);
     }
   };

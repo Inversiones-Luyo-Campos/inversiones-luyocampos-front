@@ -108,7 +108,7 @@ export const ProductsTable = () => {
             ) : (
               filteredProducts.map((product) => {
                 const totalStock = product.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) || 0;
-                const mainImage = product.imageUrls?.[0] || 'https://via.placeholder.com/40x40?text=No+Img';
+                const mainImage = product.images?.find(img => img.color === null)?.url || product.images?.[0]?.url || 'https://via.placeholder.com/40x40?text=No+Img';
                 const categoryName = categories?.find(c => c.id === product.categoryId)?.name || '-';
                 
                 return (

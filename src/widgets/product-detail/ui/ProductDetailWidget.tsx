@@ -21,6 +21,7 @@ export const ProductDetailWidget = ({
   relatedProducts,
 }: ProductDetailWidgetProps) => {
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
+  const [previewColor, setPreviewColor] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [isAdded, setIsAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +50,12 @@ export const ProductDetailWidget = ({
         productId: Number(product.id),
       }).unwrap();
 
+      const cartTargetColor = selectedVariant.color?.trim()?.toUpperCase() || null;
+      const cartImageUrl = product.images?.find(img => (img.color?.trim()?.toUpperCase() || null) === cartTargetColor)?.url 
+                        || product.images?.find(img => (img.color?.trim()?.toUpperCase() || null) === null)?.url 
+                        || product.images?.[0]?.url 
+                        || '';
+
       dispatch(
         addItem({
           productId: Number(product.id),
@@ -56,7 +63,7 @@ export const ProductDetailWidget = ({
           name: product.name,
           price: selectedVariant.sellingPrice,
           quantity,
-          imageUrl: product.imageUrls[0] || selectedVariant.imageUrl || '',
+          imageUrl: cartImageUrl,
         })
       );
       
@@ -93,6 +100,29 @@ export const ProductDetailWidget = ({
       ? (product.variants.find(v => v.activePromotionName)?.activePromotionName || null)
       : null;
 
+  // Logic to filter images by selected color
+  const targetColor = (selectedVariant?.color || previewColor || null)?.trim()?.toUpperCase();
+  
+  let filteredImages = product.images?.filter(img => {
+    const imgColor = img.color?.trim()?.toUpperCase() || null;
+    return targetColor ? imgColor === targetColor : imgColor === null;
+  }) || [];
+
+  // Fallback if no images found for that color
+  if (filteredImages.length === 0) {
+    filteredImages = product.images?.filter(img => {
+      const imgColor = img.color?.trim()?.toUpperCase() || null;
+      return imgColor === null;
+    }) || [];
+  }
+
+  // If still empty, fallback to all images just in case
+  if (filteredImages.length === 0 && product.images?.length > 0) {
+    filteredImages = product.images;
+  }
+
+  const galleryImages = filteredImages.map(img => img.url);
+
   return (
     <>
       <section className="max-w-[1440px] mx-auto px-4 md:px-12 mb-8">
@@ -108,7 +138,7 @@ export const ProductDetailWidget = ({
       </section>
 
       <section className="max-w-[1440px] mx-auto px-4 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-20">
-        <ProductGallery imageUrls={product.imageUrls || []} />
+        <ProductGallery imageUrls={galleryImages} />
 
         <div className="flex flex-col space-y-8 sticky top-32 h-fit">
           <ProductInfo
@@ -130,6 +160,7 @@ export const ProductDetailWidget = ({
             <ProductVariantSelector
               variants={product.variants || []}
               onVariantChange={setSelectedVariant}
+              onColorChangePreview={setPreviewColor}
             />
 
             <div className="pt-8 space-y-6">
@@ -145,7 +176,7 @@ export const ProductDetailWidget = ({
                   Estado:{' '}
                   {selectedVariant
                     ? selectedVariant.stock > 0
-                      ? 'Disponible en stock'
+                      ? `Disponible (${selectedVariant.stock} en stock)`
                       : 'Agotado'
                     : 'Seleccione opciones'}
                 </span>

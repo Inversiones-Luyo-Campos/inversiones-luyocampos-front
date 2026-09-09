@@ -14,6 +14,7 @@ import { useGetCatalogsQuery } from '../../../entities/catalog/catalogs/api/cata
 import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
 import { useGetAdminBrandsQuery } from '../../../entities/catalog/brand/api/brandApi';
 import { VariantsTable } from './components/VariantsTable';
+import { GalleryManager } from './components/GalleryManager';
 
 export const CreateProductForm = ({ editProductId }: { editProductId?: string }) => {
   const [step, setStep] = useState<1 | 2>(editProductId ? 2 : 1);
@@ -46,7 +47,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
   const { data: products } = useGetProductsQuery(undefined, { skip: !editProductId });
   
   const productToEdit = products?.find(p => p.id === Number(editProductId));
-  const currentPreview = mainImagePreview || productToEdit?.imageUrls?.[0];
+  const currentPreview = mainImagePreview || productToEdit?.images?.find(img => img.color === null)?.url || productToEdit?.images?.[0]?.url;
 
   useEffect(() => {
     if (productToEdit) {
@@ -180,7 +181,7 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
         brandId: data.brandId ? Number(data.brandId) : undefined,
         variants: data.variants.map(v => ({
           ...v,
-          color: isNovelty ? 'N/A' : v.color,
+          color: v.color,
           size: isNovelty ? 'ÚNICA' : v.size,
           purchase_price: Number(v.purchase_price),
           selling_price: Number(v.selling_price),
@@ -268,6 +269,12 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
               Tamaño máximo: 2MB.
             </p>
           </div>
+
+          <GalleryManager
+            productId={createdProductId}
+            images={productToEdit?.images || []}
+            availableColors={Array.from(new Set(variantsValue?.map(v => v.color?.trim()?.toUpperCase()).filter(Boolean) || []))}
+          />
         </div>
 
         {/* Right Column: Details */}
@@ -387,7 +394,6 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
             append={append}
             remove={remove}
             register={register}
-            createdProductId={createdProductId}
           />
 
           {/* Feedback Messages */}

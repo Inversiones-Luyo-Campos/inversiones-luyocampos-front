@@ -154,8 +154,8 @@ export const ReviewsTable = () => {
                   <td className="p-4 text-sm text-secondary">
                     {review.product ? (
                       <div className="flex items-center gap-3">
-                        {review.product.imageUrls && review.product.imageUrls[0] ? (
-                          <img src={review.product.imageUrls[0]} alt={review.product.name} className="w-10 h-10 object-cover rounded bg-surface-container-low" />
+                        {review.product.images && review.product.images.length > 0 ? (
+                          <img src={review.product.images.find(img => img.color === null)?.url || review.product.images[0].url} alt={review.product.name} className="w-10 h-10 object-cover rounded bg-surface-container-low" />
                         ) : (
                           <div className="w-10 h-10 rounded bg-surface-container-highest flex items-center justify-center">
                             <span className="material-symbols-outlined text-outline-variant text-[16px]">image</span>
