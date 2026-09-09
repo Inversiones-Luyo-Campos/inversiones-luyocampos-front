@@ -153,9 +153,9 @@ export const productApi = createApi({
             items = response.data;
           } else if ('data' in response.data && Array.isArray(response.data.data)) {
             items = response.data.data;
-            meta = (response.data as any).meta;
+            meta = (response.data as PaginatedData<ProductApiResponse>).meta;
           } else if ('meta' in response) {
-            meta = response.meta as any;
+            meta = (response as { meta?: Record<string, unknown> }).meta;
           }
         }
 

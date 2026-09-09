@@ -15,7 +15,7 @@ export const OffersPage = () => {
   });
 
   const products = data?.products || [];
-  const meta = data?.meta as any;
+  const meta = data?.meta as { totalPages?: number } | undefined;
   const totalPages = meta?.totalPages || 1;
 
   const handleNextPage = () => {
