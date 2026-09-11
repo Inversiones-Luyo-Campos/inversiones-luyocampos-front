@@ -59,12 +59,13 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
           categoryId: productToEdit.categoryId || ('' as unknown as number),
           brandId: productToEdit.brandId || ('' as unknown as number),
           variants: productToEdit.variants?.length ? productToEdit.variants.map(v => ({
+            dbId: v.id,
             sku: v.sku,
             color: v.color || '',
             size: v.size || '',
             purchase_price: v.purchasePrice || 0,
             selling_price: v.sellingPrice || 0,
-          stock: v.stock || 0
+            stock: v.stock || 0
         })) : [{ sku: '', color: '', size: '', purchase_price: 0, selling_price: 0, stock: 0 }]
       });
     }
@@ -107,12 +108,17 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
   useEffect(() => {
     if (!variantsValue) return;
     variantsValue.forEach((v, index) => {
-      const c = isFashion && v.color ? `-${v.color.trim().toUpperCase()}` : '';
-      const s = isFashion && v.size ? `-${v.size.trim().toUpperCase()}` : '';
+      // Regla de E-commerce: Los SKUs de variantes que ya existen en la base de datos NUNCA deben cambiar
+      // para no romper la integridad referencial (historial de ventas).
+      if (v.dbId) return;
+
+      const c = v.color ? `-${v.color.trim().toUpperCase()}` : '';
+      const s = v.size ? `-${v.size.trim().toUpperCase()}` : '';
       
-      const newSku = isFashion 
-        ? `${codeValue || ''}${c}${s}`.replace(/\s+/g, '-')
-        : `${codeValue || ''}-${index + 1}`;
+      let newSku = `${codeValue || ''}${c}${s}`.replace(/\s+/g, '-').replace(/-+$/, '');
+      if (!c && !s) {
+        newSku = `${codeValue || ''}-${index + 1}`;
+      }
         
       if (v.sku !== newSku) {
         setValue(`variants.${index}.sku`, newSku);
@@ -173,20 +179,27 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
     setSuccessMsg(null);
     setErrorMsg(null);
     try {
-      const isNovelty = Number(data.catalogId) === 2;
       const payload = {
         ...data,
         catalogId: Number(data.catalogId),
         categoryId: Number(data.categoryId),
         brandId: data.brandId ? Number(data.brandId) : undefined,
-        variants: data.variants.map(v => ({
-          ...v,
-          color: v.color,
-          size: isNovelty ? 'ÚNICA' : v.size,
-          purchase_price: Number(v.purchase_price),
-          selling_price: Number(v.selling_price),
-          stock: Number(v.stock),
-        }))
+        variants: data.variants.map(v => {
+          const variantData = { ...v } as Record<string, unknown>;
+          const dbId = variantData.dbId;
+          delete variantData.dbId;
+          delete variantData.id;
+          
+          return {
+            ...variantData,
+            id: dbId, // Enviar el ID real de la base de datos para que el backend no borre la variante
+            color: v.color,
+            size: v.size || null,
+            purchase_price: Number(v.purchase_price),
+            selling_price: Number(v.selling_price),
+            stock: Number(v.stock),
+          };
+        })
       };
 
       if (step === 1) {

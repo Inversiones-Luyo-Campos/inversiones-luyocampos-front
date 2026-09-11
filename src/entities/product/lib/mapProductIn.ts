@@ -1,6 +1,7 @@
 import type { Product, ProductDto, Variant, VariantDto } from '../model/types';
 
 export const mapVariantIn = (dto: VariantDto): Variant => ({
+  id: dto.id,
   sku: dto.sku,
   color: dto.color,
   size: dto.size,

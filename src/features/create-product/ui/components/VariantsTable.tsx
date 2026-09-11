@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { UseFieldArrayReturn, UseFormRegister } from 'react-hook-form';
 import type { CreateProductPayload } from '../../../../entities/catalog/product/model/types';
 
@@ -45,7 +45,7 @@ export const VariantsTable: React.FC<VariantsTableProps> = ({ fields, append, re
                 <td className="p-2"><input {...register(`variants.${index}.size`)} className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm uppercase" placeholder="TALLA" /></td>
                 <td className="p-2"><input {...register(`variants.${index}.purchase_price`, { required: true, valueAsNumber: true })} type="number" step="0.01" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm" placeholder="0.00" /></td>
                 <td className="p-2"><input {...register(`variants.${index}.selling_price`, { required: true, valueAsNumber: true })} type="number" step="0.01" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm" placeholder="0.00" /></td>
-                <td className="p-2"><input {...register(`variants.${index}.stock`, { required: true, valueAsNumber: true })} type="number" className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm font-bold" placeholder="0" /></td>
+                <td className="p-2"><input {...register(`variants.${index}.stock`, { required: true, valueAsNumber: true })} type="number" disabled={!!field.dbId} className="w-full text-center bg-transparent border-b border-transparent focus:border-outline p-2 text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed" placeholder="0" /></td>
                 <td className="p-2 text-right">
                   {fields.length > 1 && (
                     <button type="button" onClick={() => remove(index)} className="text-error hover:bg-error-container p-2 rounded-full transition-colors">

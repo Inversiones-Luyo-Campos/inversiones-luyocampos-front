@@ -14,6 +14,8 @@ export const BrandsTable = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [brandToEdit, setBrandToEdit] = useState<Brand | null>(null);
 
+  const [zoomImage, setZoomImage] = useState<string | null>(null);
+
   const handleDeleteClick = (id: number) => {
     setBrandToDelete(id);
     setShowDeleteModal(true);
@@ -69,7 +71,13 @@ export const BrandsTable = () => {
                   <td className="px-6 py-4 font-headline font-medium uppercase text-xs">{brand.id}</td>
                   <td className="px-6 py-4">
                     {brand.imageUrl ? (
-                      <img src={brand.imageUrl} alt={brand.name} className="w-10 h-10 object-cover rounded shadow-sm border border-outline-variant" />
+                      <img 
+                        src={brand.imageUrl} 
+                        alt={brand.name} 
+                        onClick={() => setZoomImage(brand.imageUrl!)}
+                        className="w-10 h-10 object-cover rounded shadow-sm border border-outline-variant cursor-pointer hover:opacity-80 transition-opacity" 
+                        title="Ver foto completa"
+                      />
                     ) : (
                       <div className="w-10 h-10 bg-surface-container flex items-center justify-center rounded border border-outline-variant/50">
                         <span className="material-symbols-outlined text-secondary/50 text-sm">image</span>
@@ -147,6 +155,29 @@ export const BrandsTable = () => {
           onClose={() => setShowEditModal(false)} 
           editingBrand={brandToEdit} 
         />
+      )}
+
+      {zoomImage && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm cursor-pointer"
+          onClick={() => setZoomImage(null)}
+        >
+          <div className="relative max-w-4xl max-h-screen p-4 flex flex-col items-center justify-center">
+            <button 
+              className="absolute top-0 right-0 bg-white text-black rounded-full p-2 m-4 hover:bg-gray-200 transition-colors shadow-lg flex items-center justify-center"
+              onClick={() => setZoomImage(null)}
+              title="Cerrar"
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
+            <img 
+              src={zoomImage} 
+              alt="Zoomed Brand" 
+              className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl border-4 border-white/10" 
+              onClick={(e) => e.stopPropagation()} // Prevent closing when clicking the image itself
+            />
+          </div>
+        </div>
       )}
     </div>
   );

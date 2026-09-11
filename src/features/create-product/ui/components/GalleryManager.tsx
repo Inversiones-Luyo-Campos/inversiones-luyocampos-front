@@ -24,7 +24,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({ productId, image
         file,
         color: selectedColor || null
       }).unwrap();
-    } catch (err) {
+    } catch {
       setError('Error al subir la imagen.');
     } finally {
       // Clear input so same file can be uploaded again if needed
@@ -37,7 +37,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({ productId, image
     setError(null);
     try {
       await deleteProductImage({ productId, imageId }).unwrap();
-    } catch (err) {
+    } catch {
       setError('Error al eliminar la imagen.');
     }
   };

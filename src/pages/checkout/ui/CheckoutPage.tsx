@@ -49,6 +49,16 @@ export const CheckoutPage = () => {
     address: '',
     city: 'Trujillo, La Libertad',
   });
+  
+  const [sameAsShipping, setSameAsShipping] = useState(true);
+  const [billingData, setBillingData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    address: '',
+    city: 'Trujillo, La Libertad',
+  });
+
   const [hasSyncedProfile, setHasSyncedProfile] = useState(false);
 
   if (profile && !hasSyncedProfile) {
@@ -76,6 +86,36 @@ export const CheckoutPage = () => {
     setShippingData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleBillingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setBillingData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleProceedToPayment = () => {
+    const finalBillingData = sameAsShipping ? shippingData : billingData;
+    
+    // Format required by backend
+    const shippingAddress = {
+      line1: shippingData.address,
+      city: shippingData.city,
+      country: 'PE',
+      name: shippingData.name,
+      phone: shippingData.phone,
+      email: shippingData.email
+    };
+    
+    const billingAddress = {
+      line1: finalBillingData.address,
+      city: finalBillingData.city,
+      country: 'PE',
+      name: finalBillingData.name,
+      phone: finalBillingData.phone,
+      email: finalBillingData.email
+    };
+
+    checkoutCart({ sessionId, couponCode, shippingAddress, billingAddress });
+  };
+
   const getErrorMessage = () => {
     if (!error) return null;
     if (typeof error === 'object' && 'data' in error) {
@@ -85,11 +125,7 @@ export const CheckoutPage = () => {
     return 'No se pudo conectar con el servicio de pagos. Por favor intenta más tarde.';
   };
 
-  useEffect(() => {
-    if (items.length > 0) {
-      checkoutCart({ sessionId, couponCode }); // Si el backend decide usarlo, lo enviamos.
-    }
-  }, [sessionId, items.length, checkoutCart, couponCode]);
+  // Removed automatic checkoutCart on mount to allow capturing billing address first
 
   if (items.length === 0) {
     return (
@@ -170,6 +206,53 @@ export const CheckoutPage = () => {
               </div>
             </form>
           </section>
+
+          <section className="mt-12">
+            <h2 className="text-xl md:text-2xl font-serif text-secondary mb-6 flex items-center gap-4">
+              <span className="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-sm font-sans font-medium">2</span>
+              DATOS DE FACTURACIÓN
+            </h2>
+            
+            <div className="mb-8 flex items-center gap-3">
+              <input 
+                type="checkbox" 
+                id="sameAsShipping" 
+                checked={sameAsShipping} 
+                onChange={(e) => setSameAsShipping(e.target.checked)}
+                className="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary"
+              />
+              <label htmlFor="sameAsShipping" className="text-sm font-medium text-primary cursor-pointer select-none">
+                Mi dirección de facturación es la misma que la de entrega
+              </label>
+            </div>
+
+            {!sameAsShipping && (
+              <form className="space-y-10 bg-surface-container-lowest p-6 border border-outline-variant/30 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
+                  <div className="relative">
+                    <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Nombre / Razón Social</label>
+                    <input name="name" value={billingData.name} onChange={handleBillingChange} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 placeholder:text-outline-variant/50 text-primary" placeholder="Ej. Juan Pérez" type="text"/>
+                  </div>
+                  <div className="relative">
+                    <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Teléfono / WhatsApp</label>
+                    <input name="phone" value={billingData.phone} onChange={handleBillingChange} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 placeholder:text-outline-variant/50 text-primary" placeholder="+51 999 000 000" type="tel"/>
+                  </div>
+                  <div className="md:col-span-2 relative">
+                    <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Correo Electrónico</label>
+                    <input name="email" value={billingData.email} onChange={handleBillingChange} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 placeholder:text-outline-variant/50 text-primary" placeholder="usuario@ejemplo.com" type="email"/>
+                  </div>
+                  <div className="md:col-span-2 relative">
+                    <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Dirección de Facturación</label>
+                    <input name="address" value={billingData.address} onChange={handleBillingChange} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 placeholder:text-outline-variant/50 text-primary" placeholder="Calle, número, departamento..." type="text"/>
+                  </div>
+                  <div className="md:col-span-2 relative">
+                    <label className="block text-[10px] uppercase tracking-widest text-secondary font-semibold mb-2">Ciudad</label>
+                    <input readOnly name="city" value={billingData.city} className="w-full bg-transparent border-0 border-b border-outline-variant focus:ring-0 focus:border-primary transition-colors py-2 text-primary font-bold cursor-not-allowed opacity-80" type="text"/>
+                  </div>
+                </div>
+              </form>
+            )}
+          </section>
         </div>
 
         {/* Right Column: Stripe Payment */}
@@ -190,7 +273,7 @@ export const CheckoutPage = () => {
             </div>
           )}
 
-          {data?.clientSecret && (
+          {data?.clientSecret ? (
             <Elements 
               stripe={stripePromise} 
               options={{ 
@@ -203,6 +286,47 @@ export const CheckoutPage = () => {
             >
               <CheckoutForm finalTotal={finalTotal} shippingData={shippingData} />
             </Elements>
+          ) : (
+            <div className="bg-surface-container-low p-8 rounded-lg shadow-sm border border-outline-variant/20 sticky top-32">
+              <h3 className="text-xl font-serif text-secondary mb-6">Resumen del Pedido</h3>
+              <div className="space-y-4 mb-8">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-secondary">Subtotal ({items.length} productos)</span>
+                  <span className="font-bold">S/ {items.reduce((acc, item) => acc + item.price * item.quantity, 0).toFixed(2)}</span>
+                </div>
+                {couponDiscount > 0 && (
+                  <div className="flex justify-between items-center text-sm text-[#1e8e3e]">
+                    <span>Descuento aplicado</span>
+                    <span className="font-bold">- S/ {couponDiscount.toFixed(2)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-secondary">Envío</span>
+                  <span className="font-bold text-secondary">Calculado al checkout</span>
+                </div>
+              </div>
+              <div className="border-t border-outline-variant/30 pt-6 mb-8">
+                <div className="flex justify-between items-baseline">
+                  <span className="text-xs uppercase tracking-widest text-secondary font-semibold">Total estimado</span>
+                  <span className="text-3xl font-serif font-bold text-primary">S/ {finalTotal.toFixed(2)}</span>
+                </div>
+              </div>
+              <button 
+                onClick={handleProceedToPayment}
+                disabled={isLoading || !shippingData.name || !shippingData.address || !shippingData.phone || !shippingData.email}
+                className="w-full bg-on-primary-container text-white py-4 rounded-lg font-bold tracking-widest uppercase shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+              >
+                {isLoading ? (
+                  <>
+                    <span className="material-symbols-outlined animate-spin">progress_activity</span>
+                    GENERANDO PAGO...
+                  </>
+                ) : 'CONTINUAR AL PAGO'}
+              </button>
+              <p className="text-xs text-center text-secondary mt-4">
+                Completarás tu pago de forma segura en el siguiente paso.
+              </p>
+            </div>
           )}
         </div>
         

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '@/app/store';
 import { addItem } from '@/features/cart/model/cartSlice';
@@ -30,6 +30,16 @@ export const ProductDetailWidget = ({
   const sessionId = useSelector((state: RootState) => state.cart.sessionId);
   const [addToCart, { isLoading }] = useAddToCartMutation();
   const navigate = useNavigate();
+
+  // Preload all product images to eliminate delay when switching colors
+  useEffect(() => {
+    if (product.images && product.images.length > 0) {
+      product.images.forEach(img => {
+        const image = new Image();
+        image.src = img.url;
+      });
+    }
+  }, [product.images]);
 
   const handleAddToCart = async () => {
     if (!selectedVariant) return;
