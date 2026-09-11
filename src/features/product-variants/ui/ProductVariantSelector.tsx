@@ -28,15 +28,17 @@ export const ProductVariantSelector = ({
 
   const availableColors = useMemo(() => {
     if (isSpecialCase) return [];
-    const colors = variants.map((v) => v.color).filter((c): c is string => !!c);
+    const colors = variants
+      .map((v) => v.color?.trim().toUpperCase())
+      .filter((c): c is string => !!c);
     return Array.from(new Set(colors));
   }, [variants, isSpecialCase]);
 
   const availableSizes = useMemo(() => {
     if (isSpecialCase || !selectedColor) return [];
     const sizes = variants
-      .filter((v) => v.color === selectedColor)
-      .map((v) => v.size)
+      .filter((v) => v.color?.trim().toUpperCase() === selectedColor)
+      .map((v) => v.size?.trim().toUpperCase())
       .filter((s): s is string => !!s);
     return Array.from(new Set(sizes));
   }, [variants, selectedColor, isSpecialCase]);
@@ -46,7 +48,7 @@ export const ProductVariantSelector = ({
       onVariantChange(variants[0]);
     } else {
       const match = variants.find(
-        (v) => v.color === selectedColor && v.size === selectedSize
+        (v) => v.color?.trim().toUpperCase() === selectedColor && v.size?.trim().toUpperCase() === selectedSize
       );
       onVariantChange(match || null);
     }
@@ -63,8 +65,8 @@ export const ProductVariantSelector = ({
     setSelectedColor(color);
     onColorChangePreview?.(color);
     const newSizes = variants
-      .filter((v) => v.color === color)
-      .map((v) => v.size)
+      .filter((v) => v.color?.trim().toUpperCase() === color)
+      .map((v) => v.size?.trim().toUpperCase())
       .filter((s): s is string => !!s);
 
     if (newSizes.length === 1 && newSizes[0] === 'ÚNICA') {

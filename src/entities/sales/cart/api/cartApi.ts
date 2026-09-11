@@ -13,11 +13,20 @@ export const cartApi = createApi({
         body: cartItem,
       }),
     }),
-    checkoutCart: builder.mutation<CheckoutResponse, { sessionId: string; couponCode?: string }>({
-      query: ({ sessionId, couponCode }) => ({
+    checkoutCart: builder.mutation<CheckoutResponse, { 
+      sessionId: string; 
+      couponCode?: string;
+      shippingAddress?: Record<string, unknown>;
+      billingAddress?: Record<string, unknown>;
+    }>({
+      query: ({ sessionId, couponCode, shippingAddress, billingAddress }) => ({
         url: `/cart/checkout/${sessionId}`,
         method: 'POST',
-        body: couponCode ? { coupon_code: couponCode } : {},
+        body: { 
+          coupon_code: couponCode,
+          shippingAddress,
+          billingAddress
+        },
       }),
     }),
     previewCart: builder.mutation<PreviewCartResponse, PreviewCartPayload>({

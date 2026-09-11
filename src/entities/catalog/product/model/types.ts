@@ -61,9 +61,10 @@ export interface Product {
 }
 
 export interface CreateProductVariantPayload {
+  dbId?: number;
   sku: string;
   color: string;
-  size: string;
+  size?: string;
   purchase_price: number;
   selling_price: number;
   stock: number;
