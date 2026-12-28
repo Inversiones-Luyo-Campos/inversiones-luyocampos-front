@@ -1,5 +1,3 @@
-import React from 'react';
-
 export const GeneralSettingsSection = ({ formData, handleChange }: { formData: Record<string, string>, handleChange: (k: string, v: string) => void }) => {
   return (
     <section className="mb-12 bg-surface-container-lowest p-6 border border-outline-variant rounded">

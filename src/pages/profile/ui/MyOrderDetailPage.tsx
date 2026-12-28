@@ -75,7 +75,9 @@ export function MyOrderDetailPage() {
                   {order.items?.map((item, idx) => (
                     <div key={idx} className="flex justify-between items-start border-b border-outline-variant/10 pb-4 last:border-0 last:pb-0">
                       <div>
-                        <p className="font-semibold">{item.quantity}x Variante: {item.variantSku}</p>
+                        <p className="font-semibold">
+                          {item.quantity}x {item.productName || item.customItemName || item.variantSku || 'Artículo'}
+                        </p>
                         {item.promotionNames && item.promotionNames.length > 0 && (
                           <span className="text-[10px] font-bold text-error uppercase mt-1 bg-error/10 px-2 py-0.5 rounded-sm inline-block mb-1">
                             {item.promotionNames.join(', ')}
@@ -90,7 +92,7 @@ export function MyOrderDetailPage() {
                       </div>
                       <div className="flex flex-col items-end gap-2">
                         <span className="font-bold text-lg">S/ {(item.unitPrice * item.quantity).toFixed(2)}</span>
-                        {order.status === 'DELIVERED' && (
+                        {order.status === 'DELIVERED' && item.productId && (
                           <button 
                             onClick={() => {
                               setSelectedProductToReview(item.productId);

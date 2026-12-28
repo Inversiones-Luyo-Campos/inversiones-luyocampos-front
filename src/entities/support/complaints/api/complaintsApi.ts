@@ -38,7 +38,7 @@ export const complaintsApi = createApi({
       transformResponse: (response: { data?: Complaint }) => {
         return response?.data as Complaint;
       },
-      providesTags: (result, error, trackingCode) => [{ type: 'Complaint', id: trackingCode }],
+      providesTags: (_result, _error, trackingCode) => [{ type: 'Complaint', id: trackingCode }],
     }),
     resolveComplaint: builder.mutation<void, { trackingCode: string; adminResponse: string }>({
       query: ({ trackingCode, adminResponse }) => ({

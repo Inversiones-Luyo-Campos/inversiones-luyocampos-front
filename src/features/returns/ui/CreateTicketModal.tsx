@@ -103,7 +103,9 @@ export function CreateTicketModal({ orderId, items, isOpen, onClose, onSuccess }
           <div>
             <label className="block text-sm font-semibold mb-2">Productos a devolver (Opcional)</label>
             <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
-              {items.map(item => (
+              {items
+                .filter((item): item is OrderItem & { productId: number } => item.productId !== null)
+                .map(item => (
                 <label key={item.id} className="flex items-center gap-3 p-3 border border-outline-variant/30 rounded-lg cursor-pointer hover:bg-surface-container/30 transition-colors">
                   <input 
                     type="checkbox" 
@@ -114,7 +116,7 @@ export function CreateTicketModal({ orderId, items, isOpen, onClose, onSuccess }
                     }} 
                   />
                   <div className="flex-1 text-sm">
-                    <p className="font-semibold">{item.variantSku}</p>
+                    <p className="font-semibold">{item.productName || item.variantSku || 'Producto'}</p>
                     <p className="text-secondary text-xs">Cant: {item.quantity}</p>
                   </div>
                 </label>

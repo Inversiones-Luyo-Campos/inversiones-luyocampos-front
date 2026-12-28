@@ -8,6 +8,10 @@ export interface RecentOrder {
 
 export interface DashboardStats {
   totalRevenue: number;
+  totalPendingBalance?: number;
+  ordersWithBalanceCount?: number;
+  totalGiftLoss?: number;
+  giftItemsCount?: number;
   totalCustomers: number;
   pendingOrders: number;
   recentOrders: RecentOrder[];

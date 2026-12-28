@@ -192,9 +192,10 @@ export const CreateProductForm = ({ editProductId }: { editProductId?: string })
           
           return {
             ...variantData,
-            id: dbId, // Enviar el ID real de la base de datos para que el backend no borre la variante
+            id: dbId,
+            sku: v.sku,
             color: v.color,
-            size: v.size || null,
+            size: v.size || undefined,
             purchase_price: Number(v.purchase_price),
             selling_price: Number(v.selling_price),
             stock: Number(v.stock),

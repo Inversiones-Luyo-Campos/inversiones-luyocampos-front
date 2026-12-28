@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm, SubmitHandler } from 'react-hook-form';
+import { useForm, useWatch, type SubmitHandler } from 'react-hook-form';
 import { Header } from '../../../widgets/header/ui/Header';
 import { Footer } from '../../../widgets/footer/ui/Footer';
 import { useCreateComplaintMutation } from '../../../entities/support/complaints/api/complaintsApi';
@@ -27,14 +27,14 @@ export const ComplaintsBookPage = () => {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     reset,
     formState: { errors },
   } = useForm<ComplaintPayload>({
     defaultValues: INITIAL_STATE,
   });
 
-  const documentType = watch('documentType');
+  const documentType = useWatch({ control, name: 'documentType' });
 
   const getDocValidations = () => {
     switch (documentType) {
@@ -47,7 +47,6 @@ export const ComplaintsBookPage = () => {
   const onSubmit: SubmitHandler<ComplaintPayload> = async (data) => {
     try {
       setStatus('idle');
-      // Ensure claimedAmount is sent as a number if it exists
       const payload = {
         ...data,
         claimedAmount: data.claimedAmount ? Number(data.claimedAmount) : 0,

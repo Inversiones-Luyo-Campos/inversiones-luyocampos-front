@@ -17,8 +17,10 @@ export const settingsApi = createApi({
     getSettings: builder.query<SettingsMap, void>({
       query: () => '/settings',
       providesTags: ['Settings'],
-      transformResponse: (response: { data?: SettingsMap } | SettingsMap) => {
-        if ('data' in response && response.data && typeof response.data === 'object') return response.data;
+      transformResponse: (response: { data?: SettingsMap } | SettingsMap): SettingsMap => {
+        if ('data' in response && response.data && typeof response.data === 'object' && !('value' in response.data)) {
+          return response.data as SettingsMap;
+        }
         return (response as SettingsMap) || {};
       }
     }),

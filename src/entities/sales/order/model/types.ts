@@ -1,24 +1,45 @@
-export type OrderStatus = 'PENDING' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'RETURN_REQUESTED' | 'REFUNDED';
+export type OrderStatus =
+  | 'PENDING'
+  | 'PAID'
+  | 'SHIPPED'
+  | 'DELIVERED'
+  | 'CANCELLED'
+  | 'RETURN_REQUESTED'
+  | 'REFUNDED';
+
+export type OrderSource = 'WEB' | 'MANUAL' | 'HISTORICAL_EXCEL';
 
 export interface OrderItem {
   id: number;
   orderId: number;
-  productId: number;
-  variantSku: string;
+  productId: number | null;
+  variantSku: string | null;
   quantity: number;
   unitPrice: number;
-  originalUnitPrice?: number;
+  unitCost?: number;
+  isGift?: boolean;
+  originalUnitPrice?: number | null;
   discountAmount?: number;
-  promotionNames?: string[];
+  promotionNames?: string[] | null;
   productName?: string;
+  customItemName?: string | null;
 }
 
 export interface Order {
   id: number;
-  userId: number;
+  userId: number | null;
   status: OrderStatus;
+  source?: OrderSource;
+  customerName?: string | null;
+  customerPhone?: string | null;
   totalAmount: number;
-  shippingAddress?: string;
+  amountPaid?: number;
+  balanceDue?: number;
+  paymentMethod?: string | null;
+  notes?: string | null;
+  paymentIntentId?: string | null;
+  shippingAddress?: string | null;
+  billingAddress?: string | null;
   createdAt: string;
   updatedAt: string;
   items?: OrderItem[];
@@ -44,4 +65,39 @@ export interface GetOrdersParams {
   limit?: number;
   status?: OrderStatus;
   orderId?: string;
+  source?: OrderSource;
+  hasBalanceDue?: boolean;
+  search?: string;
+}
+
+export interface CreateManualOrderItemPayload {
+  productId?: number;
+  variantSku?: string;
+  customItemName?: string;
+  quantity: number;
+  unitPrice: number;
+  unitCost?: number;
+  isGift?: boolean;
+}
+
+export interface CreateManualOrderPayload {
+  userId?: number;
+  customerName?: string;
+  customerPhone?: string;
+  items: CreateManualOrderItemPayload[];
+  amountPaid?: number;
+  paymentMethod?: string;
+  status?: OrderStatus;
+  shippingAddress?: string;
+  notes?: string;
+  deductStock?: boolean;
+  isGiftOrder?: boolean;
+  saleDate?: string;
+}
+
+export interface RegisterManualPaymentPayload {
+  amount: number;
+  paymentMethod?: string;
+  notes?: string;
+  markAsDeliveredWhenPaid?: boolean;
 }

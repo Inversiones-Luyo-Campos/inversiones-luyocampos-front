@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   useGetNotificationsQuery, 
   useMarkAsReadMutation, 
-  useMarkAllAsReadMutation 
+  useMarkAllAsReadMutation,
+  type AdminNotification,
 } from '../../entities/admin/notifications/api/notificationsApi';
 import { useState, useRef, useEffect } from 'react';
 import { useGetProfileQuery } from '@/entities/profile/api/profileApi';
