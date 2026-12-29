@@ -61,6 +61,9 @@ export function useManualOrderForm(
   const [customItemName, setCustomItemName] = useState('');
   const [draftQty, setDraftQty] = useState('1');
   const [draftPrice, setDraftPrice] = useState('');
+  const [draftBaseUnitPrice, setDraftBaseUnitPrice] = useState<number | null>(
+    null,
+  );
   const [draftCost, setDraftCost] = useState('');
   const [draftIsGift, setDraftIsGift] = useState(false);
 
@@ -90,6 +93,29 @@ export function useManualOrderForm(
     () => selectedProduct?.variants.find((v) => v.sku === selectedSku),
     [selectedProduct, selectedSku],
   );
+
+  const draftStockWarning = useMemo(() => {
+    if (itemMode !== 'catalog' || !selectedProduct || !selectedVariant) {
+      return null;
+    }
+    const existingQtyForSku = items
+      .filter((i) => i.variantSku === selectedVariant.sku)
+      .reduce((sum, i) => sum + i.quantity, 0);
+    const parsedQty = parseInt(draftQty, 10);
+    const requestedQty = Number.isNaN(parsedQty) ? 0 : Math.max(0, parsedQty);
+    const totalRequested = existingQtyForSku + requestedQty;
+    const variantDesc = `${selectedVariant.color}${selectedVariant.size ? ` / ${selectedVariant.size}` : ''}`;
+
+    if (selectedVariant.stock <= 0) {
+      return `Alerta de stock: "${selectedProduct.name}" (${variantDesc}) no tiene stock disponible (Stock: 0).${deductStock ? ' Si intentas registrar la venta descontando stock, se mostrará un error.' : ''}`;
+    }
+
+    if (totalRequested > selectedVariant.stock) {
+      return `Alerta de stock: estás solicitando ${totalRequested} und. de "${selectedProduct.name}" (${variantDesc}), pero solo hay ${selectedVariant.stock} und. disponibles.${deductStock ? ' Si confirmas la venta descontando stock, se mostrará un error.' : ''}`;
+    }
+
+    return null;
+  }, [itemMode, selectedProduct, selectedVariant, items, draftQty, deductStock]);
 
   const totalAmount = useMemo(() => {
     if (isWholeOrderGift) return 0;
@@ -138,6 +164,7 @@ export function useManualOrderForm(
       setSelectedProductId('');
       setSelectedSku('');
       setDraftPrice('');
+      setDraftBaseUnitPrice(null);
       setDraftCost('');
       return;
     }
@@ -147,16 +174,20 @@ export function useManualOrderForm(
     if (prod && prod.variants.length > 0) {
       const preferred =
         prod.variants.find((v) => v.stock > 0) ?? prod.variants[0];
+      const baseUnit = Number(
+        preferred.discountedPrice ?? preferred.sellingPrice ?? 0,
+      );
+      const qty = Math.max(1, parseInt(draftQty, 10) || 1);
       setSelectedSku(preferred.sku);
+      setDraftBaseUnitPrice(baseUnit);
       setDraftPrice(
-        draftIsGift || isWholeOrderGift
-          ? '0'
-          : String(preferred.discountedPrice ?? preferred.sellingPrice),
+        draftIsGift || isWholeOrderGift ? '0' : (baseUnit * qty).toFixed(2),
       );
       setDraftCost(String(preferred.purchasePrice ?? 0));
     } else {
       setSelectedSku('');
       setDraftPrice('');
+      setDraftBaseUnitPrice(null);
       setDraftCost('');
     }
   };
@@ -165,12 +196,42 @@ export function useManualOrderForm(
     setSelectedSku(sku);
     const variant = selectedProduct?.variants.find((v) => v.sku === sku);
     if (variant) {
+      const baseUnit = Number(
+        variant.discountedPrice ?? variant.sellingPrice ?? 0,
+      );
+      const qty = Math.max(1, parseInt(draftQty, 10) || 1);
+      setDraftBaseUnitPrice(baseUnit);
       setDraftPrice(
-        draftIsGift || isWholeOrderGift
-          ? '0'
-          : String(variant.discountedPrice ?? variant.sellingPrice),
+        draftIsGift || isWholeOrderGift ? '0' : (baseUnit * qty).toFixed(2),
       );
       setDraftCost(String(variant.purchasePrice ?? 0));
+    }
+  };
+
+  const handleDraftQtyChange = (val: string) => {
+    setDraftQty(val);
+    const qty = parseInt(val, 10);
+    if (Number.isNaN(qty) || qty <= 0 || draftIsGift || isWholeOrderGift) {
+      return;
+    }
+    if (itemMode === 'catalog' && selectedVariant) {
+      const baseUnit =
+        draftBaseUnitPrice ??
+        Number(
+          selectedVariant.discountedPrice ?? selectedVariant.sellingPrice ?? 0,
+        );
+      setDraftPrice((baseUnit * qty).toFixed(2));
+    } else if (itemMode === 'custom' && draftBaseUnitPrice !== null) {
+      setDraftPrice((draftBaseUnitPrice * qty).toFixed(2));
+    }
+  };
+
+  const handleDraftPriceChange = (val: string) => {
+    setDraftPrice(val);
+    const parsed = parseFloat(val);
+    const qty = Math.max(1, parseInt(draftQty, 10) || 1);
+    if (itemMode === 'custom' && !Number.isNaN(parsed) && parsed >= 0) {
+      setDraftBaseUnitPrice(parsed / qty);
     }
   };
 
@@ -179,9 +240,12 @@ export function useManualOrderForm(
     if (checked) {
       setDraftPrice('0');
     } else if (selectedVariant) {
-      setDraftPrice(
-        String(selectedVariant.discountedPrice ?? selectedVariant.sellingPrice),
+      const baseUnit = Number(
+        selectedVariant.discountedPrice ?? selectedVariant.sellingPrice ?? 0,
       );
+      const qty = Math.max(1, parseInt(draftQty, 10) || 1);
+      setDraftBaseUnitPrice(baseUnit);
+      setDraftPrice((baseUnit * qty).toFixed(2));
     }
   };
 
@@ -189,32 +253,23 @@ export function useManualOrderForm(
     setErrorMsg(null);
     const qty = parseInt(draftQty, 10);
     const isGiftItem = draftIsGift || isWholeOrderGift;
-    const price = isGiftItem ? 0 : parseFloat(draftPrice);
+    const totalLinePrice = isGiftItem ? 0 : parseFloat(draftPrice);
     const cost = draftCost.trim() ? parseFloat(draftCost) : 0;
 
     if (isNaN(qty) || qty <= 0) {
       setErrorMsg('La cantidad debe ser mayor a 0.');
       return;
     }
-    if (isNaN(price) || price < 0) {
-      setErrorMsg('Ingresa un precio unitario válido (>= 0).');
+    if (isNaN(totalLinePrice) || totalLinePrice < 0) {
+      setErrorMsg('Ingresa un precio de venta válido (>= 0).');
       return;
     }
+
+    const computedUnitPrice = Math.round((totalLinePrice / qty) * 100) / 100;
 
     if (itemMode === 'catalog') {
       if (!selectedProduct || !selectedVariant) {
         setErrorMsg('Selecciona un producto y su variante (color/talla).');
-        return;
-      }
-
-      const existingQtyForSku = items
-        .filter((i) => i.variantSku === selectedVariant.sku)
-        .reduce((s, i) => s + i.quantity, 0);
-
-      if (deductStock && existingQtyForSku + qty > selectedVariant.stock) {
-        setErrorMsg(
-          `Stock insuficiente para ${selectedProduct.name} (${selectedVariant.color} / ${selectedVariant.size || 'STD'}). Disponible: ${selectedVariant.stock}.`,
-        );
         return;
       }
 
@@ -229,7 +284,7 @@ export function useManualOrderForm(
           variantLabel: `${selectedVariant.color}${selectedVariant.size ? ` / ${selectedVariant.size}` : ''}`,
           availableStock: selectedVariant.stock,
           quantity: qty,
-          unitPrice: Math.round(price * 100) / 100,
+          unitPrice: computedUnitPrice,
           unitCost:
             Math.round((Number(selectedVariant.purchasePrice) || 0) * 100) /
             100,
@@ -238,6 +293,11 @@ export function useManualOrderForm(
       ]);
       setDraftQty('1');
       setDraftIsGift(false);
+      const baseUnit = Number(
+        selectedVariant.discountedPrice ?? selectedVariant.sellingPrice ?? 0,
+      );
+      setDraftBaseUnitPrice(baseUnit);
+      setDraftPrice(isWholeOrderGift ? '0' : baseUnit.toFixed(2));
     } else {
       if (!customItemName.trim()) {
         setErrorMsg('Escribe la descripción del producto o concepto libre.');
@@ -250,7 +310,7 @@ export function useManualOrderForm(
           mode: 'custom',
           productName: customItemName.trim(),
           quantity: qty,
-          unitPrice: Math.round(price * 100) / 100,
+          unitPrice: computedUnitPrice,
           unitCost: !isNaN(cost) && cost >= 0 ? Math.round(cost * 100) / 100 : 0,
           isGift: isGiftItem,
         },
@@ -258,6 +318,7 @@ export function useManualOrderForm(
       setCustomItemName('');
       setDraftQty('1');
       setDraftPrice('');
+      setDraftBaseUnitPrice(null);
       setDraftCost('');
       setDraftIsGift(false);
     }
@@ -272,6 +333,35 @@ export function useManualOrderForm(
     if (items.length === 0) {
       setErrorMsg('Agrega al menos un artículo a la venta antes de guardar.');
       return;
+    }
+
+    if (deductStock) {
+      const qtyBySku = new Map<
+        string,
+        { totalQty: number; availableStock: number; label: string }
+      >();
+      for (const item of items) {
+        if (
+          item.mode === 'catalog' &&
+          item.variantSku &&
+          item.availableStock !== undefined
+        ) {
+          const prev = qtyBySku.get(item.variantSku);
+          qtyBySku.set(item.variantSku, {
+            totalQty: (prev?.totalQty ?? 0) + item.quantity,
+            availableStock: item.availableStock,
+            label: `${item.productName}${item.variantLabel ? ` (${item.variantLabel})` : ''}`,
+          });
+        }
+      }
+      for (const [, info] of qtyBySku) {
+        if (info.totalQty > info.availableStock) {
+          setErrorMsg(
+            `No se puede registrar la venta: stock insuficiente para ${info.label}. Solicitado: ${info.totalQty}, Disponible: ${info.availableStock}.`,
+          );
+          return;
+        }
+      }
     }
 
     if (!isWholeOrderGift && isPartialPayment) {
@@ -363,9 +453,11 @@ export function useManualOrderForm(
     customItemName,
     setCustomItemName,
     draftQty,
-    setDraftQty,
+    setDraftQty: handleDraftQtyChange,
     draftPrice,
-    setDraftPrice,
+    setDraftPrice: handleDraftPriceChange,
+    draftBaseUnitPrice,
+    draftStockWarning,
     draftCost,
     setDraftCost,
     draftIsGift,

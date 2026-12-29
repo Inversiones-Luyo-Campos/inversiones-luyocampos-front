@@ -87,6 +87,8 @@ export const CreateManualOrderModal = ({
             onDraftQtyChange={form.setDraftQty}
             draftPrice={form.draftPrice}
             onDraftPriceChange={form.setDraftPrice}
+            draftBaseUnitPrice={form.draftBaseUnitPrice}
+            draftStockWarning={form.draftStockWarning}
             draftCost={form.draftCost}
             onDraftCostChange={form.setDraftCost}
             draftIsGift={form.draftIsGift}
@@ -100,6 +102,7 @@ export const CreateManualOrderModal = ({
           <ManualOrderItemsList
             items={form.items}
             isWholeOrderGift={form.isWholeOrderGift}
+            deductStock={form.deductStock}
             onRemoveItem={form.handleRemoveItem}
           />
 

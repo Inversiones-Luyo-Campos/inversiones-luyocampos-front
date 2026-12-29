@@ -11,6 +11,7 @@ import {
 } from './components/OrderBadges';
 import { resolveOrderCustomerName } from '../lib/orderHelpers';
 import { OrdersFilterBar } from './components/OrdersFilterBar';
+import { Pagination } from '../../../shared/ui/Pagination';
 
 export const OrdersTable = () => {
   const [page, setPage] = useState(1);
@@ -19,6 +20,8 @@ export const OrdersTable = () => {
   const [onlyBalanceDue, setOnlyBalanceDue] = useState(false);
   const [orderIdSearch, setOrderIdSearch] = useState('');
   const [customerSearch, setCustomerSearch] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   const { data, isLoading, isError } = useGetOrdersQuery({
     page,
@@ -28,6 +31,8 @@ export const OrdersTable = () => {
     ...(onlyBalanceDue ? { hasBalanceDue: true } : {}),
     ...(orderIdSearch ? { orderId: orderIdSearch } : {}),
     ...(customerSearch.trim() ? { search: customerSearch.trim() } : {}),
+    ...(startDate ? { startDate } : {}),
+    ...(endDate ? { endDate } : {}),
   });
 
   const orders = data?.items || [];
@@ -80,6 +85,16 @@ export const OrdersTable = () => {
         orderIdSearch={orderIdSearch}
         onOrderIdSearchChange={(val) => {
           setOrderIdSearch(val);
+          setPage(1);
+        }}
+        startDate={startDate}
+        onStartDateChange={(val) => {
+          setStartDate(val);
+          setPage(1);
+        }}
+        endDate={endDate}
+        onEndDateChange={(val) => {
+          setEndDate(val);
           setPage(1);
         }}
       />
@@ -192,29 +207,14 @@ export const OrdersTable = () => {
         </table>
       </div>
 
-      {meta && meta.totalPages > 1 && (
-        <div className="flex items-center justify-between p-4 border-t border-outline-variant/50 bg-surface-container-lowest">
-          <div className="text-[10px] font-headline font-bold text-secondary tracking-widest uppercase">
-            PÁGINA {meta.currentPage} DE {meta.totalPages} ({meta.totalItems}{' '}
-            TOTAL)
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => page > 1 && setPage(page - 1)}
-              disabled={page === 1}
-              className="px-4 py-2 border border-outline-variant text-[10px] font-headline font-bold tracking-widest uppercase disabled:opacity-50 hover:bg-surface-container transition-colors"
-            >
-              ANTERIOR
-            </button>
-            <button
-              onClick={() => page < meta.totalPages && setPage(page + 1)}
-              disabled={page >= meta.totalPages}
-              className="px-4 py-2 border border-outline-variant text-[10px] font-headline font-bold tracking-widest uppercase disabled:opacity-50 hover:bg-surface-container transition-colors"
-            >
-              SIGUIENTE
-            </button>
-          </div>
-        </div>
+      {meta && (
+        <Pagination
+          currentPage={meta.currentPage}
+          totalPages={meta.totalPages}
+          totalItems={meta.totalItems}
+          onPageChange={setPage}
+          itemLabel="PEDIDOS"
+        />
       )}
     </div>
   );

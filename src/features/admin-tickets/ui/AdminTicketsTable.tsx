@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Ticket, PaginatedResult } from '../../../entities/ticket/model/types';
 import { TICKET_STATUS_MAPPER } from '../../../entities/ticket/model/constants';
+import { Pagination } from '../../../shared/ui/Pagination';
 
 interface AdminTicketsTableProps {
   data: PaginatedResult<Ticket> | undefined;
@@ -78,24 +79,14 @@ export function AdminTicketsTable({ data, isLoading, page, setPage, onViewDetail
         </table>
       </div>
 
-      {data && data.totalPages > 1 && (
-        <div className="p-4 border-t border-outline-variant/30 flex justify-between items-center text-sm">
-          <button 
-            disabled={page === 1} 
-            onClick={() => setPage(page - 1)}
-            className="px-3 py-1 border border-outline-variant/30 rounded disabled:opacity-50"
-          >
-            Anterior
-          </button>
-          <span className="text-secondary">Página {page} de {data.totalPages}</span>
-          <button 
-            disabled={page === data.totalPages} 
-            onClick={() => setPage(page + 1)}
-            className="px-3 py-1 border border-outline-variant/30 rounded disabled:opacity-50"
-          >
-            Siguiente
-          </button>
-        </div>
+      {data && (
+        <Pagination
+          currentPage={page}
+          totalPages={data.totalPages}
+          totalItems={data.total}
+          onPageChange={setPage}
+          itemLabel="TICKETS"
+        />
       )}
     </>
   );

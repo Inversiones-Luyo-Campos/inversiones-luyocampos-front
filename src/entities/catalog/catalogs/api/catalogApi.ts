@@ -42,7 +42,44 @@ export const catalogApi = createApi({
         }));
       },
     }),
+    createCatalog: builder.mutation<
+      unknown,
+      { name: string; slug: string; description?: string }
+    >({
+      query: (body) => ({
+        url: '/admin/catalogs',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Catalog'],
+    }),
+    updateCatalog: builder.mutation<
+      unknown,
+      {
+        id: number;
+        data: { name: string; slug: string; description?: string; isActive?: boolean };
+      }
+    >({
+      query: ({ id, data }) => ({
+        url: `/admin/catalogs/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['Catalog'],
+    }),
+    deleteCatalog: builder.mutation<unknown, number>({
+      query: (id) => ({
+        url: `/admin/catalogs/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Catalog'],
+    }),
   }),
 });
 
-export const { useGetCatalogsQuery } = catalogApi;
+export const {
+  useGetCatalogsQuery,
+  useCreateCatalogMutation,
+  useUpdateCatalogMutation,
+  useDeleteCatalogMutation,
+} = catalogApi;

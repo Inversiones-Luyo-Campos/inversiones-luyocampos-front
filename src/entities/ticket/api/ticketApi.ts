@@ -73,6 +73,24 @@ export const ticketApi = createApi({
       invalidatesTags: ['Ticket', 'Order'],
     }),
 
+    createManualReturn: builder.mutation<
+      unknown,
+      {
+        orderId: number;
+        reason: string;
+        preferredSolution: 'CAMBIO' | 'REEMBOLSO';
+        restoreStock?: boolean;
+        returnedItemIds?: number[];
+      }
+    >({
+      query: (body) => ({
+        url: '/admin/tickets/manual',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Ticket', 'Order'],
+    }),
+
     getAdminTicketMessages: builder.query<TicketMessage[], number>({
       query: (id) => `/admin/tickets/${id}/messages`,
       providesTags: (_result, _error, id) => [{ type: 'TicketMessage', id }],
@@ -126,6 +144,7 @@ export const {
   useGetMyTicketsQuery,
   useGetAllAdminTicketsQuery,
   useUpdateTicketStatusMutation,
+  useCreateManualReturnMutation,
   useGetAdminTicketMessagesQuery,
   useSendAdminTicketMessageMutation,
   useGetMyTicketMessagesQuery,

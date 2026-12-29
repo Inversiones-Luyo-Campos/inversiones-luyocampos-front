@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import { useGetCustomersQuery } from '../../../entities/sales/customer/api/customerApi';
+import { Pagination } from '../../../shared/ui/Pagination';
 
 export const CustomersTable = () => {
   const [page, setPage] = useState(1);
-  const { data, isLoading, isError } = useGetCustomersQuery({ page, limit: 12 });
+  const [search, setSearch] = useState('');
+  const { data, isLoading, isError } = useGetCustomersQuery({
+    page,
+    limit: 12,
+    ...(search.trim() ? { search: search.trim() } : {}),
+  });
 
   const customers = data?.items || [];
   const meta = data
@@ -13,14 +19,6 @@ export const CustomersTable = () => {
         totalItems: data.total || 0,
       }
     : null;
-
-  const handleNextPage = () => {
-    if (meta && page < meta.totalPages) setPage(page + 1);
-  };
-
-  const handlePrevPage = () => {
-    if (page > 1) setPage(page - 1);
-  };
 
   if (isLoading) {
     return (
@@ -39,6 +37,29 @@ export const CustomersTable = () => {
 
   return (
     <div className="bg-white shadow-sm border border-outline-variant">
+      <div className="p-4 border-b border-outline-variant/50 bg-surface-container-lowest flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div className="relative w-full sm:w-96">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[18px]">
+            search
+          </span>
+          <input
+            type="text"
+            placeholder="Buscar por nombre, correo o teléfono..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            className="w-full pl-9 pr-4 py-2 border border-outline-variant bg-white text-xs outline-none focus:border-black"
+          />
+        </div>
+        {meta && (
+          <div className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary">
+            {meta.totalItems} CLIENTES ENCONTRADOS
+          </div>
+        )}
+      </div>
+
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="bg-surface-container-lowest text-[10px] font-headline font-bold uppercase tracking-widest text-secondary border-b border-outline-variant/50">
@@ -124,29 +145,14 @@ export const CustomersTable = () => {
         </table>
       </div>
 
-      {meta && meta.totalPages > 1 && (
-        <div className="flex items-center justify-between p-4 border-t border-outline-variant/50 bg-surface-container-lowest">
-          <div className="text-[10px] font-headline font-bold text-secondary tracking-widest uppercase">
-            PÁGINA {meta.currentPage || page} DE {meta.totalPages} (
-            {meta.totalItems} TOTAL)
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={handlePrevPage}
-              disabled={page === 1}
-              className="px-4 py-2 border border-outline-variant text-[10px] font-headline font-bold tracking-widest uppercase disabled:opacity-50 hover:bg-surface-container transition-colors"
-            >
-              ANTERIOR
-            </button>
-            <button
-              onClick={handleNextPage}
-              disabled={page >= meta.totalPages}
-              className="px-4 py-2 border border-outline-variant text-[10px] font-headline font-bold tracking-widest uppercase disabled:opacity-50 hover:bg-surface-container transition-colors"
-            >
-              SIGUIENTE
-            </button>
-          </div>
-        </div>
+      {meta && (
+        <Pagination
+          currentPage={meta.currentPage || page}
+          totalPages={meta.totalPages}
+          totalItems={meta.totalItems}
+          onPageChange={setPage}
+          itemLabel="CLIENTES"
+        />
       )}
     </div>
   );

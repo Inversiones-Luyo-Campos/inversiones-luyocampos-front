@@ -18,6 +18,8 @@ interface ManualOrderItemBuilderProps {
   onDraftQtyChange: (val: string) => void;
   draftPrice: string;
   onDraftPriceChange: (val: string) => void;
+  draftBaseUnitPrice: number | null;
+  draftStockWarning: string | null;
   draftCost: string;
   onDraftCostChange: (val: string) => void;
   draftIsGift: boolean;
@@ -46,6 +48,8 @@ export const ManualOrderItemBuilder = ({
   onDraftQtyChange,
   draftPrice,
   onDraftPriceChange,
+  draftBaseUnitPrice,
+  draftStockWarning,
   draftCost,
   onDraftCostChange,
   draftIsGift,
@@ -158,7 +162,7 @@ export const ManualOrderItemBuilder = ({
             </div>
             <div>
               <label className="block text-[10px] font-headline font-bold uppercase tracking-widest text-secondary mb-1">
-                P. VENTA (S/)
+                P. VENTA TOTAL (S/)
               </label>
               <input
                 type="number"
@@ -172,6 +176,26 @@ export const ManualOrderItemBuilder = ({
               />
             </div>
           </div>
+
+          {!isGiftActive &&
+            draftBaseUnitPrice !== null &&
+            parseInt(draftQty, 10) > 1 && (
+              <p className="text-[11px] text-secondary font-medium text-right">
+                Propuesto: S/ {draftBaseUnitPrice.toFixed(2)} c/u ×{' '}
+                {parseInt(draftQty, 10)} = S/{' '}
+                {(draftBaseUnitPrice * parseInt(draftQty, 10)).toFixed(2)}{' '}
+                (editable)
+              </p>
+            )}
+
+          {draftStockWarning && (
+            <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 px-3 py-2.5 text-xs flex items-start gap-2">
+              <span className="material-symbols-outlined text-amber-600 text-base shrink-0">
+                warning
+              </span>
+              <span className="font-medium">{draftStockWarning}</span>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
@@ -215,7 +239,7 @@ export const ManualOrderItemBuilder = ({
           </div>
           <div>
             <label className="block text-[10px] font-headline font-bold uppercase tracking-widest text-secondary mb-1">
-              P. VENTA (S/)
+              P. VENTA TOTAL (S/)
             </label>
             <input
               type="number"

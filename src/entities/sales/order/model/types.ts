@@ -68,6 +68,8 @@ export interface GetOrdersParams {
   source?: OrderSource;
   hasBalanceDue?: boolean;
   search?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface CreateManualOrderItemPayload {
@@ -100,4 +102,15 @@ export interface RegisterManualPaymentPayload {
   paymentMethod?: string;
   notes?: string;
   markAsDeliveredWhenPaid?: boolean;
+}
+
+export interface UpdateManualOrderPayload {
+  customerName?: string | null;
+  customerPhone?: string | null;
+  totalAmount?: number;
+  amountPaid?: number;
+  paymentMethod?: string | null;
+  shippingAddress?: string | null;
+  notes?: string | null;
+  status?: OrderStatus;
 }

@@ -26,12 +26,21 @@ export const reportsApi = createApi({
         return Array.isArray(res.data) ? res.data : [];
       },
     }),
-    exportSalesReport: builder.mutation<Blob, void>({
-      query: () => ({
-        url: '/admin/reports/sales/export',
-        method: 'GET',
-        responseHandler: (response) => response.blob(),
-      }),
+    exportSalesReport: builder.mutation<Blob, GetSalesReportParams | void>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params?.startDate) queryParams.append('startDate', params.startDate);
+        if (params?.endDate) queryParams.append('endDate', params.endDate);
+        if (params?.groupBy) queryParams.append('groupBy', params.groupBy);
+        const qs = queryParams.toString();
+        return {
+          url: qs
+            ? `/admin/reports/sales/export?${qs}`
+            : '/admin/reports/sales/export',
+          method: 'GET',
+          responseHandler: (response) => response.blob(),
+        };
+      },
     }),
   }),
 });

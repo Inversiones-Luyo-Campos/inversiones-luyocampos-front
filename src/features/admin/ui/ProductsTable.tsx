@@ -1,12 +1,34 @@
 import { useState } from 'react';
-import { useGetProductsQuery, useDeleteProductMutation } from '../../../entities/catalog/product/api/productApi';
+import {
+  useGetProductsPaginatedQuery,
+  useDeleteProductMutation,
+} from '../../../entities/catalog/product/api/productApi';
 import type { Product } from '../../../entities/catalog/product/model/types';
 import { useGetCategoriesQuery } from '../../../entities/catalog/category/api/categoryApi';
 import { StockAdjustmentModal } from '../../admin-inventory/ui/StockAdjustmentModal';
+import { Pagination } from '../../../shared/ui/Pagination';
 import { Link } from 'react-router-dom';
 
+const PRODUCTS_PER_PAGE = 12;
+
 export const ProductsTable = () => {
-  const { data: products = [], isLoading, isError } = useGetProductsQuery();
+  const [page, setPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | 'ALL'>(
+    'ALL',
+  );
+
+  const { data, isLoading, isError } = useGetProductsPaginatedQuery({
+    page,
+    limit: PRODUCTS_PER_PAGE,
+    ...(searchTerm.trim() ? { name: searchTerm.trim() } : {}),
+    ...(selectedCategoryId !== 'ALL' ? { categoryId: selectedCategoryId } : {}),
+  });
+
+  const products = data?.products || [];
+  const totalItems = Number(data?.meta?.total ?? products.length);
+  const totalPages = Math.max(1, Math.ceil(totalItems / PRODUCTS_PER_PAGE));
+
   const { data: categories } = useGetCategoriesQuery();
   const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
   
@@ -15,18 +37,7 @@ export const ProductsTable = () => {
   const [productToAdjust, setProductToAdjust] = useState<Product | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | 'ALL'>('ALL');
-
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch = searchTerm === '' || 
-      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.code.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesCategory = selectedCategoryId === 'ALL' || product.categoryId === selectedCategoryId;
-
-    return matchesSearch && matchesCategory;
-  });
+  const filteredProducts = products;
 
   const handleDeleteClick = (id: number) => {
     setProductToDelete(id);
@@ -67,14 +78,20 @@ export const ProductsTable = () => {
             type="text" 
             placeholder="Buscar por nombre o código..." 
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1);
+            }}
             className="w-full pl-10 pr-4 py-2 border border-outline-variant bg-white text-xs font-headline uppercase tracking-wide focus:outline-none focus:border-primary transition-colors"
           />
         </div>
         <div className="w-full md:w-64">
           <select 
             value={selectedCategoryId}
-            onChange={(e) => setSelectedCategoryId(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}
+            onChange={(e) => {
+              setSelectedCategoryId(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value));
+              setPage(1);
+            }}
             className="w-full px-4 py-2 border border-outline-variant bg-white text-xs font-headline uppercase tracking-wide focus:outline-none focus:border-primary transition-colors cursor-pointer"
           >
             <option value="ALL">TODAS LAS CATEGORÍAS</option>
@@ -156,6 +173,14 @@ export const ProductsTable = () => {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        currentPage={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        onPageChange={setPage}
+        itemLabel="PRODUCTOS"
+      />
 
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">

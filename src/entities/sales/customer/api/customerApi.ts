@@ -20,6 +20,9 @@ export const customerApi = createApi({
         const queryParams = new URLSearchParams();
         if (params.page) queryParams.append('page', params.page.toString());
         if (params.limit) queryParams.append('limit', params.limit.toString());
+        if (params.search && params.search.trim()) {
+          queryParams.append('search', params.search.trim());
+        }
         return `/admin/customers?${queryParams.toString()}`;
       },
       providesTags: ['Customer'],

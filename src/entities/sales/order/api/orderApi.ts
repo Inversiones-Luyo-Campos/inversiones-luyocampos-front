@@ -7,6 +7,7 @@ import type {
   OrderStatus,
   CreateManualOrderPayload,
   RegisterManualPaymentPayload,
+  UpdateManualOrderPayload,
 } from '../model/types';
 
 interface OrderResponseWrapper<T> {
@@ -34,6 +35,12 @@ export const orderApi = createApi({
         }
         if (params.search && params.search.trim()) {
           queryParams.append('search', params.search.trim());
+        }
+        if (params.startDate) {
+          queryParams.append('startDate', params.startDate);
+        }
+        if (params.endDate) {
+          queryParams.append('endDate', params.endDate);
         }
 
         return `/admin/orders?${queryParams.toString()}`;
@@ -121,6 +128,24 @@ export const orderApi = createApi({
         return res.data;
       },
     }),
+    updateManualOrder: builder.mutation<
+      Order,
+      { id: number; payload: UpdateManualOrderPayload }
+    >({
+      query: ({ id, payload }) => ({
+        url: `/admin/orders/${id}/manual`,
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: (_res, _err, { id }) => ['Order', { type: 'Order', id }],
+      transformResponse: (response: unknown) => {
+        const res = response as OrderResponseWrapper<Order>;
+        if (res.data && typeof res.data === 'object' && 'data' in res.data) {
+          return (res.data as unknown as Record<string, unknown>).data as Order;
+        }
+        return res.data;
+      },
+    }),
     updateOrderStatus: builder.mutation<
       unknown,
       { id: number; status: OrderStatus }
@@ -149,6 +174,7 @@ export const {
   useGetCustomerOrderByIdQuery,
   useCreateManualOrderMutation,
   useRegisterManualPaymentMutation,
+  useUpdateManualOrderMutation,
   useUpdateOrderStatusMutation,
   useRefundOrderMutation,
 } = orderApi;

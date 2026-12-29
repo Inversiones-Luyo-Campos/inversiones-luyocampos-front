@@ -3,14 +3,29 @@ import { AdminLayout } from '../../../shared/ui/AdminLayout';
 import { SalesChart } from '../../../features/admin-analytics/ui/SalesChart';
 import { useExportSalesReportMutation } from '../../../entities/analytics/reports/api/reportsApi';
 
+const getDefaultDateRange = () => {
+  const now = new Date();
+  const start = `${now.getFullYear()}-01-01`;
+  const end = now.toISOString().split('T')[0];
+  return { start, end };
+};
+
 export const AdminReportsPage = () => {
+  const defaults = getDefaultDateRange();
+  const [groupBy, setGroupBy] = useState<'day' | 'month'>('month');
+  const [startDate, setStartDate] = useState(defaults.start);
+  const [endDate, setEndDate] = useState(defaults.end);
   const [exportError, setExportError] = useState('');
   const [exportSalesReport, { isLoading: isExporting }] = useExportSalesReportMutation();
 
   const handleExportExcel = async () => {
     setExportError('');
     try {
-      const blob = await exportSalesReport().unwrap();
+      const blob = await exportSalesReport({
+        groupBy,
+        ...(startDate ? { startDate } : {}),
+        ...(endDate ? { endDate } : {}),
+      }).unwrap();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -54,12 +69,19 @@ export const AdminReportsPage = () => {
             <span className="material-symbols-outlined text-primary text-2xl">info</span>
             <div>
               <p className="font-headline font-bold text-sm tracking-widest uppercase">CONSOLIDADO DE VENTAS</p>
-              <p className="text-xs text-secondary mt-1">Los ingresos incluyen únicamente pedidos marcados como Pagados, Enviados o Entregados.</p>
+              <p className="text-xs text-secondary mt-1">Los ingresos incluyen únicamente pedidos activos (excluyendo cancelados y reembolsados).</p>
             </div>
           </div>
         </div>
 
-        <SalesChart />
+        <SalesChart
+          groupBy={groupBy}
+          onGroupByChange={setGroupBy}
+          startDate={startDate}
+          endDate={endDate}
+          onStartDateChange={setStartDate}
+          onEndDateChange={setEndDate}
+        />
       </div>
     </AdminLayout>
   );

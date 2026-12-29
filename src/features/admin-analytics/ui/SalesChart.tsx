@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useGetSalesReportQuery } from '../../../entities/analytics/reports/api/reportsApi';
 import { Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Line, ComposedChart } from 'recharts';
 
@@ -21,11 +20,53 @@ const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   return null;
 };
 
-export const SalesChart = () => {
-  const [groupBy, setGroupBy] = useState<'day' | 'month'>('day');
-  
+interface SalesChartProps {
+  groupBy: 'day' | 'month';
+  onGroupByChange: (val: 'day' | 'month') => void;
+  startDate: string;
+  endDate: string;
+  onStartDateChange: (val: string) => void;
+  onEndDateChange: (val: string) => void;
+}
 
-  const { data, isLoading, isError } = useGetSalesReportQuery({ groupBy });
+const toIsoDate = (date: Date) => date.toISOString().split('T')[0];
+
+export const SalesChart = ({
+  groupBy,
+  onGroupByChange,
+  startDate,
+  endDate,
+  onStartDateChange,
+  onEndDateChange,
+}: SalesChartProps) => {
+  const { data, isLoading, isError } = useGetSalesReportQuery({
+    groupBy,
+    ...(startDate ? { startDate } : {}),
+    ...(endDate ? { endDate } : {}),
+  });
+
+  const applyPreset = (preset: '30d' | 'thisYear' | 'lastYear' | 'all') => {
+    const now = new Date();
+    if (preset === '30d') {
+      const start = new Date();
+      start.setDate(now.getDate() - 30);
+      onStartDateChange(toIsoDate(start));
+      onEndDateChange(toIsoDate(now));
+      onGroupByChange('day');
+    } else if (preset === 'thisYear') {
+      onStartDateChange(`${now.getFullYear()}-01-01`);
+      onEndDateChange(toIsoDate(now));
+      onGroupByChange('month');
+    } else if (preset === 'lastYear') {
+      const lastYear = now.getFullYear() - 1;
+      onStartDateChange(`${lastYear}-01-01`);
+      onEndDateChange(`${lastYear}-12-31`);
+      onGroupByChange('month');
+    } else {
+      onStartDateChange('');
+      onEndDateChange('');
+    }
+  };
 
   if (isLoading) return <div className="p-8 font-headline font-bold uppercase tracking-widest text-center mt-20">Cargando datos de analítica...</div>;
   if (isError) return <div className="p-8 text-error font-headline font-bold uppercase tracking-widest text-center mt-20">Error al cargar reportes.</div>;
@@ -33,13 +74,13 @@ export const SalesChart = () => {
   const chartData = (Array.isArray(data) ? data : []).map(item => {
     let formattedDate = item.date;
     try {
-      const d = new Date(item.date);
-      // Backend nos puede enviar la fecha iso.
+      const iso = item.date.length === 7 ? `${item.date}-01` : item.date;
+      const d = new Date(iso);
       if (!isNaN(d.getTime())) {
         if (groupBy === 'day') {
-          formattedDate = d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+          formattedDate = d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC' });
         } else {
-          formattedDate = d.toLocaleDateString('es-PE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+          formattedDate = d.toLocaleDateString('es-PE', { month: 'short', year: 'numeric', timeZone: 'UTC' });
         }
       }
     } catch {}
@@ -52,32 +93,94 @@ export const SalesChart = () => {
 
   return (
     <div className="bg-white border border-outline-variant shadow-sm">
-      <div className="p-6 border-b border-outline-variant/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h3 className="font-headline font-bold text-sm tracking-widest uppercase flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px]">bar_chart</span>
-          TENDENCIA DE VENTAS
-        </h3>
-        
-        <div className="flex gap-2">
-          <button 
-            onClick={() => setGroupBy('day')}
-            className={`px-4 py-2 text-[10px] font-headline font-bold tracking-widest uppercase transition-colors border ${groupBy === 'day' ? 'bg-black text-white border-black' : 'bg-surface-container-lowest text-secondary border-outline hover:bg-surface-container'}`}
-          >
-            POR DÍA
-          </button>
-          <button 
-            onClick={() => setGroupBy('month')}
-            className={`px-4 py-2 text-[10px] font-headline font-bold tracking-widest uppercase transition-colors border ${groupBy === 'month' ? 'bg-black text-white border-black' : 'bg-surface-container-lowest text-secondary border-outline hover:bg-surface-container'}`}
-          >
-            POR MES
-          </button>
+      <div className="p-6 border-b border-outline-variant/50 flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <h3 className="font-headline font-bold text-sm tracking-widest uppercase flex items-center gap-2">
+            <span className="material-symbols-outlined text-[18px]">bar_chart</span>
+            TENDENCIA DE VENTAS
+          </h3>
+          
+          <div className="flex gap-2">
+            <button 
+              type="button"
+              onClick={() => onGroupByChange('day')}
+              className={`px-4 py-2 text-[10px] font-headline font-bold tracking-widest uppercase transition-colors border ${groupBy === 'day' ? 'bg-black text-white border-black' : 'bg-surface-container-lowest text-secondary border-outline hover:bg-surface-container'}`}
+            >
+              POR DÍA
+            </button>
+            <button 
+              type="button"
+              onClick={() => onGroupByChange('month')}
+              className={`px-4 py-2 text-[10px] font-headline font-bold tracking-widest uppercase transition-colors border ${groupBy === 'month' ? 'bg-black text-white border-black' : 'bg-surface-container-lowest text-secondary border-outline hover:bg-surface-container'}`}
+            >
+              POR MES
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-outline-variant/30">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary">
+                DESDE:
+              </label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => onStartDateChange(e.target.value)}
+                className="border border-outline-variant bg-white text-xs px-3 py-1.5 outline-none focus:border-black"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-secondary">
+                HASTA:
+              </label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => onEndDateChange(e.target.value)}
+                className="border border-outline-variant bg-white text-xs px-3 py-1.5 outline-none focus:border-black"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => applyPreset('30d')}
+              className="px-3 py-1.5 border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-[10px] font-headline font-bold uppercase tracking-widest"
+            >
+              ÚLTIMOS 30 DÍAS
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('thisYear')}
+              className="px-3 py-1.5 border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-[10px] font-headline font-bold uppercase tracking-widest"
+            >
+              ESTE AÑO
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('lastYear')}
+              className="px-3 py-1.5 border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-[10px] font-headline font-bold uppercase tracking-widest"
+            >
+              AÑO PASADO
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('all')}
+              className="px-3 py-1.5 border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-[10px] font-headline font-bold uppercase tracking-widest"
+            >
+              TODO EL HISTORIAL
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="p-6" style={{ height: '400px' }}>
         {chartData.length === 0 ? (
           <div className="h-full flex items-center justify-center font-headline uppercase tracking-widest text-secondary text-sm">
-            No hay datos de ventas disponibles para el periodo actual.
+            No hay datos de ventas disponibles para el periodo seleccionado.
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">

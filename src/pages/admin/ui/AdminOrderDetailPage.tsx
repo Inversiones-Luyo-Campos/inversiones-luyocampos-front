@@ -18,6 +18,7 @@ import {
 } from '../../../entities/sales/order/model/constants';
 import { OrderStatusBadge } from '../../../features/admin-orders/ui/components/OrderBadges';
 import { RegisterPaymentModal } from '../../../features/admin-orders/ui/components/RegisterPaymentModal';
+import { EditManualOrderModal } from '../../../features/admin-orders/ui/components/EditManualOrderModal';
 import { ConfirmStripeRefundModal } from '../../../features/admin-orders/ui/components/ConfirmStripeRefundModal';
 import { OrderCustomerInfoPanel } from '../../../features/admin-orders/ui/components/OrderCustomerInfoPanel';
 import { OrderItemsFinancialCard } from '../../../features/admin-orders/ui/components/OrderItemsFinancialCard';
@@ -29,6 +30,7 @@ export const AdminOrderDetailPage = () => {
 
   const [isRefundModalOpen, setIsRefundModalOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<{
     text: string;
     type: 'success' | 'error';
@@ -75,6 +77,8 @@ export const AdminOrderDetailPage = () => {
       : Math.max(0, totalAmount - balanceDue);
 
   const source: OrderSource = order.source || 'WEB';
+  const isManualOrHistorical =
+    source === 'MANUAL' || source === 'HISTORICAL_EXCEL';
   const isStripeOrder =
     source === 'WEB' &&
     Boolean(order.paymentIntentId) &&
@@ -163,6 +167,17 @@ export const AdminOrderDetailPage = () => {
         </div>
 
         <div className="bg-white p-4 border border-outline-variant shadow-sm flex flex-col md:flex-row items-start md:items-center gap-4 w-full xl:w-auto">
+          {isManualOrHistorical && (
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="bg-black text-white px-4 py-2 text-[10px] font-headline font-bold tracking-widest uppercase transition-colors hover:bg-black/85 flex items-center gap-2 shadow-sm"
+            >
+              <span className="material-symbols-outlined text-[15px]">edit</span>
+              EDITAR VENTA
+            </button>
+          )}
+
           {balanceDue > 0 &&
             order.status !== 'CANCELLED' &&
             order.status !== 'REFUNDED' && (
@@ -213,6 +228,16 @@ export const AdminOrderDetailPage = () => {
           )}
         </div>
       </div>
+
+      {isEditModalOpen && isManualOrHistorical && (
+        <EditManualOrderModal
+          order={order}
+          totalAmount={totalAmount}
+          amountPaid={amountPaid}
+          onClose={() => setIsEditModalOpen(false)}
+          onToast={showToast}
+        />
+      )}
 
       {isPaymentModalOpen && (
         <RegisterPaymentModal
